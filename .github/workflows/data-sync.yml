@@ -1,0 +1,38 @@
+name: Data Sync
+
+on:
+  schedule:
+    - cron: '0 2 1 * *'
+  workflow_dispatch: 
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Install dependencies
+        run: |
+          cd data-pipeline
+          pip install -r requirements.txt
+          
+      - name: Fetch and Build Data
+        run: |
+          cd data-pipeline
+          python builder_all.py
+          
+      - name: Deploy to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./data-pipeline/out
+          force_orphan: true
