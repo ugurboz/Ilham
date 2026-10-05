@@ -1,0 +1,558 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		162B474628266D51EAF8928F /* PrayerTimesKit in Frameworks */ = {isa = PBXBuildFile; productRef = BADD122EA82CC6F3BCAE8694 /* PrayerTimesKit */; };
+		1E3F355D8E29DA71FABC6681 /* NextPrayerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */; };
+		2BBFFFC82CA0B1A5C6F4CD45 /* CoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = 749876A1EE02F951538BDDD4 /* CoreKit */; };
+		39FF639D3511F3284AFF5939 /* ContentKit in Frameworks */ = {isa = PBXBuildFile; productRef = 097EADE2C4B60C233B48A338 /* ContentKit */; };
+		3A8F707E7D2496A8DDFA744D /* PrayerTimesKit in Frameworks */ = {isa = PBXBuildFile; productRef = B8E12A46E5FCC25E4F493E0E /* PrayerTimesKit */; };
+		3D485908AABD0BE76BE533E3 /* CoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = 00D20C64EAC8AF2B69CC1048 /* CoreKit */; };
+		970CE0267040F5DDF898DA54 /* IlhamWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B14C48DFB57F5268F2F0EE40 /* IlhamWidgetsBundle.swift */; };
+		A80E4EF3427246873C364603 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CBDA8EFDAB9AFB5B2D5BEB4F /* Assets.xcassets */; };
+		A84FEAB0C280C66FCB82EC9A /* ContentKit in Frameworks */ = {isa = PBXBuildFile; productRef = C6278FF4896A472C7180E9CA /* ContentKit */; };
+		B9F0F9F48388BC66945950AB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E696515B06C867916D089D8B /* RootView.swift */; };
+		BF3ADDE7EDB8BD9D14E784BD /* IlhamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */; };
+		CCCB3F8BD8A3F87F00E512CB /* IlhamWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F43A71A37D5A256278A982D /* IlhamWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		13203D55973FF68ACDD64081 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AF892AF6EDC2CB8E7B92474C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0FAD77222B8BB4B80214F0;
+			remoteInfo = IlhamWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		06B8C4FC3737D7890D011368 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				CCCB3F8BD8A3F87F00E512CB /* IlhamWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IlhamApp.swift; sourceTree = "<group>"; };
+		138C35DFE8CC95A5A04C312E /* Ilham.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Ilham.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1F43A71A37D5A256278A982D /* IlhamWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = IlhamWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8FAAE035E651AD2921F60D44 /* ContentKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ContentKit; path = Packages/ContentKit; sourceTree = SOURCE_ROOT; };
+		9C540FB5FEE5F0312E0F14C0 /* PrayerTimesKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PrayerTimesKit; path = Packages/PrayerTimesKit; sourceTree = SOURCE_ROOT; };
+		B14C48DFB57F5268F2F0EE40 /* IlhamWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IlhamWidgetsBundle.swift; sourceTree = "<group>"; };
+		B4AA2DA5F498F32B4A08551E /* CoreKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CoreKit; path = Packages/CoreKit; sourceTree = SOURCE_ROOT; };
+		CBDA8EFDAB9AFB5B2D5BEB4F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextPrayerWidget.swift; sourceTree = "<group>"; };
+		E696515B06C867916D089D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A6AEF684CCC965E7FA9A071C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2BBFFFC82CA0B1A5C6F4CD45 /* CoreKit in Frameworks */,
+				162B474628266D51EAF8928F /* PrayerTimesKit in Frameworks */,
+				39FF639D3511F3284AFF5939 /* ContentKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D11CB597703B3D45B52376A9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3D485908AABD0BE76BE533E3 /* CoreKit in Frameworks */,
+				3A8F707E7D2496A8DDFA744D /* PrayerTimesKit in Frameworks */,
+				A84FEAB0C280C66FCB82EC9A /* ContentKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A70FB0BC59A9053B84A1D27 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				8FAAE035E651AD2921F60D44 /* ContentKit */,
+				B4AA2DA5F498F32B4A08551E /* CoreKit */,
+				9C540FB5FEE5F0312E0F14C0 /* PrayerTimesKit */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		21DA829A5BBBCD061187099D /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				B14C48DFB57F5268F2F0EE40 /* IlhamWidgetsBundle.swift */,
+				DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		2E7A5FCE3707F3DA6E9341F1 = {
+			isa = PBXGroup;
+			children = (
+				5F2926D0159C7AD3741642A1 /* App */,
+				0A70FB0BC59A9053B84A1D27 /* Packages */,
+				21DA829A5BBBCD061187099D /* Widgets */,
+				6C2A6771E4D440E2D74D6251 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5F2926D0159C7AD3741642A1 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */,
+				E696515B06C867916D089D8B /* RootView.swift */,
+				E339A47243B598B4DD52951E /* Resources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		6C2A6771E4D440E2D74D6251 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				138C35DFE8CC95A5A04C312E /* Ilham.app */,
+				1F43A71A37D5A256278A982D /* IlhamWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E339A47243B598B4DD52951E /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				CBDA8EFDAB9AFB5B2D5BEB4F /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		493C42C020645B427DD5C09A /* Ilham */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2DED484405D9847F23EC9DF4 /* Build configuration list for PBXNativeTarget "Ilham" */;
+			buildPhases = (
+				6BE7BC9C9E7DD9779AF48FF4 /* Sources */,
+				5125388FF9440124DF9EDCD3 /* Resources */,
+				A6AEF684CCC965E7FA9A071C /* Frameworks */,
+				06B8C4FC3737D7890D011368 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5CD545358422677211695D10 /* PBXTargetDependency */,
+			);
+			name = Ilham;
+			packageProductDependencies = (
+				749876A1EE02F951538BDDD4 /* CoreKit */,
+				BADD122EA82CC6F3BCAE8694 /* PrayerTimesKit */,
+				097EADE2C4B60C233B48A338 /* ContentKit */,
+			);
+			productName = Ilham;
+			productReference = 138C35DFE8CC95A5A04C312E /* Ilham.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AA0FAD77222B8BB4B80214F0 /* IlhamWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6B4CC3B669DA14EE79E2556E /* Build configuration list for PBXNativeTarget "IlhamWidgets" */;
+			buildPhases = (
+				0E7DC8DA961C6BF4F3E809B4 /* Sources */,
+				D11CB597703B3D45B52376A9 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = IlhamWidgets;
+			packageProductDependencies = (
+				00D20C64EAC8AF2B69CC1048 /* CoreKit */,
+				B8E12A46E5FCC25E4F493E0E /* PrayerTimesKit */,
+				C6278FF4896A472C7180E9CA /* ContentKit */,
+			);
+			productName = IlhamWidgets;
+			productReference = 1F43A71A37D5A256278A982D /* IlhamWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AF892AF6EDC2CB8E7B92474C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = EF53FF51090DE107D53690C7 /* Build configuration list for PBXProject "Ilham" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 2E7A5FCE3707F3DA6E9341F1;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				9F28C7D616BE64B3A5A0DFB7 /* XCLocalSwiftPackageReference "Packages/ContentKit" */,
+				3F10AC9304EB84E03359D749 /* XCLocalSwiftPackageReference "Packages/CoreKit" */,
+				2A0D791E0203B3A1899A4B9E /* XCLocalSwiftPackageReference "Packages/PrayerTimesKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6C2A6771E4D440E2D74D6251 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				493C42C020645B427DD5C09A /* Ilham */,
+				AA0FAD77222B8BB4B80214F0 /* IlhamWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5125388FF9440124DF9EDCD3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A80E4EF3427246873C364603 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0E7DC8DA961C6BF4F3E809B4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				970CE0267040F5DDF898DA54 /* IlhamWidgetsBundle.swift in Sources */,
+				1E3F355D8E29DA71FABC6681 /* NextPrayerWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6BE7BC9C9E7DD9779AF48FF4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF3ADDE7EDB8BD9D14E784BD /* IlhamApp.swift in Sources */,
+				B9F0F9F48388BC66945950AB /* RootView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5CD545358422677211695D10 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0FAD77222B8BB4B80214F0 /* IlhamWidgets */;
+			targetProxy = 13203D55973FF68ACDD64081 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		5B3723EB1F3A35E721BB1B76 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Ilham.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilham;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8832726F83BA20119EAF1267 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/IlhamWidgets.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/IlhamWidgets-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilham.widgets;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A62F7D418B54A6FC3F180563 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Ilham.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilham;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E5DB363C98CEEE557EB4906A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/IlhamWidgets.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/IlhamWidgets-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilham.widgets;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		EFA8C0B4B6B5367EF08BCED5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FA71D42A0D9649B0D7B18A04 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2DED484405D9847F23EC9DF4 /* Build configuration list for PBXNativeTarget "Ilham" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5B3723EB1F3A35E721BB1B76 /* Debug */,
+				A62F7D418B54A6FC3F180563 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6B4CC3B669DA14EE79E2556E /* Build configuration list for PBXNativeTarget "IlhamWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E5DB363C98CEEE557EB4906A /* Debug */,
+				8832726F83BA20119EAF1267 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EF53FF51090DE107D53690C7 /* Build configuration list for PBXProject "Ilham" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA71D42A0D9649B0D7B18A04 /* Debug */,
+				EFA8C0B4B6B5367EF08BCED5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2A0D791E0203B3A1899A4B9E /* XCLocalSwiftPackageReference "Packages/PrayerTimesKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PrayerTimesKit;
+		};
+		3F10AC9304EB84E03359D749 /* XCLocalSwiftPackageReference "Packages/CoreKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/CoreKit;
+		};
+		9F28C7D616BE64B3A5A0DFB7 /* XCLocalSwiftPackageReference "Packages/ContentKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ContentKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		00D20C64EAC8AF2B69CC1048 /* CoreKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CoreKit;
+		};
+		097EADE2C4B60C233B48A338 /* ContentKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ContentKit;
+		};
+		749876A1EE02F951538BDDD4 /* CoreKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CoreKit;
+		};
+		B8E12A46E5FCC25E4F493E0E /* PrayerTimesKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PrayerTimesKit;
+		};
+		BADD122EA82CC6F3BCAE8694 /* PrayerTimesKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PrayerTimesKit;
+		};
+		C6278FF4896A472C7180E9CA /* ContentKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ContentKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AF892AF6EDC2CB8E7B92474C /* Project object */;
+}
