@@ -68,7 +68,7 @@ public struct DistrictTimetable: VersionedStorable, Equatable {
     public let cityId: Int
     public let cityName: String
     public let countryId: Int
-    /// Örn. "diyanet-via-mtopal+emushaf". Ekranda kaynak ibaresi için kullanılır.
+    /// Örn. "diyanet+emushaf" (birincil + doğrulayan kaynak).
     public let source: String
     public let generatedAt: Date
     public let days: [DayTimes]
