@@ -6,7 +6,7 @@ Karakter sınırları: ad 30, alt başlık 30, tanıtım metni 170, anahtar keli
 
 **Ad:** İlham: Namaz Vakitleri
 
-**Alt başlık:** Ezan vakti, widget, ayet, zikir
+**Alt başlık:** Ezan vakti, widget ve zikir
 
 **Tanıtım metni:**
 Diyanet takvimi referanslı namaz vakitleri; kilit ekranı ve ana ekran widget'ları, vakit bildirimleri, günün ayeti ve zikirmatik. İnternetsiz de çalışır.
