@@ -12,7 +12,8 @@ import sys
 from datetime import date
 
 from builder import build_district, utc_now_iso
-from fetcher import PRIMARY, SECONDARY, make_session
+from fetcher import MTOPAL, PRIMARY, SECONDARY, make_session
+from validator import diff_days, validate_days
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEED_PATH = os.path.join(HERE, "..", "Packages", "PrayerTimesKit", "Sources", "PrayerTimesKit", "Resources", "seed-9541.json")
@@ -28,9 +29,21 @@ def main() -> int:
     if result.status != "fresh":
         print("Seed üretilemedi:", "; ".join(result.problems[:5]), file=sys.stderr)
         return 1
+    # Resmi sayfa ~31 gün kesintisiz veri verir; seed'i mtopal'ın ~3 aylık verisiyle uzat (ortak günlerde 0 dk şartıyla).
+    days = result.timetable["days"]
+    extra = MTOPAL.times(session, 9541)
+    common, diffs = diff_days(days, extra)
+    if diffs or common < config["minCommonDaysWithSecondary"]:
+        print(f"Uzatma reddedildi: {common} ortak gün, {len(diffs)} fark", file=sys.stderr)
+    else:
+        known = {d["date"] for d in days}
+        extended = days + [d for d in extra if d["date"] > days[-1]["date"] and d["date"] not in known]
+        if not validate_days(extended, date.today(), config["minDaysAhead"], config["maxDailyShiftMinutes"]):
+            days = extended
+            result.timetable["days"] = days
+            result.timetable["source"] = f"{PRIMARY.name}+{SECONDARY.name}+{MTOPAL.name}"
     with open(SEED_PATH, "w", encoding="utf-8") as f:
         json.dump(result.timetable, f, ensure_ascii=False, separators=(",", ":"))
-    days = result.timetable["days"]
     print(f"Seed yazıldı: {len(days)} gün ({days[0]['date']} → {days[-1]['date']})")
     return 0
 

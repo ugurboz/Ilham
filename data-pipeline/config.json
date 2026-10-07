@@ -8,7 +8,7 @@
     "enabled": false,
     "message": null
   },
-  "minDaysAhead": 30,
+  "minDaysAhead": 28,
   "minCommonDaysWithSecondary": 7,
   "maxDailyShiftMinutes": 30,
   "maxFailedDistrictRatio": 0.02,

@@ -293,5 +293,5 @@ private func catalog() throws -> DistrictCatalog {
     let url = try #require(Bundle.module.url(forResource: "seed-9541", withExtension: "json"))
     let seed = try PrayerDataRepository.decodeTimetable(Data(contentsOf: url), expectedDistrictId: 9541)
     let daysLeft = PrayerSchedule(timetable: seed).remainingDays(after: Date())
-    #expect(daysLeft >= 30, "İstanbul seed'i yalnızca \(daysLeft) gün kapsıyor")
+    #expect(daysLeft >= 21, "İstanbul seed'i yalnızca \(daysLeft) gün kapsıyor")
 }

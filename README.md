@@ -27,12 +27,16 @@ Kural: App ve Widget target'ları iş mantığı içermez; mantık `Packages/` i
 ## Veri akışı
 
 ```
-mtopal (~86 gün) ─┐                ┌─ manifest.json   (killSwitch, dataVersion, katalog SHA-256)
-                  ├─ 0 dk karşılaştır ─ yayın kapıları ─┼─ districts.json  (ülke/şehir/ilçe kataloğu)
-emushaf (~32 gün) ┘                └─ times/<id>.json (gün bazında utcOffsetMinutes ile vakitler)
+Diyanet resmi sayfa ─┐                  ┌─ manifest.json   (killSwitch, dataVersion, katalog SHA-256)
+ (31 gün + yıllık)   ├─ 0 dk karşılaştır ─ kapılar ─┼─ districts.json  (ülke/şehir/ilçe kataloğu)
+emushaf (~32 gün) ───┘                  └─ times/<id>.json (gün bazında utcOffsetMinutes ile vakitler)
 ```
 
-- Workflow (`.github/workflows/data-sync.yml`): haftalık tam derleme; `config.json` değişince yalnızca manifest.
+- Birincil kaynak namazvakitleri.diyanet.gov.tr (resmi sayfa, ilçe başına tek istek); emushaf yansısı ile ortak
+  günlerde dakikası dakikasına karşılaştırılır. Yayınlanan tablo bugünden başlayan kesintisiz kısımdır
+  (aralık ayında aylık tablo yıllık tabloya bağlanınca ufuk ~1 yıla çıkar).
+- Workflow (`.github/workflows/data-sync.yml`): haftada iki tam derleme (~40–60 dk); `config.json` değişince
+  yalnızca manifest (hızlı acil durum yolu). Diyanet resmi düzeltme yaparsa elle `accept_rewrites` ile çalıştırın.
 - Kaynaklar uyuşmazsa ilçe yayınlanmaz, son doğrulanmış veri korunur. Taze olmayan ilçe oranı %2'yi veya
   geçmişi değişen ilçe oranı %5'i aşarsa yayın tamamen durur.
 - **Kill-switch:** `data-pipeline/config.json` → `"killSwitch": {"enabled": true, "message": "..."}` ve main'e push.
@@ -54,10 +58,11 @@ for p in CoreKit PrayerTimesKit ContentKit IlhamUI; do (cd Packages/$p && swift 
 python3 -m pytest data-pipeline/tests data-pipeline/content/tests   # requirements.txt
 ```
 
-Pipeline'ı yerelde denemek (kaynaklar hız sınırlı; tam derleme ~1,5 saat):
+Pipeline'ı yerelde denemek (kaynaklar hız sınırlı; tam derleme ~40–60 dk):
 
 ```sh
 python3 data-pipeline/builder_all.py --out out --limit-cities 1 --report report.md
+python3 data-pipeline/make_seed.py   # yayından önce: uygulamaya gömülü İstanbul seed'ini yenile
 ```
 
 ## Çalışma kuralları

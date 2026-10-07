@@ -4,7 +4,7 @@ import os
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 
-from fetcher import PRIMARY, SECONDARY
+from fetcher import PRIMARY, SECONDARY, contiguous_from
 from validator import diff_days, remaining_days, validate_days
 
 TIMETABLE_SCHEMA_VERSION = 1
@@ -50,6 +50,8 @@ def build_district(district: dict, primary, secondary, config: dict, today: date
         primary = None
 
     if primary is not None:
+        # Geçmiş günler atılır; resmi sayfadaki aylık ve yıllık tablo arasındaki boşluktan sonrası yayınlanmaz.
+        primary = contiguous_from(primary, today.isoformat())
         result.problems += validate_days(primary, today, config["minDaysAhead"], config["maxDailyShiftMinutes"])
         common, diffs = diff_days(primary, secondary)
         if common < config["minCommonDaysWithSecondary"]:
@@ -67,7 +69,7 @@ def build_district(district: dict, primary, secondary, config: dict, today: date
             "cityId": district["cityId"],
             "cityName": district["city"],
             "countryId": district["countryId"],
-            "source": f"diyanet-via-{PRIMARY.name}+{SECONDARY.name}",
+            "source": f"{PRIMARY.name}+{SECONDARY.name}",
             "generatedAt": generated_at,
             "days": primary,
         }

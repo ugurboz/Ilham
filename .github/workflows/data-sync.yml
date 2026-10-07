@@ -1,11 +1,11 @@
 name: Data Sync
 
-# Tam derleme: haftalık (kaynaklar ~3 ay ileri veri veriyor) ve elle.
+# Tam derleme: haftada iki kez (resmi sayfa en az ~31 gün ileri veri veriyor) ve elle.
 # config.json değişince (ör. kill-switch) mevcut veri korunup yalnızca manifest yeniden yayınlanır;
 # bu yol testleri ve uzun derlemeyi beklemez.
 on:
   schedule:
-    - cron: '0 1 * * 1'
+    - cron: '0 1 * * 1,4'
   workflow_dispatch:
     inputs:
       manifest_only:
@@ -67,7 +67,7 @@ jobs:
     needs: test
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.manifest_only != true
     runs-on: ubuntu-latest
-    # Kaynaklar hız sınırlı (mtopal ~6 sn/istek); ~970 ilçe ≈ 1,5–3 saat. GitHub üst sınırı 6 saat.
+    # Kaynaklar hız sınırlı (~1,5 sn/istek); ~970 ilçe ≈ 40–60 dk. GitHub üst sınırı 6 saat.
     timeout-minutes: 350
     concurrency:
       group: data-sync-full

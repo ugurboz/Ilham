@@ -1,13 +1,17 @@
-"""Diyanet takvimini yansıtan kaynaklardan ham veri çekme ve normalize etme.
+"""Diyanet takviminden ham veri çekme ve normalize etme.
 
 İki bağımsız kaynak kullanılır:
-- PRIMARY (mtopal): ~3 aylık veri döner, yayınlanan tablo buradan gelir.
-- SECONDARY (emushaf): ~1 aylık veri döner, ortak günlerde birebir (0 dk) karşılaştırma için.
+- PRIMARY (Diyanet, namazvakitleri.diyanet.gov.tr): resmi sayfa. Tek istekte bugünden itibaren ~31 gün
+  ve Diyanet'in yayımladığı yıllık tablo gelir; yayınlanan tablo buradan, bugünden başlayan kesintisiz kısımdır.
+- SECONDARY (emushaf, Diyanet'in eski ezanvakti uç noktasının yansısı): ~1 aylık veri; ortak günlerde
+  birebir (0 dk) karşılaştırma için.
 
-Her iki kaynak da Diyanet'in eski "ezanvakti" uç noktalarıyla aynı şemayı kullanır,
-bu yüzden tek bir sınıf yeterlidir. Kaynak eklemek/değiştirmek için yeni bir PrayerSource yeter.
+mtopal yansısı da aynı şemayı sunar ama saatlik kotası tam derlemeye yetmiyor (ölçüm: 6 sn aralıkla bile 429);
+yedek olarak tanımlı kalır.
 """
+import html
 import logging
+import re
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -71,7 +75,7 @@ class PrayerSource:
     timeout: float = 15.0
     retries: int = 6
 
-    def _get(self, session: requests.Session, path: str):
+    def _request(self, session: requests.Session, path: str) -> requests.Response:
         last_error = None
         for attempt in range(self.retries):
             self.limiter.wait()
@@ -83,13 +87,18 @@ class PrayerSource:
                     self.limiter.throttled(attempt, resp.headers.get("Retry-After"))
                     continue
                 resp.raise_for_status()
-                data = resp.json()
                 self.limiter.succeeded()
-                return data
-            except (requests.RequestException, ValueError) as e:
+                return resp
+            except requests.RequestException as e:
                 last_error = e
                 time.sleep(2.0 * (attempt + 1))
         raise SourceError(f"{self.name} {path}: {last_error}")
+
+    def _get(self, session: requests.Session, path: str):
+        try:
+            return self._request(session, path).json()
+        except ValueError as e:
+            raise SourceError(f"{self.name} {path}: geçersiz JSON ({e})") from e
 
     def countries(self, session):
         return self._get(session, "/ulkeler")
@@ -104,8 +113,67 @@ class PrayerSource:
         return normalize_days(self._get(session, f"/vakitler/{district_id}"))
 
 
-PRIMARY = PrayerSource("mtopal", "https://namazvakti.mtopal.dev", RateLimiter(interval=6.0))
+@dataclass
+class DiyanetSource(PrayerSource):
+    """Resmi sayfa: /tr-TR/<ilçe id> → haftalık, aylık ve yıllık HTML tabloları.
+
+    Sayfa UTC ofseti vermez; şimdilik yalnızca Türkiye (sabit UTC+3) desteklenir. Yurtdışı ilçeler için
+    `utc_offset_minutes` ülkeye göre verilmeli ya da ofset taşıyan yansı kaynak kullanılmalıdır.
+    """
+    utc_offset_minutes: int = 180
+
+    def times(self, session, district_id: int) -> list:
+        return parse_diyanet_html(self._request(session, f"/tr-TR/{district_id}").text, self.utc_offset_minutes)
+
+
+PRIMARY = DiyanetSource("diyanet", "https://namazvakitleri.diyanet.gov.tr", RateLimiter(interval=1.5))
 SECONDARY = PrayerSource("emushaf", "https://ezanvakti.emushaf.net", RateLimiter(interval=1.5))
+MTOPAL = PrayerSource("mtopal", "https://namazvakti.mtopal.dev", RateLimiter(interval=6.0))
+
+_TR_MONTHS = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
+              "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
+_ROW = re.compile(r"<tr>\s*(.*?)</tr>", re.S)
+_CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
+_TIME = re.compile(r"^\d{2}:\d{2}$")
+
+
+def parse_diyanet_html(page: str, utc_offset_minutes: int) -> list:
+    """Sayfadaki tüm vakit tablolarını (haftalık/aylık/yıllık) birleştirir; aynı gün farklıysa hata verir."""
+    by_date = {}
+    for table in re.findall(r'<table class="table vakit-table".*?</table>', page, re.S):
+        for row in _ROW.findall(table):
+            cells = [html.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in _CELL.findall(row)]
+            if len(cells) != 8:
+                continue
+            day_text, _hijri, *times = cells
+            parts = day_text.split()
+            try:
+                day, month, year = int(parts[0]), _TR_MONTHS[parts[1].lower()], int(parts[2])
+            except (IndexError, KeyError, ValueError) as e:
+                raise SourceError(f"diyanet: tarih okunamadı '{day_text}'") from e
+            if not all(_TIME.match(t) for t in times):
+                raise SourceError(f"diyanet: saat okunamadı {times}")
+            record = {"date": f"{year:04d}-{month:02d}-{day:02d}", "utcOffsetMinutes": utc_offset_minutes}
+            record.update(zip(PRAYERS, times))
+            existing = by_date.get(record["date"])
+            if existing is not None and existing != record:
+                raise SourceError(f"diyanet: {record['date']} tablolarda çelişkili")
+            by_date[record["date"]] = record
+    if not by_date:
+        raise SourceError("diyanet: sayfada vakit tablosu bulunamadı")
+    return [by_date[d] for d in sorted(by_date)]
+
+
+def contiguous_from(days: list, start_iso: str) -> list:
+    """`start_iso` gününden başlayan kesintisiz gün dizisi (resmi sayfadaki aylık ve yıllık tablo arasında boşluk olabilir)."""
+    from datetime import date, timedelta
+    by_date = {d["date"]: d for d in days}
+    result = []
+    current = date.fromisoformat(start_iso)
+    while current.isoformat() in by_date:
+        result.append(by_date[current.isoformat()])
+        current += timedelta(days=1)
+    return result
 
 
 def make_session() -> requests.Session:

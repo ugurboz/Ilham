@@ -144,3 +144,45 @@ def test_rate_limiter_recovers_after_successes():
     for _ in range(RateLimiter.RECOVER_AFTER * 3):
         limiter.succeeded()
     assert limiter.interval == 2.0
+
+
+DIYANET_SAMPLE = """
+<table class="table vakit-table"><caption>Aylık</caption><thead><tr><th>Miladi Tarih</th></tr></thead><tbody>
+<tr> <td>07 Ekim 2026 &#199;arşamba</td> <td>26 Rebiulahir 1448</td> <td>05:35</td> <td>07:00</td>
+<td>12:57</td> <td>16:09</td> <td>18:45</td> <td>20:04</td> </tr>
+<tr> <td>08 Ekim 2026 Perşembe</td> <td>27 Rebiulahir 1448</td> <td>05:36</td> <td>07:01</td>
+<td>12:57</td> <td>16:08</td> <td>18:43</td> <td>20:02</td> </tr>
+</tbody></table>
+<table class="table vakit-table" id="yourTable"><tbody>
+<tr> <td>01 Ocak 2027 Cuma</td> <td>23 Recep 1448</td> <td>06:50</td> <td>08:22</td>
+<td>13:12</td> <td>15:39</td> <td>17:52</td> <td>19:18</td> </tr>
+</tbody></table>
+"""
+
+
+def test_parse_diyanet_html_merges_tables():
+    from fetcher import parse_diyanet_html
+    days = parse_diyanet_html(DIYANET_SAMPLE, 180)
+    assert [d["date"] for d in days] == ["2026-10-07", "2026-10-08", "2027-01-01"]
+    assert days[0] == {"date": "2026-10-07", "utcOffsetMinutes": 180, "imsak": "05:35", "gunes": "07:00",
+                       "ogle": "12:57", "ikindi": "16:09", "aksam": "18:45", "yatsi": "20:04"}
+
+
+def test_parse_diyanet_rejects_conflicting_duplicate():
+    from fetcher import parse_diyanet_html
+    conflicting = DIYANET_SAMPLE + DIYANET_SAMPLE.replace("05:35", "05:34")
+    with pytest.raises(SourceError):
+        parse_diyanet_html(conflicting, 180)
+
+
+def test_parse_diyanet_empty_page_fails():
+    from fetcher import parse_diyanet_html
+    with pytest.raises(SourceError):
+        parse_diyanet_html("<html>bakım</html>", 180)
+
+
+def test_contiguous_from_stops_at_gap_and_skips_past():
+    from fetcher import contiguous_from, parse_diyanet_html
+    days = parse_diyanet_html(DIYANET_SAMPLE, 180)
+    assert [d["date"] for d in contiguous_from(days, "2026-10-08")] == ["2026-10-08"]
+    assert contiguous_from(days, "2026-10-09") == []
