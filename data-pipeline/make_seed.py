@@ -12,7 +12,7 @@ import sys
 from datetime import date
 
 from builder import build_district, utc_now_iso
-from fetcher import MTOPAL, PRIMARY, SECONDARY, make_session
+from fetcher import MTOPAL, PRIMARY, SECONDARY, SourceError, make_session
 from validator import diff_days, validate_days
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,7 +31,11 @@ def main() -> int:
         return 1
     # Resmi sayfa ~31 gün kesintisiz veri verir; seed'i mtopal'ın ~3 aylık verisiyle uzat (ortak günlerde 0 dk şartıyla).
     days = result.timetable["days"]
-    extra = MTOPAL.times(session, 9541)
+    try:
+        extra = MTOPAL.times(session, 9541)
+    except SourceError as e:
+        print(f"Uzatma kaynağına ulaşılamadı ({e}); yalnızca resmi veri kullanılıyor.", file=sys.stderr)
+        extra = []
     common, diffs = diff_days(days, extra)
     if diffs or common < config["minCommonDaysWithSecondary"]:
         print(f"Uzatma reddedildi: {common} ortak gün, {len(diffs)} fark", file=sys.stderr)
