@@ -41,3 +41,6 @@ data-pipeline/out/
 *.p8
 *.p12
 *.mobileprovision
+
+# Claude Code yerel çalışma alanları
+.claude/worktrees/
