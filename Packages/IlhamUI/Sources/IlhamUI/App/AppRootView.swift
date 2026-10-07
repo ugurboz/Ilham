@@ -7,21 +7,26 @@ import SwiftUI
 public struct AppRootView: View {
     @Bindable private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
+    @State private var selectedTab = Self.initialTab
 
     public init(model: AppModel) {
         self.model = model
     }
 
     public var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             TimesView(model: model)
                 .tabItem { Label("Vakitler", systemImage: "clock") }
+                .tag(0)
             DailyContentView(items: model.contentItems)
                 .tabItem { Label("Günün İçeriği", systemImage: "book") }
+                .tag(1)
             ZikirmatikView(model: model.zikirmatik)
                 .tabItem { Label("Zikirmatik", systemImage: "circle.dotted") }
+                .tag(2)
             SettingsView(model: model)
                 .tabItem { Label("Ayarlar", systemImage: "gearshape") }
+                .tag(3)
         }
         .tint(IlhamColor.accent)
         .task { await model.start() }
@@ -32,6 +37,17 @@ public struct AppRootView: View {
         .ilhamFullScreenCover(isPresented: $model.isOnboardingPresented) {
             OnboardingView(model: model)
         }
+    }
+}
+
+extension AppRootView {
+    /// Ekran görüntüsü/test için: `-IlhamInitialTab 2` başlatma argümanı (yalnızca DEBUG).
+    static var initialTab: Int {
+        #if DEBUG
+        return UserDefaults.standard.integer(forKey: "IlhamInitialTab")
+        #else
+        return 0
+        #endif
     }
 }
 
