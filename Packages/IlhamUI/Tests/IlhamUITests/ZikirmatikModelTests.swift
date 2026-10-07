@@ -25,12 +25,31 @@ import Testing
 }
 
 @MainActor
-@Test func changingTargetResetsCountAndPersists() {
+@Test func changingTargetKeepsCountAndRebasesRounds() {
     let store = makeStore()
     let model = ZikirmatikModel(store: store)
-    model.increment()
+    model.setTarget(3)
+    for _ in 0..<5 { model.increment() }
+    #expect(model.state.rounds == 1)
+    #expect(model.state.countInRound == 2)
+
+    model.setTarget(33)
+    #expect(model.state.count == 5) // veri kaybı yok
+    #expect(model.state.rounds == 0)
+    #expect(model.state.countInRound == 5)
+
+    model.setTarget(2)
+    #expect(model.state.count == 5)
+    #expect(model.state.rounds == 2)
+    #expect(model.state.countInRound == 1)
+    #expect(ZikirmatikModel(store: store).state == ZikirState(count: 5, target: 2))
+}
+
+@MainActor
+@Test func invalidTargetIgnoredAndCustomTargetPersists() {
+    let store = makeStore()
+    let model = ZikirmatikModel(store: store)
     model.setTarget(99)
-    #expect(model.state.count == 0)
     model.setTarget(0) // geçersiz
     #expect(model.state.target == 99)
     #expect(model.isCustomTarget == false)

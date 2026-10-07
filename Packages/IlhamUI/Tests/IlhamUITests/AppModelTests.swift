@@ -169,6 +169,29 @@ struct AppModelTests {
         #expect(await notifications.replaced.count == replacedBefore)
     }
 
+    @Test func locationDownloadFailureIsReportedAndKeepsOnboardingOpen() async {
+        let client = onlineClient()
+        let model = makeModel(client: client, location: FakeLocation(.success(kadikoy)))
+        await model.start()
+        client.set("9551.json", nil)
+
+        #expect(await model.useCurrentLocation() == false)
+        #expect(model.locationState == .failed(.downloadFailed))
+        #expect(model.selection == .fallback)
+        #expect(model.districtName == "İstanbul")
+        #expect(model.isOnboardingPresented)
+    }
+
+    @Test func timetableOfAnotherDistrictIsNotShownUnderNewSelection() async throws {
+        let store = makeStore()
+        await makeModel(store: store).start() // İstanbul tablosu önbellekte
+        try store.save(DistrictSelection(districtId: 9551, origin: .manual), to: DistrictSelection.fileName)
+
+        let reopened = makeModel(store: store, client: FakeClient())
+        guard case .noData = reopened.displayState else { Issue.record("eski ilçenin vakitleri gösterilmemeli"); return }
+        #expect(reopened.districtName != "İstanbul")
+    }
+
     // MARK: - Arka plan
 
     @Test func backgroundRefreshReportsSuccess() async {

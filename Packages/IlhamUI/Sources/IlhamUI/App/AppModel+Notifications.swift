@@ -29,7 +29,21 @@ extension AppModel {
     }
 
     /// Mevcut duruma göre kuyruğu kurar. Karar bir öncekiyle aynıysa sistem çağrısı yapılmaz.
+    ///
+    /// Tüm çağrılar tek bir zincirde sırayla çalışır (sil-sonra-ekle adımları iç içe geçmesin).
+    /// Karar, sırası geldiğinde güncel durumdan hesaplanır; böylece son çağrı her zaman en son durumu yansıtır.
     func rescheduleNotifications() async {
+        let previous = notificationTask
+        let task = Task {
+            await previous?.value
+            await applyNotificationDecision()
+        }
+        notificationTask = task
+        await task.value
+        if notificationTask == task { notificationTask = nil }
+    }
+
+    private func applyNotificationDecision() async {
         let decision = Self.notificationDecision(
             for: displayState,
             districtName: districtName,

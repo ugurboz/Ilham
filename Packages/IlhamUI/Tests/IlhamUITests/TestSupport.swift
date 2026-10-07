@@ -5,9 +5,13 @@ import Foundation
 import PrayerTimesKit
 
 /// Yol → yanıt eşlemeli sahte istemci. Yanıtı olmayan yol çevrimdışı gibi davranır.
+/// `hold(_:)` ile bir yolun sıradaki isteği `release(_:)` çağrılana dek bekletilebilir (yarış testleri için).
 final class FakeClient: HTTPClient, @unchecked Sendable {
     private let lock = NSLock()
     private var responses: [String: Data]
+    private var held: Set<String> = []
+    private var waiting: [String: CheckedContinuation<Void, Never>] = [:]
+    private var counts: [String: Int] = [:]
 
     init(_ responses: [String: Data] = [:]) { self.responses = responses }
 
@@ -15,11 +19,52 @@ final class FakeClient: HTTPClient, @unchecked Sendable {
         lock.withLock { responses[path] = data }
     }
 
+    /// Bu yola gelecek bir sonraki istek `release(_:)` çağrılana dek bekler.
+    func hold(_ path: String) {
+        lock.withLock { _ = held.insert(path) }
+    }
+
+    /// Bekleyen isteği bırakır; henüz gelmediyse bekletme iptal edilir.
+    func release(_ path: String) {
+        let continuation = lock.withLock {
+            held.remove(path)
+            return waiting.removeValue(forKey: path)
+        }
+        continuation?.resume()
+    }
+
+    func isWaiting(_ path: String) -> Bool {
+        lock.withLock { waiting[path] != nil }
+    }
+
+    func requestCount(_ path: String) -> Int {
+        lock.withLock { counts[path, default: 0] }
+    }
+
     func get(_ url: URL) async throws -> Data {
-        try lock.withLock {
-            guard let data = responses[url.lastPathComponent] else { throw URLError(.notConnectedToInternet) }
+        let path = url.lastPathComponent
+        let shouldHold = lock.withLock {
+            counts[path, default: 0] += 1
+            return held.remove(path) != nil
+        }
+        if shouldHold {
+            await withCheckedContinuation { continuation in
+                lock.withLock { waiting[path] = continuation }
+            }
+        }
+        return try lock.withLock {
+            guard let data = responses[path] else { throw URLError(.notConnectedToInternet) }
             return data
         }
+    }
+}
+
+/// Koşul sağlanana dek ana aktörü bırakarak bekler (en fazla ~1 sn).
+@MainActor
+func waitUntil(_ condition: () async -> Bool) async {
+    for _ in 0..<1_000 {
+        if await condition() { return }
+        try? await Task.sleep(nanoseconds: 1_000_000)
     }
 }
 
@@ -44,9 +89,35 @@ actor FakeNotifications: NotificationScheduling {
         return grantOnRequest
     }
 
-    func replaceAll(with planned: [PlannedNotification]) async throws { replaced.append(planned) }
+    private var holdNextReplace = false
+    private var gate: CheckedContinuation<Void, Never>?
+    private var inFlight = 0
+    /// Aynı anda süren en fazla kuyruk işlemi (serileştirme testi için 1 olmalı).
+    private(set) var maxInFlight = 0
+
+    func replaceAll(with planned: [PlannedNotification]) async throws {
+        inFlight += 1
+        maxInFlight = max(maxInFlight, inFlight)
+        defer { inFlight -= 1 }
+        // Gerçek planlayıcı gibi: önce sil, sonra (askıya alınarak) ekle.
+        if holdNextReplace {
+            holdNextReplace = false
+            await withCheckedContinuation { gate = $0 }
+        }
+        replaced.append(planned)
+    }
 
     func removeAll() async { removeAllCount += 1 }
+
+    /// Sıradaki `replaceAll` çağrısı `releaseReplace()` gelene dek bekler.
+    func holdReplace() { holdNextReplace = true }
+
+    func releaseReplace() {
+        gate?.resume()
+        gate = nil
+    }
+
+    var isHoldingReplace: Bool { gate != nil }
 
     var lastPlan: [PlannedNotification]? { replaced.last }
 }
@@ -102,6 +173,10 @@ let catalogData = json("""
   {"id":9541,"name":"İSTANBUL","nameEn":"ISTANBUL","cityId":539,"city":"İSTANBUL","cityEn":"ISTANBUL","countryId":2},
   {"id":9551,"name":"KADIKÖY","nameEn":"KADIKOY","cityId":539,"city":"İSTANBUL","cityEn":"ISTANBUL","countryId":2}]}
 """)
+
+let istanbul = DistrictCatalog.District(
+    id: 9541, name: "İSTANBUL", nameEn: "ISTANBUL", cityId: 539, city: "İSTANBUL", cityEn: "ISTANBUL", countryId: 2
+)
 
 let kadikoy = DistrictCatalog.District(
     id: 9551, name: "KADIKÖY", nameEn: "KADIKOY", cityId: 539, city: "İSTANBUL", cityEn: "ISTANBUL", countryId: 2

@@ -30,11 +30,11 @@ public final class ZikirmatikModel {
         persist()
     }
 
-    /// Hedefi değiştirir; sayaç sıfırlanır ki turlar karışmasın. Geçersiz değer yok sayılır.
+    /// Hedefi değiştirir. Toplam sayı korunur; tur ve turdaki sayı yeni hedefe göre yeniden hesaplanır.
+    /// Geçersiz değer yok sayılır.
     public func setTarget(_ target: Int) {
         guard Self.targetRange.contains(target), target != state.target else { return }
         state.target = target
-        state.count = 0
         persist()
     }
 

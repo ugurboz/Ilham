@@ -20,11 +20,23 @@ public final class AppModel {
     @ObservationIgnored let now: @Sendable () -> Date
     @ObservationIgnored private var locationResolverStorage: (any LocationResolving)?
     @ObservationIgnored private var refreshTask: Task<Bool, Never>?
+    /// Devam eden yenilemenin `force` ile başlatılıp başlatılmadığı.
+    @ObservationIgnored private var refreshTaskIsForced = false
+    /// Süren ağ işlemi (yenileme/ilçe değişimi) sayısı; `isRefreshing` bundan türetilir.
+    @ObservationIgnored private var activeOperations = 0 {
+        didSet { isRefreshing = activeOperations > 0 }
+    }
+    /// Bildirim kurulumlarını sıraya sokan zincirin son halkası.
+    @ObservationIgnored var notificationTask: Task<Void, Never>?
+    /// İlçe seçimlerini sıraya sokan zincirin son halkası.
+    @ObservationIgnored var selectionTask: Task<DistrictSelectionOutcome, Never>?
+    /// Her ilçe isteğinde artar; yalnızca en son istenen seçimin sonucu uygulanır.
+    @ObservationIgnored var selectionGeneration = 0
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored var lastRefreshAttempt: Date?
     @ObservationIgnored var lastNotificationDecision: NotificationDecision?
     /// Henüz tablosu inmemiş ilçenin adını gösterebilmek için seçilen son ilçe.
-    @ObservationIgnored private var lastSelectedDistrict: DistrictCatalog.District?
+    @ObservationIgnored var lastSelectedDistrict: DistrictCatalog.District?
 
     public private(set) var displayState: PrayerDisplayState = .noData
     public private(set) var selection: DistrictSelection = .fallback
@@ -32,7 +44,7 @@ public final class AppModel {
     public private(set) var cityName: String?
     public private(set) var isRefreshing = false
     /// Son yenileme hatası (engelleyici değil; önbellekteki vakitler gösterilmeye devam eder).
-    public private(set) var refreshErrorMessage: String?
+    public internal(set) var refreshErrorMessage: String?
     public internal(set) var notificationPreferences: NotificationPreferences
     public internal(set) var notificationAuthorization: NotificationAuthorization = .notDetermined
     public internal(set) var locationState: LocationRequestState = .idle
@@ -107,20 +119,32 @@ public final class AppModel {
 
     // MARK: - Veri
 
-    /// Ağdan yeniler. Aynı anda gelen çağrılar tek bir isteği paylaşır.
+    /// Ağdan yeniler. Aynı anda gelen çağrılar tek bir isteği paylaşır; ancak `force` istenmiş ve
+    /// süren yenileme zorlamalı değilse, o bittikten sonra zorlamalı bir yenileme daha yapılır.
     @discardableResult
     public func refresh(force: Bool = false) async -> Bool {
-        if let refreshTask { return await refreshTask.value }
+        if let inFlight = refreshTask {
+            let inFlightIsForced = refreshTaskIsForced
+            let result = await inFlight.value
+            if refreshTask == inFlight { refreshTask = nil }
+            guard force, !inFlightIsForced else { return result }
+            return await refresh(force: true)
+        }
         let task = Task { await performRefresh(force: force) }
         refreshTask = task
+        refreshTaskIsForced = force
         let result = await task.value
-        refreshTask = nil
+        if refreshTask == task { refreshTask = nil }
         return result
     }
 
+    /// Ağ işlemi sürerken `isRefreshing` açık kalır (iç içe/çakışan işlemler sayılır).
+    func beginNetworkActivity() { activeOperations += 1 }
+    func endNetworkActivity() { activeOperations -= 1 }
+
     private func performRefresh(force: Bool) async -> Bool {
-        isRefreshing = true
-        defer { isRefreshing = false }
+        beginNetworkActivity()
+        defer { endNetworkActivity() }
         lastRefreshAttempt = now()
         let success: Bool
         do {
@@ -137,9 +161,15 @@ public final class AppModel {
     }
 
     /// Diskteki seçim ve tabloyu yeniden okur (widget/arka plan değiştirmiş olabilir).
+    /// Önbellekteki tablo seçili ilçeye ait değilse (eski ilçe) vakitleri yeni adla göstermez; veri yok sayılır.
     func reloadLocalState() {
         selection = repository.selection
-        displayState = repository.displayState(at: now())
+        let state = repository.displayState(at: now())
+        if case let .ready(timetable, _, _) = state, timetable.districtId != selection.districtId {
+            displayState = .noData
+        } else {
+            displayState = state
+        }
         if let timetable = repository.cachedTimetable, timetable.districtId == selection.districtId {
             apply(district: timetable.displayDistrict)
         } else if let district = lastSelectedDistrict, district.id == selection.districtId {
@@ -174,28 +204,7 @@ public final class AppModel {
         return "Vakitler güncellenemedi. Kayıtlı vakitler gösteriliyor."
     }
 
-    // MARK: - İlçe seçimi
-
-    /// Yeni ilçenin tablosunu indirip doğrular; başarılıysa seçimi değiştirir ve bildirimleri yeniden kurar.
-    /// Çevrimdışıyken önceki ilçe ve vakitleri korunur.
-    @discardableResult
-    public func selectDistrict(_ district: DistrictCatalog.District, origin: DistrictSelection.Origin = .manual) async -> Bool {
-        isRefreshing = true
-        defer { isRefreshing = false }
-        do {
-            try await repository.switchDistrict(to: DistrictSelection(districtId: district.id, origin: origin))
-        } catch {
-            refreshErrorMessage = error is URLError
-                ? "İlçe değiştirmek için internet bağlantısı gerekli. Önceki ilçe korunuyor."
-                : "\(district.displayName) için vakitler alınamadı. Önceki ilçe korunuyor."
-            return false
-        }
-        refreshErrorMessage = nil
-        lastSelectedDistrict = district
-        reloadLocalState()
-        await rescheduleNotifications()
-        return true
-    }
+    // MARK: - Katalog
 
     /// İlçe kataloğu (önbellekte yoksa indirir).
     public func loadCatalog() async throws -> DistrictCatalog {
