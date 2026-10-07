@@ -44,3 +44,4 @@ data-pipeline/out/
 
 # Claude Code yerel çalışma alanları
 .claude/worktrees/
+data-pipeline/content/.cache/

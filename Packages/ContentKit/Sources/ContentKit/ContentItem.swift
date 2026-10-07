@@ -44,4 +44,18 @@ public struct ContentLibrary: Codable, Sendable {
     public static func load(from url: URL) throws -> ContentLibrary {
         try JSONDecoder().decode(ContentLibrary.self, from: Data(contentsOf: url))
     }
+
+    /// Paketle gelen "Günün Ayeti" verisi (`Resources/verses.json`).
+    /// Dosya `data-pipeline/content/build_verses.py` ile üretilir; elle düzenlenmez.
+    /// Lisans ve atıf: `Resources/CONTENT_LICENSES.md`.
+    public static func bundled() throws -> ContentLibrary {
+        guard let url = Bundle.module.url(forResource: "verses", withExtension: "json") else {
+            throw ContentLibraryError.missingResource("verses.json")
+        }
+        return try load(from: url)
+    }
+}
+
+public enum ContentLibraryError: Error, Equatable {
+    case missingResource(String)
 }

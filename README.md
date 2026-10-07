@@ -41,3 +41,5 @@ for p in CoreKit PrayerTimesKit ContentKit; do (cd Packages/$p && swift test); d
 
 - Vakitler: Diyanet İşleri Başkanlığı takvimi referans alınır; resmi kurum bağlantısı yoktur.
 - Kur'an Arapça metni: [Tanzil Project](https://tanzil.net) (değiştirilmeden, atıf ile).
+- Günün Ayeti: `python3 data-pipeline/content/build_verses.py` → `Packages/ContentKit/Sources/ContentKit/Resources/verses.json`
+  (referanslar `data-pipeline/content/verse_refs.txt`; lisanslar `Resources/CONTENT_LICENSES.md`, meal için hukuki teyit bekleniyor).
