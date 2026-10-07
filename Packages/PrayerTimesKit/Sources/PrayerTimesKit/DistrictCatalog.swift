@@ -46,7 +46,7 @@ public struct DistrictCatalog: VersionedStorable, Equatable {
         public var displayName: String { Self.titleCased(name) }
         public var displayCity: String { Self.titleCased(city) }
 
-        static func titleCased(_ text: String) -> String {
+        public static func titleCased(_ text: String) -> String {
             let locale = Locale(identifier: "tr_TR")
             return text.lowercased(with: locale)
                 .split(separator: " ", omittingEmptySubsequences: false)
