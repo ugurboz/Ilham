@@ -1,18 +1,11 @@
+import IlhamUI
 import SwiftUI
 
-/// Uygulamanın kök görünümü. Faz 1'de sekmeli yapı (Vakitler, İçerik, Zikirmatik, Ayarlar) buraya gelecek.
+/// Uygulamanın kök görünümü. Ekranlar `IlhamUI` paketindedir; app target yalnızca bağlar.
 struct RootView: View {
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView(
-                "İlham",
-                systemImage: "moon.stars",
-                description: Text("Proje iskeleti hazır.")
-            )
-        }
-    }
-}
+    let model: AppModel
 
-#Preview {
-    RootView()
+    var body: some View {
+        AppRootView(model: model)
+    }
 }

@@ -176,3 +176,8 @@ private func catalog() throws -> DistrictCatalog {
     #expect(try catalog().district(id: 9551)?.displayName == "Kadıköy")
     #expect(try catalog().district(id: 9541)?.displayCity == "İstanbul")
 }
+
+@Test func foreignNamesAreNotTurkishCased() {
+    let berlin = DistrictCatalog.District(id: 1, name: "BERLIN", nameEn: "BERLIN", cityId: 852, city: "BERLIN", cityEn: "BERLIN", countryId: 13)
+    #expect(berlin.displayName == "Berlin")
+}

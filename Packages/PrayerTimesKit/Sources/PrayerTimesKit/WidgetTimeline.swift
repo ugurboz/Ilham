@@ -29,7 +29,9 @@ public enum WidgetTimelinePlanner {
         case .noData:
             return ([PrayerWidgetSnapshot(date: now, districtName: nil, status: .noData)], now.addingTimeInterval(60 * 60))
         case let .ready(timetable, schedule, _):
-            let name = DistrictCatalog.District.titleCased(timetable.districtName)
+            let name = DistrictCatalog.District.titleCased(
+                timetable.districtName, turkish: timetable.countryId == DistrictCatalog.District.turkeyCountryId
+            )
             var entries: [PrayerWidgetSnapshot] = []
             // Şimdi + sonraki `horizon` vakit sınırı.
             let boundaries = [now] + schedule.upcoming(after: now, limit: horizon).map(\.date)

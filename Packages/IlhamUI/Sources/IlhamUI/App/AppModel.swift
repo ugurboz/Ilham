@@ -176,18 +176,25 @@ public final class AppModel {
 
     // MARK: - İlçe seçimi
 
-    /// İlçeyi kaydeder, tabloyu indirir ve bildirimleri yeniden kurar.
-    public func selectDistrict(_ district: DistrictCatalog.District, origin: DistrictSelection.Origin = .manual) async {
+    /// Yeni ilçenin tablosunu indirip doğrular; başarılıysa seçimi değiştirir ve bildirimleri yeniden kurar.
+    /// Çevrimdışıyken önceki ilçe ve vakitleri korunur.
+    @discardableResult
+    public func selectDistrict(_ district: DistrictCatalog.District, origin: DistrictSelection.Origin = .manual) async -> Bool {
+        isRefreshing = true
+        defer { isRefreshing = false }
         do {
-            try await repository.select(DistrictSelection(districtId: district.id, origin: origin))
+            try await repository.switchDistrict(to: DistrictSelection(districtId: district.id, origin: origin))
         } catch {
-            refreshErrorMessage = "İlçe seçimi kaydedilemedi."
-            return
+            refreshErrorMessage = error is URLError
+                ? "İlçe değiştirmek için internet bağlantısı gerekli. Önceki ilçe korunuyor."
+                : "\(district.displayName) için vakitler alınamadı. Önceki ilçe korunuyor."
+            return false
         }
+        refreshErrorMessage = nil
         lastSelectedDistrict = district
         reloadLocalState()
         await rescheduleNotifications()
-        await refresh()
+        return true
     }
 
     /// İlçe kataloğu (önbellekte yoksa indirir).

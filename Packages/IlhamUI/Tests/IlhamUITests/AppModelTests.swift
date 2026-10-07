@@ -153,19 +153,20 @@ struct AppModelTests {
         #expect(model.selection == .fallback)
     }
 
-    @Test func manualSelectionOfflineShowsNoDataWithName() async {
+    @Test func failedDistrictSwitchKeepsPreviousDistrict() async {
         let client = onlineClient()
         let notifications = FakeNotifications()
         let model = makeModel(client: client, notifications: notifications)
         await model.start()
         client.set("9551.json", nil)
-        let removedBefore = await notifications.removeAllCount
+        let replacedBefore = await notifications.replaced.count
 
-        await model.selectDistrict(kadikoy)
-        guard case .noData = model.displayState else { Issue.record("veri olmamalı"); return }
-        #expect(model.districtName == "Kadıköy")
+        #expect(await model.selectDistrict(kadikoy) == false)
+        guard case .ready = model.displayState else { Issue.record("önceki vakitler korunmalı"); return }
+        #expect(model.selection.districtId == DistrictSelection.istanbulDistrictId)
+        #expect(model.districtName == "İstanbul")
         #expect(model.refreshErrorMessage != nil)
-        #expect(await notifications.removeAllCount == removedBefore + 1)
+        #expect(await notifications.replaced.count == replacedBefore)
     }
 
     // MARK: - Arka plan

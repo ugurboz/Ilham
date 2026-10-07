@@ -21,6 +21,7 @@
 		CCCB3F8BD8A3F87F00E512CB /* IlhamWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F43A71A37D5A256278A982D /* IlhamWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC18D226F176DFFD54FF9DD /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */; };
 		5B5F7F14C9F4AC7E417ABA25 /* DailyContentWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */; };
+		ED07718CF3F012EC1F2EB306 /* IlhamUI in Frameworks */ = {isa = PBXBuildFile; productRef = DE169883A4CEF696DABC3CA1 /* IlhamUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -60,6 +61,7 @@
 		E696515B06C867916D089D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyContentWidget.swift; sourceTree = "<group>"; };
+		26C2124F810EB7307C8B7D44 /* IlhamUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = IlhamUI; path = Packages/IlhamUI; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -70,6 +72,7 @@
 				2BBFFFC82CA0B1A5C6F4CD45 /* CoreKit in Frameworks */,
 				162B474628266D51EAF8928F /* PrayerTimesKit in Frameworks */,
 				39FF639D3511F3284AFF5939 /* ContentKit in Frameworks */,
+				ED07718CF3F012EC1F2EB306 /* IlhamUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -92,6 +95,7 @@
 				8FAAE035E651AD2921F60D44 /* ContentKit */,
 				B4AA2DA5F498F32B4A08551E /* CoreKit */,
 				9C540FB5FEE5F0312E0F14C0 /* PrayerTimesKit */,
+				26C2124F810EB7307C8B7D44 /* IlhamUI */,
 			);
 			path = Packages;
 			sourceTree = "<group>";
@@ -166,6 +170,7 @@
 				749876A1EE02F951538BDDD4 /* CoreKit */,
 				BADD122EA82CC6F3BCAE8694 /* PrayerTimesKit */,
 				097EADE2C4B60C233B48A338 /* ContentKit */,
+				DE169883A4CEF696DABC3CA1 /* IlhamUI */,
 			);
 			productName = Ilham;
 			productReference = 138C35DFE8CC95A5A04C312E /* Ilham.app */;
@@ -216,6 +221,7 @@
 				9F28C7D616BE64B3A5A0DFB7 /* XCLocalSwiftPackageReference "Packages/ContentKit" */,
 				3F10AC9304EB84E03359D749 /* XCLocalSwiftPackageReference "Packages/CoreKit" */,
 				2A0D791E0203B3A1899A4B9E /* XCLocalSwiftPackageReference "Packages/PrayerTimesKit" */,
+				311F2F8BD53B612E281B228F /* XCLocalSwiftPackageReference "Packages/IlhamUI" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 6C2A6771E4D440E2D74D6251 /* Products */;
@@ -541,6 +547,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/ContentKit;
 		};
+		311F2F8BD53B612E281B228F /* XCLocalSwiftPackageReference "Packages/IlhamUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/IlhamUI;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -567,6 +577,10 @@
 		C6278FF4896A472C7180E9CA /* ContentKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ContentKit;
+		};
+		DE169883A4CEF696DABC3CA1 /* IlhamUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = IlhamUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

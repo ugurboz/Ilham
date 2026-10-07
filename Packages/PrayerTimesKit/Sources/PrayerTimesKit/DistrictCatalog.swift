@@ -42,12 +42,14 @@ public struct DistrictCatalog: VersionedStorable, Equatable {
             self.countryId = countryId
         }
 
-        /// "KADIKÖY" → "Kadıköy" (Türkçe büyük/küçük harf kurallarıyla).
-        public var displayName: String { Self.titleCased(name) }
-        public var displayCity: String { Self.titleCased(city) }
+        /// "KADIKÖY" → "Kadıköy". Türkçe kurallar yalnızca Türkiye ilçelerinde ("BERLIN" → "Berlin", "Berlın" değil).
+        public var displayName: String { Self.titleCased(name, turkish: countryId == Self.turkeyCountryId) }
+        public var displayCity: String { Self.titleCased(city, turkish: countryId == Self.turkeyCountryId) }
 
-        public static func titleCased(_ text: String) -> String {
-            let locale = Locale(identifier: "tr_TR")
+        public static let turkeyCountryId = 2
+
+        public static func titleCased(_ text: String, turkish: Bool = true) -> String {
+            let locale = Locale(identifier: turkish ? "tr_TR" : "en_US_POSIX")
             return text.lowercased(with: locale)
                 .split(separator: " ", omittingEmptySubsequences: false)
                 .map { word in word.prefix(1).uppercased(with: locale) + word.dropFirst() }
