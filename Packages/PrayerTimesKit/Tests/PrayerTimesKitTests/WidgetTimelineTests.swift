@@ -21,6 +21,7 @@ private func istanbul(_ hour: Int, _ minute: Int, day: Int = 5) -> Date {
     let schedule = PrayerSchedule(timetable: table)
     let (entries, reloadAt) = WidgetTimelinePlanner.entries(for: .ready(table, schedule, daysLeft: 1), now: istanbul(13, 0), horizon: 3)
     #expect(entries.map(\.date) == [istanbul(13, 0), istanbul(16, 6), istanbul(18, 42), istanbul(20, 0)])
+    // gece yarısı ufkun dışında (ufuk 20:00'de bitiyor)
     guard case let .ready(current, next, today) = entries[0].status else { Issue.record("hazır olmalı"); return }
     #expect(current?.prayer == .ogle)
     #expect(next.prayer == .ikindi)
@@ -38,4 +39,14 @@ private func istanbul(_ hour: Int, _ minute: Int, day: Int = 5) -> Date {
 @Test func maintenanceProducesSingleEntry() {
     let (entries, _) = WidgetTimelinePlanner.entries(for: .maintenance(message: "Bakım"), now: istanbul(9, 0))
     #expect(entries.count == 1 && entries[0].status == .maintenance(message: "Bakım"))
+}
+
+@Test func midnightEntrySwitchesTodaysRow() {
+    let schedule = PrayerSchedule(timetable: table)
+    let (entries, _) = WidgetTimelinePlanner.entries(for: .ready(table, schedule, daysLeft: 1), now: istanbul(21, 0), horizon: 2)
+    #expect(entries.map(\.date) == [istanbul(21, 0), istanbul(0, 0, day: 6), istanbul(5, 41, day: 6), istanbul(7, 4, day: 6)])
+    guard case let .ready(current, next, today) = entries[1].status else { Issue.record("hazır olmalı"); return }
+    #expect(today?.date == "2026-10-06")
+    #expect(current?.prayer == .yatsi)
+    #expect(next.prayer == .imsak)
 }

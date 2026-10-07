@@ -92,13 +92,16 @@ def manifest_only(config: dict, out: str, previous: str) -> int:
         return 1
     with open(old_manifest_path, encoding="utf-8") as f:
         old = json.load(f)
-    shutil.copytree(src, os.path.join(out, api), dirs_exist_ok=True)
+    dst = os.path.join(out, api)
+    if os.path.abspath(src) != os.path.abspath(dst):
+        shutil.copytree(src, dst, dirs_exist_ok=True)
     write_json(os.path.join(out, api, "manifest.json"), make_manifest(config, old["dataVersion"], old["catalogSha256"]))
     logging.info("Manifest güncellendi. killSwitch=%s", config["killSwitch"])
     return 0
 
 
-def full_build(config: dict, out: str, previous: str | None, report_path: str | None, limit_cities: int | None) -> int:
+def full_build(config: dict, out: str, previous: str | None, report_path: str | None, limit_cities: int | None,
+               accept_rewrites: bool = False) -> int:
     api = config["apiVersion"]
     today = date.today()
     generated_at = utc_now_iso()
@@ -156,7 +159,7 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
     gates = []
     if (len(carried) + len(failed)) / total > config["maxFailedDistrictRatio"]:
         gates.append(f"taze olmayan ilçe oranı yüksek: {len(carried) + len(failed)}/{total}")
-    if len(rewritten) / total > config["maxRewrittenDistrictRatio"]:
+    if len(rewritten) / total > config["maxRewrittenDistrictRatio"] and not accept_rewrites:
         gates.append(f"yayınlanmış geçmişi değişen ilçe oranı yüksek: {len(rewritten)}/{total}")
     if config["defaultDistrictId"] not in published_ids and not limit_cities:
         gates.append("varsayılan ilçe yayınlanamıyor")
@@ -167,6 +170,8 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
         f" · Geçmişi değişen: {len(rewritten)}",
         f"- Durum: {'❌ YAYIN DURDURULDU' if gates else '✅ yayınlanabilir'}",
     ]
+    if accept_rewrites and rewritten:
+        lines.append("  - ⚠️ Geçmiş değişiklikleri elle onaylandı (--accept-rewrites)")
     lines += [f"  - {g}" for g in gates]
     for title, group, attr in (("Sorunlu ilçeler", carried + failed, "problems"), ("Geçmişi değişen ilçeler", rewritten, "rewritten")):
         if group:
@@ -189,6 +194,8 @@ def main() -> int:
     parser.add_argument("--report", default=None)
     parser.add_argument("--limit-cities", type=int, default=None, help="Yerel deneme için şehir sınırı")
     parser.add_argument("--manifest-only", action="store_true")
+    parser.add_argument("--accept-rewrites", action="store_true",
+                        help="Diyanet resmi düzeltme yaptıysa: yayınlanmış günlerin değişmesine izin ver (iki kaynak yine uyuşmalı)")
     args = parser.parse_args()
 
     with open(args.config, encoding="utf-8") as f:
@@ -198,7 +205,7 @@ def main() -> int:
             parser.error("--manifest-only için --previous gerekli")
         code = manifest_only(config, args.out, args.previous)
     else:
-        code = full_build(config, args.out, args.previous, args.report, args.limit_cities)
+        code = full_build(config, args.out, args.previous, args.report, args.limit_cities, args.accept_rewrites)
     copy_site(args.out)
     return code
 

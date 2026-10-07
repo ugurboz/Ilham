@@ -48,6 +48,24 @@ public struct DataManifest: VersionedStorable, Equatable {
         self.timetablePathTemplate = timetablePathTemplate
     }
 
+    /// Bu manifest'in kill-switch'iyle, ama `other`'ın veri sürümüyle bir kopya.
+    func keepingDataVersion(of other: DataManifest) -> DataManifest {
+        DataManifest(
+            schemaVersion: schemaVersion, dataVersion: other.dataVersion, generatedAt: other.generatedAt,
+            killSwitch: killSwitch, defaultDistrictId: defaultDistrictId, catalogPath: other.catalogPath,
+            catalogSha256: other.catalogSha256, timetablePathTemplate: other.timetablePathTemplate
+        )
+    }
+
+    /// Hiçbir veri sürümü işlenmemiş gibi (sonraki yenileme tabloyu mutlaka indirir).
+    func withoutDataVersion() -> DataManifest {
+        DataManifest(
+            schemaVersion: schemaVersion, dataVersion: "", generatedAt: generatedAt, killSwitch: killSwitch,
+            defaultDistrictId: defaultDistrictId, catalogPath: catalogPath, catalogSha256: catalogSha256,
+            timetablePathTemplate: timetablePathTemplate
+        )
+    }
+
     public func timetablePath(for districtId: Int) -> String {
         timetablePathTemplate.replacingOccurrences(of: "{id}", with: String(districtId))
     }

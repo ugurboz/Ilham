@@ -99,7 +99,8 @@ public actor PrayerDataRepository {
         if let killSwitch = cachedManifest?.killSwitch, killSwitch.enabled {
             return .maintenance(message: killSwitch.message)
         }
-        guard let timetable = cachedTimetable else { return .noData }
+        // Başka bir süreç (widget/uygulama) seçimi değiştirmiş olabilir: başka ilçenin vakitleri asla gösterilmez.
+        guard let timetable = cachedTimetable, timetable.districtId == selection.districtId else { return .noData }
         let schedule = PrayerSchedule(timetable: timetable)
         guard schedule.next(after: now) != nil else { return .noData }
         return .ready(timetable, schedule, daysLeft: schedule.remainingDays(after: now))
@@ -109,13 +110,15 @@ public actor PrayerDataRepository {
 
     /// Yeni ilçenin tablosunu indirip doğrular, ancak başarılı olursa seçimi değiştirir.
     /// Çevrimdışıyken hata fırlatır ve mevcut ilçe/tablo olduğu gibi kalır (kullanıcı vakitsiz kalmaz).
+    /// Ağ işlemleri sıralıdır: arka arkaya seçimlerde en son istenen kazanır.
     public func switchDistrict(to newSelection: DistrictSelection) async throws {
+        await acquire()
+        defer { release() }
         let manifest = try await fetchManifest()
-        try store.save(manifest, to: DataManifest.fileName)
-        let data = try await client.get(url(manifest.timetablePath(for: newSelection.districtId)))
-        let timetable = try Self.decodeTimetable(data, expectedDistrictId: newSelection.districtId)
+        let timetable = try await downloadTimetable(districtId: newSelection.districtId, manifest: manifest)
         try store.save(timetable, to: DistrictTimetable.fileName)
         try store.save(newSelection, to: DistrictSelection.fileName)
+        try store.save(manifest, to: DataManifest.fileName)
         reloadWidgets()
     }
 
@@ -145,43 +148,103 @@ public actor PrayerDataRepository {
     // MARK: - Ağ
 
     /// Manifest'i indirir; kill-switch kapalıysa ve veri değiştiyse seçili ilçenin tablosunu günceller.
+    ///
+    /// Manifest yalnızca tablo başarıyla kaydedildikten sonra yazılır; aksi halde yarıda kalan bir indirme
+    /// yeni `dataVersion`'ı "zaten güncel" sanıp sonraki yenilemeleri atlatırdı.
     public func refresh(force: Bool = false) async throws -> RefreshOutcome {
+        await acquire()
+        defer { release() }
         let previousManifest = cachedManifest
         let manifest = try await fetchManifest()
-        try store.save(manifest, to: DataManifest.fileName)
 
         if manifest.killSwitch.enabled {
+            // Tablo indirilmedi: veri sürümü "işlendi" sayılmaz, kill-switch kalkınca yeni veri yine indirilir.
+            try store.save(previousManifest.map { manifest.keepingDataVersion(of: $0) } ?? manifest.withoutDataVersion(), to: DataManifest.fileName)
             reloadWidgets()
             return .maintenance(message: manifest.killSwitch.message)
         }
 
         let districtId = selection.districtId
-        let cached = cachedTimetable
         let killSwitchChanged = previousManifest?.killSwitch != manifest.killSwitch
-        if !force, cached?.districtId == districtId, previousManifest?.dataVersion == manifest.dataVersion {
+        if !force, cachedTimetable?.districtId == districtId, previousManifest?.dataVersion == manifest.dataVersion {
+            try store.save(manifest, to: DataManifest.fileName) // kontrol zamanını tazeler
             if killSwitchChanged { reloadWidgets() }
             return .unchanged
         }
 
-        let data = try await client.get(url(manifest.timetablePath(for: districtId)))
-        let timetable = try Self.decodeTimetable(data, expectedDistrictId: districtId)
+        let timetable: DistrictTimetable
+        do {
+            timetable = try await downloadTimetable(districtId: districtId, manifest: manifest)
+        } catch {
+            // Kill-switch durumu yine de güncel olsun, ama eski dataVersion korunsun ki sonraki deneme tabloyu tekrar indirsin.
+            if killSwitchChanged, let previousManifest {
+                try? store.save(manifest.keepingDataVersion(of: previousManifest), to: DataManifest.fileName)
+                reloadWidgets()
+            }
+            throw error
+        }
+        // İndirme sürerken başka süreç (uygulama ↔ widget) ilçeyi değiştirdiyse eski ilçenin tablosu yazılmaz.
+        guard selection.districtId == districtId else { return .unchanged }
         try store.save(timetable, to: DistrictTimetable.fileName)
+        try store.save(manifest, to: DataManifest.fileName)
         reloadWidgets()
         return .updated
     }
 
+    /// Önbellekteki manifest en son ne zaman sunucuyla doğrulandı (widget'ın kill-switch kontrolü için).
+    public nonisolated var manifestCheckedAt: Date? {
+        store.loadEntry(DataManifest.self, from: DataManifest.fileName)?.savedAt
+    }
+
     /// İlçe kataloğu. Manifest'teki SHA-256 değişmediyse önbellekten döner.
+    /// CDN'de manifest ve katalog kısa süre farklı sürümde olabilir; uyuşmazlıkta manifest bir kez yeniden alınır.
     public func catalog() async throws -> DistrictCatalog {
         let manifest: DataManifest
         if let cached = cachedManifest { manifest = cached } else { manifest = try await fetchManifest() }
         if let cached = store.load(CachedCatalog.self, from: CachedCatalog.fileName), cached.sha256 == manifest.catalogSha256 {
             return cached.catalog
         }
+        do {
+            return try await downloadCatalog(manifest: manifest)
+        } catch PrayerDataError.integrityCheckFailed {
+            return try await downloadCatalog(manifest: try await fetchManifest())
+        }
+    }
+
+    private func downloadCatalog(manifest: DataManifest) async throws -> DistrictCatalog {
         let data = try await client.get(url(manifest.catalogPath))
         guard Self.sha256(data) == manifest.catalogSha256 else { throw PrayerDataError.integrityCheckFailed }
         let catalog = try Self.decoder.decode(DistrictCatalog.self, from: data)
         try store.save(CachedCatalog(sha256: manifest.catalogSha256, catalog: catalog), to: CachedCatalog.fileName)
         return catalog
+    }
+
+    private func downloadTimetable(districtId: Int, manifest: DataManifest) async throws -> DistrictTimetable {
+        let data = try await client.get(url(manifest.timetablePath(for: districtId)))
+        return try Self.decodeTimetable(data, expectedDistrictId: districtId)
+    }
+
+    // MARK: - Sıralama
+
+    // Aktör yeniden girişlidir (await noktalarında başka çağrı araya girer). Ağ işlemlerini sırayla çalıştırmak
+    // için basit bir asenkron kilit: refresh ile switchDistrict birbirinin seçim/tablo okumasını bozamaz.
+    private var isBusy = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    private func acquire() async {
+        if isBusy {
+            await withCheckedContinuation { waiters.append($0) }
+        } else {
+            isBusy = true
+        }
+    }
+
+    private func release() {
+        if waiters.isEmpty {
+            isBusy = false
+        } else {
+            waiters.removeFirst().resume()
+        }
     }
 
     private func fetchManifest() async throws -> DataManifest {

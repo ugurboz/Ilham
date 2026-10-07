@@ -34,15 +34,20 @@ struct NextPrayerProvider: TimelineProvider {
         Task {
             let repository = PrayerDataRepository()
             await repository.installSeedIfNeeded()
-            // Uygulama uzun süre açılmadıysa widget kendi tazelesin (manifest küçük; tablo yalnızca değiştiyse iner).
-            if case let .ready(_, _, daysLeft) = repository.displayState(), daysLeft >= 3 {
-                // yeterli veri var
-            } else {
+            // Uygulama uzun süre açılmasa da kill-switch ve yeni veri birkaç saat içinde widget'a ulaşsın.
+            // Manifest küçüktür; tablo yalnızca veri değiştiyse iner.
+            if Self.needsRefresh(repository: repository, now: .now) {
                 _ = try? await repository.refresh()
             }
             let (entries, reloadAt) = Self.makeEntries(repository: repository, now: .now)
             completion(Timeline(entries: entries, policy: .after(reloadAt)))
         }
+    }
+
+    static func needsRefresh(repository: PrayerDataRepository, now: Date) -> Bool {
+        guard case let .ready(_, _, daysLeft) = repository.displayState(at: now), daysLeft >= 3,
+              let checkedAt = repository.manifestCheckedAt else { return true }
+        return now.timeIntervalSince(checkedAt) > 3 * 60 * 60
     }
 
     static func makeEntries(repository: PrayerDataRepository, now: Date) -> (entries: [NextPrayerEntry], reloadAt: Date) {

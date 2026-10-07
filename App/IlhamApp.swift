@@ -35,7 +35,7 @@ enum BackgroundRefresh {
     @MainActor
     static func schedule() {
         let request = BGAppRefreshTaskRequest(identifier: identifier)
-        request.earliestBeginDate = Date(timeIntervalSinceNow: 12 * 60 * 60)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 4 * 60 * 60) // kill-switch'in bildirim kuyruğuna da ulaşması için
         try? BGTaskScheduler.shared.submit(request)
     }
 }

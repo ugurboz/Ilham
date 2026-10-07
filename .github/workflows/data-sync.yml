@@ -1,7 +1,8 @@
 name: Data Sync
 
 # Tam derleme: haftalık (kaynaklar ~3 ay ileri veri veriyor) ve elle.
-# Yalnızca config.json değişirse (ör. kill-switch) mevcut veri korunup sadece manifest yeniden yayınlanır.
+# config.json değişince (ör. kill-switch) mevcut veri korunup yalnızca manifest yeniden yayınlanır;
+# bu yol testleri ve uzun derlemeyi beklemez.
 on:
   schedule:
     - cron: '0 1 * * 1'
@@ -11,18 +12,19 @@ on:
         description: 'Sadece manifest/kill-switch güncelle'
         type: boolean
         default: false
+      accept_rewrites:
+        description: 'Diyanet resmi düzeltme yaptı: yayınlanmış günlerin değişmesine izin ver'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['data-pipeline/config.json']
   pull_request:
     paths: ['data-pipeline/**', '.github/workflows/data-sync.yml']
 
-concurrency:
-  group: data-sync
-  cancel-in-progress: false
-
 jobs:
   test:
+    if: github.event_name == 'pull_request' || github.event_name == 'schedule' || inputs.manifest_only != true && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,24 +34,62 @@ jobs:
           cache: pip
           cache-dependency-path: data-pipeline/requirements.txt
       - run: pip install -r data-pipeline/requirements.txt
-      - run: python -m pytest -q data-pipeline/tests
+      - run: python -m pytest -q data-pipeline/tests data-pipeline/content/tests
+
+  # Acil durum yolu: bağımlılık yok, saniyeler içinde yayınlar.
+  manifest-only:
+    if: github.event_name == 'push' || inputs.manifest_only == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: data-sync-manifest
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: previous
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r data-pipeline/requirements.txt
+      - run: python data-pipeline/builder_all.py --out out --previous previous --manifest-only
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          force_orphan: true
 
   build-and-deploy:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.manifest_only != true
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    # Kaynaklar hız sınırlı (mtopal ~6 sn/istek); ~970 ilçe ≈ 1,5–3 saat. GitHub üst sınırı 6 saat.
+    timeout-minutes: 350
+    concurrency:
+      group: data-sync-full
+      cancel-in-progress: false
     permissions:
       contents: write
-    env:
-      MANIFEST_ONLY: ${{ github.event_name == 'push' || inputs.manifest_only == true }}
     steps:
       - uses: actions/checkout@v4
 
-      # Yayındaki veri: 0 dk geçmiş karşılaştırması, eski veriyi taşıma ve manifest-only için.
+      # Yayındaki veri: 0 dk geçmiş karşılaştırması ve eski doğrulanmış veriyi taşımak için gerekli.
+      # Dal hiç yoksa (ilk yayın) boş başlanır; dal varken checkout başarısızsa derleme durur.
+      - name: Check published branch
+        id: published
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Checkout published data
+        if: steps.published.outputs.exists == 'true'
         uses: actions/checkout@v4
-        continue-on-error: true
         with:
           ref: gh-pages
           path: previous
@@ -64,14 +104,21 @@ jobs:
       - name: Build
         run: |
           ARGS="--out out --previous previous --report report.md"
-          if [ "$MANIFEST_ONLY" = "true" ]; then ARGS="$ARGS --manifest-only"; fi
+          if [ "${{ inputs.accept_rewrites }}" = "true" ]; then ARGS="$ARGS --accept-rewrites"; fi
           python data-pipeline/builder_all.py $ARGS
 
       - name: Report
         if: always()
         run: '[ -f report.md ] && cat report.md >> "$GITHUB_STEP_SUMMARY" || true'
 
-      # Build başarısızsa bu adım çalışmaz; yayındaki son doğrulanmış veri olduğu gibi kalır.
+      # Derleme saatler sürebilir; bu sırada kill-switch değiştiyse eski config ile ezilmesin.
+      - name: Apply latest config from default branch
+        run: |
+          git fetch --depth=1 origin "${{ github.event.repository.default_branch }}"
+          git show FETCH_HEAD:data-pipeline/config.json > latest-config.json
+          python data-pipeline/builder_all.py --out out --previous out --manifest-only --config latest-config.json
+
+      # Build başarısızsa buraya gelinmez; yayındaki son doğrulanmış veri olduğu gibi kalır.
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:

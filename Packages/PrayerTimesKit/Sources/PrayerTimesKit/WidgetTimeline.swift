@@ -33,8 +33,12 @@ public enum WidgetTimelinePlanner {
                 timetable.districtName, turkish: timetable.countryId == DistrictCatalog.District.turkeyCountryId
             )
             var entries: [PrayerWidgetSnapshot] = []
-            // Şimdi + sonraki `horizon` vakit sınırı.
-            let boundaries = [now] + schedule.upcoming(after: now, limit: horizon).map(\.date)
+            // Şimdi + sonraki `horizon` vakit sınırı + aradaki yerel gece yarıları (orta widget'taki günün listesi değişsin).
+            let prayerBoundaries = schedule.upcoming(after: now, limit: horizon).map(\.date)
+            let horizonEnd = prayerBoundaries.last ?? now
+            let midnights = schedule.days.compactMap { PrayerSchedule.makeDate(day: $0.date, time: "00:00", timeZone: $0.timeZone) }
+                .filter { $0 > now && $0 < horizonEnd }
+            let boundaries = [now] + Set(prayerBoundaries + midnights).sorted()
             for boundary in boundaries {
                 guard let next = schedule.next(after: boundary) else {
                     entries.append(PrayerWidgetSnapshot(date: boundary, districtName: name, status: .noData))
@@ -46,7 +50,7 @@ public enum WidgetTimelinePlanner {
                     status: .ready(current: schedule.current(at: boundary), next: next, today: schedule.dayTimes(at: boundary))
                 ))
             }
-            // Gece yarısı tarih değişir (bugünün satırı); 6 saatten seyrek de yenilenmesin.
+            // 6 saatten seyrek yenilenmesin (kill-switch ve yeni veri kontrolü).
             let reloadAt = min(boundaries.last ?? now, now.addingTimeInterval(6 * 60 * 60))
             return (entries, reloadAt)
         }

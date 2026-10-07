@@ -29,9 +29,14 @@ class RateLimiter:
     bu yüzden sabit bir hız yerine geri basınca uyum sağlanır.
     """
 
+    # Bu kadar ardışık başarılı istekten sonra aralık başlangıç değerine doğru kısalır.
+    RECOVER_AFTER = 25
+
     def __init__(self, interval: float, max_interval: float = 20.0, sleep=time.sleep, clock=time.monotonic):
+        self.base_interval = interval
         self.interval = interval
         self.max_interval = max_interval
+        self._successes = 0
         self._sleep = sleep
         self._clock = clock
         self._next_at = 0.0
@@ -42,7 +47,14 @@ class RateLimiter:
             self._sleep(delay)
         self._next_at = self._clock() + self.interval
 
+    def succeeded(self):
+        self._successes += 1
+        if self._successes >= self.RECOVER_AFTER and self.interval > self.base_interval:
+            self.interval = max(self.base_interval, self.interval / 1.25)
+            self._successes = 0
+
     def throttled(self, attempt: int, retry_after: str | None):
+        self._successes = 0
         self.interval = min(self.max_interval, self.interval * 1.5)
         try:
             pause = float(retry_after) if retry_after else 0.0
@@ -71,7 +83,9 @@ class PrayerSource:
                     self.limiter.throttled(attempt, resp.headers.get("Retry-After"))
                     continue
                 resp.raise_for_status()
-                return resp.json()
+                data = resp.json()
+                self.limiter.succeeded()
+                return data
             except (requests.RequestException, ValueError) as e:
                 last_error = e
                 time.sleep(2.0 * (attempt + 1))

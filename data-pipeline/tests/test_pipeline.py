@@ -135,3 +135,12 @@ def test_rate_limiter_backs_off_and_widens_interval():
     assert sleeps == [60.0] and limiter.interval == 3.0
     limiter.throttled(attempt=0, retry_after="90")
     assert sleeps[-1] == 90.0
+
+
+def test_rate_limiter_recovers_after_successes():
+    limiter = RateLimiter(interval=2.0, sleep=lambda _: None, clock=lambda: 0.0)
+    limiter.throttled(attempt=0, retry_after=None)
+    assert limiter.interval == 3.0
+    for _ in range(RateLimiter.RECOVER_AFTER * 3):
+        limiter.succeeded()
+    assert limiter.interval == 2.0

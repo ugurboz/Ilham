@@ -43,6 +43,16 @@ public struct AppGroupStore: Sendable {
         return envelope.value
     }
 
+    /// Değer ve kaydedildiği an (ör. "en son ne zaman doğrulandı" kontrolleri için).
+    public func loadEntry<Value: VersionedStorable>(_ type: Value.Type, from fileName: String) -> (value: Value, savedAt: Date)? {
+        guard
+            let data = try? Data(contentsOf: url(for: fileName)),
+            let envelope = try? Self.decoder.decode(Envelope<Value>.self, from: data),
+            envelope.schemaVersion == Value.currentSchemaVersion
+        else { return nil }
+        return (envelope.value, envelope.savedAt)
+    }
+
     public func remove(_ fileName: String) throws {
         let fileURL = url(for: fileName)
         if FileManager.default.fileExists(atPath: fileURL.path) {
