@@ -130,6 +130,22 @@ private func sha(_ data: Data) -> String { SHA256.hash(data: data).map { String(
     #expect(repo.cachedTimetable?.districtId == 9551)
 }
 
+@Test func switchDistrictKeepsOldDataWhenOffline() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    _ = try await repo.refresh()
+    await #expect(throws: PrayerDataError.self) {
+        try await repo.switchDistrict(to: DistrictSelection(districtId: 9551, origin: .manual))
+    }
+    #expect(repo.selection.districtId == 9541)
+    #expect(repo.cachedTimetable?.districtId == 9541)
+
+    client.set("9551.json", timetable(id: 9551))
+    try await repo.switchDistrict(to: DistrictSelection(districtId: 9551, origin: .manual))
+    #expect(repo.selection.districtId == 9551)
+    #expect(repo.cachedTimetable?.districtId == 9551)
+}
+
 // MARK: - Katalog
 
 private func catalog() throws -> DistrictCatalog {

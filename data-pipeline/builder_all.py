@@ -76,6 +76,13 @@ def make_manifest(config: dict, data_version: str, catalog_sha: str) -> dict:
     }
 
 
+def copy_site(out: str):
+    """data-pipeline/site/ içeriğini (gizlilik politikası vb.) yayın köküne kopyalar."""
+    site = os.path.join(HERE, "site")
+    if os.path.isdir(site):
+        shutil.copytree(site, out, dirs_exist_ok=True)
+
+
 def manifest_only(config: dict, out: str, previous: str) -> int:
     api = config["apiVersion"]
     src = os.path.join(previous, api)
@@ -189,8 +196,11 @@ def main() -> int:
     if args.manifest_only:
         if not args.previous:
             parser.error("--manifest-only için --previous gerekli")
-        return manifest_only(config, args.out, args.previous)
-    return full_build(config, args.out, args.previous, args.report, args.limit_cities)
+        code = manifest_only(config, args.out, args.previous)
+    else:
+        code = full_build(config, args.out, args.previous, args.report, args.limit_cities)
+    copy_site(args.out)
+    return code
 
 
 if __name__ == "__main__":

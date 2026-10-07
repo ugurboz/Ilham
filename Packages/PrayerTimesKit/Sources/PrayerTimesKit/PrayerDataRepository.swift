@@ -107,7 +107,19 @@ public actor PrayerDataRepository {
 
     // MARK: - Seçim
 
-    /// İlçe seçimini kaydeder. İlçe değiştiyse eski tablo silinir; ardından `refresh()` çağrılmalı.
+    /// Yeni ilçenin tablosunu indirip doğrular, ancak başarılı olursa seçimi değiştirir.
+    /// Çevrimdışıyken hata fırlatır ve mevcut ilçe/tablo olduğu gibi kalır (kullanıcı vakitsiz kalmaz).
+    public func switchDistrict(to newSelection: DistrictSelection) async throws {
+        let manifest = try await fetchManifest()
+        try store.save(manifest, to: DataManifest.fileName)
+        let data = try await client.get(url(manifest.timetablePath(for: newSelection.districtId)))
+        let timetable = try Self.decodeTimetable(data, expectedDistrictId: newSelection.districtId)
+        try store.save(timetable, to: DistrictTimetable.fileName)
+        try store.save(newSelection, to: DistrictSelection.fileName)
+        reloadWidgets()
+    }
+
+    /// İlçe seçimini ağsız kaydeder; ilçe değiştiyse eski tablo silinir. Mümkünse `switchDistrict(to:)` tercih edin.
     public func select(_ newSelection: DistrictSelection) throws {
         let previous = selection
         try store.save(newSelection, to: DistrictSelection.fileName)
