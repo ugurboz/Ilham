@@ -1,0 +1,137 @@
+import copy
+import os
+import sys
+from datetime import date, timedelta
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from builder import build_district  # noqa: E402
+from fetcher import RateLimiter, SourceError, normalize_days  # noqa: E402
+from validator import diff_days, validate_days  # noqa: E402
+
+TODAY = date(2026, 10, 7)
+CONFIG = {"minDaysAhead": 30, "minCommonDaysWithSecondary": 7, "maxDailyShiftMinutes": 30}
+DISTRICT = {"id": 9541, "name": "İSTANBUL", "cityId": 539, "city": "İSTANBUL", "countryId": 2}
+
+
+def make_days(n=60, start=TODAY, offset=180):
+    return [
+        {"date": (start + timedelta(days=i)).isoformat(), "utcOffsetMinutes": offset,
+         "imsak": "05:40", "gunes": "07:03", "ogle": "12:58", "ikindi": "16:06", "aksam": "18:42", "yatsi": "20:00"}
+        for i in range(n)
+    ]
+
+
+def test_normalize_raw_record():
+    raw = [{"MiladiTarihKisa": "07.10.2026", "GreenwichOrtalamaZamani": 3.5, "Imsak": "05:35", "Gunes": "07:00",
+            "Ogle": "12:57", "Ikindi": "16:09", "Aksam": "18:45", "Yatsi": "20:04"}]
+    assert normalize_days(raw)[0] == {"date": "2026-10-07", "utcOffsetMinutes": 210, "imsak": "05:35", "gunes": "07:00",
+                                      "ogle": "12:57", "ikindi": "16:09", "aksam": "18:45", "yatsi": "20:04"}
+
+
+def test_normalize_rejects_broken_record():
+    with pytest.raises(SourceError):
+        normalize_days([{"MiladiTarihKisa": "07.10.2026"}])
+
+
+def test_valid_table_passes():
+    assert validate_days(make_days(), TODAY, 30, 30) == []
+
+
+def test_wrong_order_fails():
+    days = make_days()
+    days[3]["ogle"] = "07:00"
+    assert any("sırası" in e for e in validate_days(days, TODAY, 30, 30))
+
+
+def test_yatsi_after_midnight_is_allowed():
+    days = make_days()
+    for d in days:
+        d["yatsi"] = "00:30"
+    assert validate_days(days, TODAY, 30, 30) == []
+
+
+def test_date_gap_fails():
+    days = make_days()
+    del days[10]
+    assert any("boşluğu" in e for e in validate_days(days, TODAY, 30, 30))
+
+
+def test_short_horizon_fails():
+    assert any("ufuk" in e for e in validate_days(make_days(n=10), TODAY, 30, 30))
+
+
+def test_sudden_jump_fails():
+    days = make_days()
+    days[5]["imsak"] = "04:40"
+    assert any("kaydı" in e for e in validate_days(days, TODAY, 30, 30))
+
+
+def test_dst_change_is_not_a_jump():
+    # Yaz saatinden çıkış: yerel saat 1 saat geri, ofset 60 dk azalır; UTC'de vakit aynı kalır.
+    days = make_days(offset=120)
+    for d in days[20:]:
+        d["utcOffsetMinutes"] = 60
+        for p, t in (("imsak", "04:40"), ("gunes", "06:03"), ("ogle", "11:58"),
+                     ("ikindi", "15:06"), ("aksam", "17:42"), ("yatsi", "19:00")):
+            d[p] = t
+    assert validate_days(days, TODAY, 30, 30) == []
+
+
+def test_diff_detects_single_minute():
+    a = make_days(10)
+    b = copy.deepcopy(a)
+    b[4]["aksam"] = "18:43"
+    common, diffs = diff_days(a, b)
+    assert common == 10 and len(diffs) == 1
+
+
+def build(primary, secondary=None, previous=None):
+    secondary = make_days(30) if secondary is None else secondary
+    return build_district(DISTRICT, primary, secondary, CONFIG, TODAY, "2026-10-07T00:00:00Z", previous)
+
+
+def test_fresh_when_sources_agree():
+    r = build(make_days())
+    assert r.status == "fresh" and r.timetable["days"][0]["date"] == "2026-10-07"
+
+
+def test_source_mismatch_blocks_fresh_data():
+    secondary = make_days(30)
+    secondary[2]["imsak"] = "05:41"
+    r = build(make_days(), secondary)
+    assert r.status == "failed" and any("uyuşmazlığı" in p for p in r.problems)
+
+
+def test_mismatch_carries_previous_verified_data():
+    secondary = make_days(30)
+    secondary[2]["imsak"] = "05:41"
+    previous = {"days": make_days(20)}
+    r = build(make_days(), secondary, previous)
+    assert r.status == "carried" and r.timetable is previous
+
+
+def test_fetch_error_without_previous_fails():
+    assert build(SourceError("ağ")).status == "failed"
+
+
+def test_stale_previous_is_not_carried():
+    assert build(SourceError("ağ"), previous={"days": make_days(3)}).status == "failed"
+
+
+def test_rewritten_history_is_reported():
+    previous = {"days": make_days(20)}
+    previous["days"][1]["yatsi"] = "20:05"
+    r = build(make_days(), previous=previous)
+    assert r.status == "fresh" and len(r.rewritten) == 1
+
+
+def test_rate_limiter_backs_off_and_widens_interval():
+    sleeps = []
+    limiter = RateLimiter(interval=2.0, sleep=sleeps.append, clock=lambda: 0.0)
+    limiter.throttled(attempt=1, retry_after=None)
+    assert sleeps == [60.0] and limiter.interval == 3.0
+    limiter.throttled(attempt=0, retry_after="90")
+    assert sleeps[-1] == 90.0

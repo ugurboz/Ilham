@@ -1,0 +1,162 @@
+import CoreKit
+import CryptoKit
+import Foundation
+import Testing
+@testable import PrayerTimesKit
+
+/// Yol → yanıt eşlemeli sahte istemci; istenen yolları kaydeder.
+private final class FakeClient: HTTPClient, @unchecked Sendable {
+    private let lock = NSLock()
+    private var responses: [String: Data]
+    private(set) var requested: [String] = []
+
+    init(_ responses: [String: Data]) { self.responses = responses }
+
+    func set(_ path: String, _ data: Data) {
+        lock.withLock { responses[path] = data }
+    }
+
+    func get(_ url: URL) async throws -> Data {
+        try lock.withLock {
+            requested.append(url.lastPathComponent)
+            guard let data = responses[url.lastPathComponent] else { throw PrayerDataError.badStatus(404) }
+            return data
+        }
+    }
+}
+
+private func makeStore() -> AppGroupStore {
+    AppGroupStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+}
+
+private func json(_ text: String) -> Data { Data(text.utf8) }
+
+private func manifest(version: String = "v1", killSwitch: Bool = false, catalogSha: String = "x") -> Data {
+    json("""
+    {"schemaVersion":1,"dataVersion":"\(version)","generatedAt":"2026-10-07T01:00:00Z",
+     "killSwitch":{"enabled":\(killSwitch),"message":\(killSwitch ? "\"Bakımdayız\"" : "null")},
+     "defaultDistrictId":9541,"catalogPath":"districts.json","catalogSha256":"\(catalogSha)",
+     "timetablePathTemplate":"times/{id}.json"}
+    """)
+}
+
+private func timetable(id: Int = 9541, ogle: String = "12:58") -> Data {
+    json("""
+    {"schemaVersion":1,"districtId":\(id),"districtName":"İSTANBUL","cityId":539,"cityName":"İSTANBUL","countryId":2,
+     "source":"test","generatedAt":"2026-10-07T01:00:00Z","days":[
+      {"date":"2099-10-07","utcOffsetMinutes":180,"imsak":"05:35","gunes":"07:00","ogle":"\(ogle)","ikindi":"16:09",
+       "aksam":"18:45","yatsi":"20:04"}]}
+    """)
+}
+
+private let catalogData = json("""
+{"schemaVersion":1,"generatedAt":"2026-10-07T01:00:00Z",
+ "countries":[{"id":2,"name":"TÜRKİYE","nameEn":"TURKIYE","isoCode":"TR"}],
+ "districts":[
+  {"id":9541,"name":"İSTANBUL","nameEn":"ISTANBUL","cityId":539,"city":"İSTANBUL","cityEn":"ISTANBUL","countryId":2},
+  {"id":9551,"name":"KADIKÖY","nameEn":"KADIKOY","cityId":539,"city":"İSTANBUL","cityEn":"ISTANBUL","countryId":2},
+  {"id":9206,"name":"ANKARA","nameEn":"ANKARA","cityId":506,"city":"ANKARA","cityEn":"ANKARA","countryId":2},
+  {"id":9221,"name":"ÇANKAYA","nameEn":"CANKAYA","cityId":506,"city":"ANKARA","cityEn":"ANKARA","countryId":2}]}
+""")
+
+private func sha(_ data: Data) -> String { SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
+
+@Test func refreshDownloadsAndCachesTimetable() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    #expect(try await repo.refresh() == .updated)
+    #expect(repo.cachedTimetable?.districtId == 9541)
+    guard case .ready = repo.displayState() else { Issue.record("hazır olmalı"); return }
+}
+
+@Test func unchangedDataVersionSkipsDownload() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    _ = try await repo.refresh()
+    #expect(try await repo.refresh() == .unchanged)
+    #expect(client.requested.filter { $0 == "9541.json" }.count == 1)
+}
+
+@Test func killSwitchHidesTimesButKeepsCache() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    _ = try await repo.refresh()
+    client.set("manifest.json", manifest(version: "v2", killSwitch: true))
+    #expect(try await repo.refresh() == .maintenance(message: "Bakımdayız"))
+    guard case .maintenance("Bakımdayız") = repo.displayState() else { Issue.record("bakım modu bekleniyordu"); return }
+    #expect(repo.cachedTimetable != nil) // kill-switch kapanınca hemen geri dönülebilsin
+}
+
+@Test func corruptTimetableNeverOverwritesCache() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    _ = try await repo.refresh()
+    client.set("manifest.json", manifest(version: "v2"))
+    client.set("9541.json", timetable(ogle: "04:00")) // sıra bozuk
+    await #expect(throws: PrayerDataError.self) { try await repo.refresh() }
+    #expect(repo.cachedTimetable?.days.first?.ogle == "12:58")
+}
+
+@Test func wrongDistrictPayloadIsRejected() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable(id: 1234)])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    await #expect(throws: PrayerDataError.self) { try await repo.refresh() }
+}
+
+@Test func catalogIsVerifiedBySha() async throws {
+    let good = FakeClient(["manifest.json": manifest(catalogSha: sha(catalogData)), "districts.json": catalogData])
+    #expect(try await PrayerDataRepository(store: makeStore(), client: good).catalog().districts.count == 4)
+
+    let bad = FakeClient(["manifest.json": manifest(catalogSha: "deadbeef"), "districts.json": catalogData])
+    await #expect(throws: PrayerDataError.integrityCheckFailed) {
+        try await PrayerDataRepository(store: makeStore(), client: bad).catalog()
+    }
+}
+
+@Test func firstLaunchUsesBundledIstanbulSeed() async throws {
+    let repo = PrayerDataRepository(store: makeStore(), client: FakeClient([:]))
+    #expect(repo.selection == .fallback)
+    #expect(await repo.installSeedIfNeeded())
+    #expect(repo.cachedTimetable?.districtId == DistrictSelection.istanbulDistrictId)
+}
+
+@Test func changingDistrictDropsOldTimetable() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable(), "9551.json": timetable(id: 9551)])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    _ = try await repo.refresh()
+    try await repo.select(DistrictSelection(districtId: 9551, origin: .manual))
+    #expect(repo.cachedTimetable == nil)
+    _ = try await repo.refresh()
+    #expect(repo.cachedTimetable?.districtId == 9551)
+}
+
+// MARK: - Katalog
+
+private func catalog() throws -> DistrictCatalog {
+    try PrayerDataRepository.decoder.decode(DistrictCatalog.self, from: catalogData)
+}
+
+@Test func searchIgnoresTurkishCharacters() throws {
+    #expect(try catalog().search("kadikoy").first?.id == 9551)
+    #expect(try catalog().search("ÇANKAYA").first?.id == 9221)
+    #expect(try catalog().search("ankara").first?.id == 9206) // tam ilçe adı üstte
+}
+
+@Test func matchesPlacemarkToDistrict() throws {
+    let place = PlaceNames(isoCountryCode: "TR", administrativeArea: "İstanbul", subAdministrativeArea: "Kadıköy")
+    #expect(try catalog().match(place)?.id == 9551)
+}
+
+@Test func unknownDistrictFallsBackToCityCenter() throws {
+    let place = PlaceNames(isoCountryCode: "TR", administrativeArea: "Ankara", subAdministrativeArea: "Etimesgut")
+    #expect(try catalog().match(place)?.id == 9206)
+}
+
+@Test func unsupportedCountryDoesNotMatch() throws {
+    #expect(try catalog().match(PlaceNames(isoCountryCode: "DE", administrativeArea: "Berlin")) == nil)
+}
+
+@Test func displayNameUsesTurkishCasing() throws {
+    #expect(try catalog().district(id: 9551)?.displayName == "Kadıköy")
+    #expect(try catalog().district(id: 9541)?.displayCity == "İstanbul")
+}

@@ -1,0 +1,16 @@
+{
+  "apiVersion": "v1",
+  "defaultDistrictId": 9541,
+  "countries": [
+    { "id": 2, "isoCode": "TR" }
+  ],
+  "killSwitch": {
+    "enabled": false,
+    "message": null
+  },
+  "minDaysAhead": 30,
+  "minCommonDaysWithSecondary": 7,
+  "maxDailyShiftMinutes": 30,
+  "maxFailedDistrictRatio": 0.02,
+  "maxRewrittenDistrictRatio": 0.05
+}

@@ -5,7 +5,9 @@ import Testing
 private let sample = DistrictTimetable(
     districtId: 9541,
     districtName: "İstanbul",
+    cityId: 539,
     cityName: "İstanbul",
+    countryId: 2,
     source: "test",
     generatedAt: Date(timeIntervalSince1970: 0),
     days: [
@@ -57,5 +59,42 @@ private func istanbul(_ string: String) -> Date {
 }
 
 @Test func invalidTimeIsSkipped() {
-    #expect(PrayerSchedule.makeDate(day: "2026-10-05", time: "25:00", calendar: .current) == nil)
+    #expect(PrayerSchedule.makeDate(day: "2026-10-05", time: "25:00", timeZone: .current) == nil)
+}
+
+@Test func usesEachDaysOwnUtcOffset() {
+    // Berlin, yaz saatinden çıkış: 25 Ekim +120, 26 Ekim +60. Cihazın saat diliminden bağımsız olmalı.
+    let berlin = DistrictTimetable(
+        districtId: 11002, districtName: "BERLIN", cityId: 852, cityName: "BERLIN", countryId: 13,
+        source: "test", generatedAt: Date(timeIntervalSince1970: 0),
+        days: [
+            DayTimes(date: "2026-10-25", utcOffsetMinutes: 120, imsak: "05:40", gunes: "07:30", ogle: "12:50",
+                     ikindi: "15:30", aksam: "18:00", yatsi: "19:40"),
+            DayTimes(date: "2026-10-26", utcOffsetMinutes: 60, imsak: "04:42", gunes: "06:32", ogle: "11:50",
+                     ikindi: "14:29", aksam: "16:58", yatsi: "18:38")
+        ]
+    )
+    let schedule = PrayerSchedule(timetable: berlin)
+    let utc = schedule.moments.filter { $0.prayer == .imsak }.map { Int($0.date.timeIntervalSince1970) % 86_400 / 60 }
+    #expect(utc == [3 * 60 + 40, 3 * 60 + 42]) // 05:40 CEST = 03:40Z, 04:42 CET = 03:42Z
+}
+
+@Test func yatsiAfterMidnightBelongsToNextDay() {
+    let north = DistrictTimetable(
+        districtId: 1, districtName: "X", cityId: 1, cityName: "X", countryId: 1, source: "test",
+        generatedAt: Date(timeIntervalSince1970: 0),
+        days: [DayTimes(date: "2026-06-20", utcOffsetMinutes: 120, imsak: "02:10", gunes: "04:00", ogle: "13:20",
+                        ikindi: "17:50", aksam: "22:45", yatsi: "00:35")]
+    )
+    let schedule = PrayerSchedule(timetable: north)
+    #expect(schedule.moments.last?.prayer == .yatsi)
+    let aksam = schedule.moments.first { $0.prayer == .aksam }?.date ?? .distantFuture
+    let yatsi = schedule.moments.first { $0.prayer == .yatsi }?.date ?? .distantPast
+    #expect(yatsi.timeIntervalSince(aksam) == 110 * 60)
+}
+
+@Test func todaysRowFollowsDistrictCalendar() {
+    let schedule = PrayerSchedule(timetable: sample)
+    #expect(schedule.dayTimes(at: istanbul("2026-10-06 00:30"))?.date == "2026-10-06")
+    #expect(schedule.dayTimes(at: istanbul("2026-10-05 23:59"))?.date == "2026-10-05")
 }

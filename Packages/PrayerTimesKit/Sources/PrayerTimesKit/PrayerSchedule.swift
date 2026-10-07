@@ -11,16 +11,15 @@ public struct PrayerMoment: Sendable, Equatable {
 public struct PrayerSchedule: Sendable {
     public static let turkeyTimeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
 
+    public let days: [DayTimes]
     public let moments: [PrayerMoment]
 
-    public init(timetable: DistrictTimetable, timeZone: TimeZone = PrayerSchedule.turkeyTimeZone) {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
+    public init(timetable: DistrictTimetable) {
+        days = timetable.days
         moments = timetable.days
             .flatMap { day in
                 Prayer.allCases.compactMap { prayer in
-                    Self.makeDate(day: day.date, time: day.time(for: prayer), calendar: calendar)
-                        .map { PrayerMoment(prayer: prayer, date: $0) }
+                    Self.makeDate(day: day, prayer: prayer).map { PrayerMoment(prayer: prayer, date: $0) }
                 }
             }
             .sorted { $0.date < $1.date }
@@ -41,14 +40,42 @@ public struct PrayerSchedule: Sendable {
         Array(moments.lazy.filter { $0.date > now }.prefix(limit))
     }
 
+    /// İlçenin yerel takvimine göre bugünün satırı (vakit kartları için).
+    public func dayTimes(at now: Date) -> DayTimes? {
+        days.first { day in
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = day.timeZone
+            let parts = calendar.dateComponents([.year, .month, .day], from: now)
+            guard let year = parts.year, let month = parts.month, let dayOfMonth = parts.day else { return false }
+            return day.date == String(format: "%04d-%02d-%02d", year, month, dayOfMonth)
+        }
+    }
+
     /// Tablonun son vakti; veri tazeliği kontrolü için.
     public var lastMoment: Date? { moments.last?.date }
 
-    static func makeDate(day: String, time: String, calendar: Calendar) -> Date? {
+    /// Tablo `now`'dan itibaren kaç gün daha vakit içeriyor (0 = bitti).
+    public func remainingDays(after now: Date) -> Int {
+        guard let last = lastMoment, last > now else { return 0 }
+        return Int(last.timeIntervalSince(now) / 86_400)
+    }
+
+    static func makeDate(day: DayTimes, prayer: Prayer) -> Date? {
+        guard var date = makeDate(day: day.date, time: day.time(for: prayer), timeZone: day.timeZone) else { return nil }
+        // Yüksek enlemlerde yatsı gece yarısını geçebilir: "00:30" ertesi günün saatidir.
+        if prayer == .yatsi, let aksam = makeDate(day: day.date, time: day.aksam, timeZone: day.timeZone), date < aksam {
+            date.addTimeInterval(86_400)
+        }
+        return date
+    }
+
+    static func makeDate(day: String, time: String, timeZone: TimeZone) -> Date? {
         let dayParts = day.split(separator: "-").compactMap { Int($0) }
         let timeParts = time.split(separator: ":").compactMap { Int($0) }
         guard dayParts.count == 3, timeParts.count == 2,
               (0...23).contains(timeParts[0]), (0...59).contains(timeParts[1]) else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
         let components = DateComponents(
             year: dayParts[0], month: dayParts[1], day: dayParts[2],
             hour: timeParts[0], minute: timeParts[1]

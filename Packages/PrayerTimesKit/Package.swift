@@ -11,7 +11,11 @@ let package = Package(
         .package(path: "../CoreKit")
     ],
     targets: [
-        .target(name: "PrayerTimesKit", dependencies: ["CoreKit"]),
+        .target(
+            name: "PrayerTimesKit",
+            dependencies: ["CoreKit"],
+            resources: [.copy("Resources/seed-9541.json")]
+        ),
         .testTarget(name: "PrayerTimesKitTests", dependencies: ["PrayerTimesKit"])
     ]
 )

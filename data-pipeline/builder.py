@@ -1,62 +1,80 @@
-import os
+"""Tek ilçenin vakit tablosunu üretir: iki kaynaktan çek, doğrula, 0 dk çapraz kontrol, gerekirse eski veriyi taşı."""
 import json
-import logging
-from datetime import datetime, timezone
-from fetcher import PrayerDataFetcher
-from validator import validate_timetable
+import os
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
 
-logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+from fetcher import PRIMARY, SECONDARY
+from validator import diff_days, remaining_days, validate_days
 
-def build_district(district_id: int, district_name: str, city_name: str):
-    fetcher = PrayerDataFetcher()
-    raw_data = fetcher.fetch_times(district_id)
-    
-    # API data transformation
-    days = []
-    for item in raw_data:
-        date_str = item.get("MiladiTarihKisaIso8601", "")
-        # Try to parse it as DD.MM.YYYY
-        if date_str and "." in date_str:
-            try:
-                dt = datetime.strptime(date_str, "%d.%m.%Y")
-                date_str = dt.strftime("%Y-%m-%d")
-            except Exception:
-                pass
-        elif not date_str:
-            date_str = item.get("MiladiTarihKisa", "")
-            try:
-                dt = datetime.strptime(date_str, "%d.%m.%Y")
-                date_str = dt.strftime("%Y-%m-%d")
-            except Exception:
-                pass 
+TIMETABLE_SCHEMA_VERSION = 1
+# Eski veri en az bu kadar gün kapsıyorsa, taze veri alınamadığında yayında tutulur.
+CARRY_FORWARD_MIN_DAYS = 7
 
-        days.append({
-            "date": date_str,
-            "imsak": item.get("Imsak", ""),
-            "gunes": item.get("Gunes", ""),
-            "ogle": item.get("Ogle", ""),
-            "ikindi": item.get("Ikindi", ""),
-            "aksam": item.get("Aksam", ""),
-            "yatsi": item.get("Yatsi", "")
-        })
-        
-    timetable = {
-        "districtId": district_id,
-        "districtName": district_name,
-        "cityName": city_name,
-        "source": "diyanet-via-mtopal",
-        "generatedAt": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-        "days": days
-    }
-    
-    if validate_timetable(timetable):
-        return timetable
-    else:
-        logging.error(f"Validation failed for {district_name}")
+
+@dataclass
+class DistrictResult:
+    district_id: int
+    status: str  # "fresh" | "carried" | "failed"
+    timetable: dict | None = None
+    problems: list = field(default_factory=list)
+    rewritten: list = field(default_factory=list)  # yayınlanmış geçmiş verideki değişiklikler
+
+
+def utc_now_iso() -> str:
+    # Saniyeden küçük kısım atılır: Swift JSONDecoder .iso8601 kesirli saniyeyi okuyamaz.
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def load_previous(previous_dir: str | None, api_version: str, district_id: int) -> dict | None:
+    if not previous_dir:
+        return None
+    path = os.path.join(previous_dir, api_version, "times", f"{district_id}.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
         return None
 
-if __name__ == "__main__":
-    res = build_district(9541, "Kadikoy", "Istanbul")
-    if res:
-        print(f"Successfully built timetable for Kadikoy with {len(res['days'])} days")
-        print(json.dumps(res, indent=2, ensure_ascii=False)[:300] + "\n...")
+
+def build_district(district: dict, primary, secondary, config: dict, today: date, generated_at: str,
+                   previous: dict | None) -> DistrictResult:
+    """primary/secondary: kaynaktan normalize gün listesi ya da çekme hatası (Exception)."""
+    district_id = district["id"]
+    result = DistrictResult(district_id, "failed")
+
+    for value in (primary, secondary):
+        if isinstance(value, Exception):
+            result.problems.append(str(value))
+    if result.problems:
+        primary = None
+
+    if primary is not None:
+        result.problems += validate_days(primary, today, config["minDaysAhead"], config["maxDailyShiftMinutes"])
+        common, diffs = diff_days(primary, secondary)
+        if common < config["minCommonDaysWithSecondary"]:
+            result.problems.append(f"ikincil kaynakla yalnızca {common} ortak gün")
+        result.problems += [f"kaynak uyuşmazlığı {d}" for d in diffs]
+
+    if primary is not None and not result.problems:
+        if previous:
+            _, result.rewritten = diff_days(primary, previous.get("days", []))
+        result.status = "fresh"
+        result.timetable = {
+            "schemaVersion": TIMETABLE_SCHEMA_VERSION,
+            "districtId": district_id,
+            "districtName": district["name"],
+            "cityId": district["cityId"],
+            "cityName": district["city"],
+            "countryId": district["countryId"],
+            "source": f"diyanet-via-{PRIMARY.name}+{SECONDARY.name}",
+            "generatedAt": generated_at,
+            "days": primary,
+        }
+        return result
+
+    # Taze veri yok: daha önce doğrulanıp yayınlanmış veri hâlâ yeterliyse onu koru.
+    if previous and remaining_days(previous.get("days", []), today) >= CARRY_FORWARD_MIN_DAYS:
+        result.status = "carried"
+        result.timetable = previous
+    return result

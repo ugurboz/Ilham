@@ -1,38 +1,80 @@
 name: Data Sync
 
+# Tam derleme: haftalık (kaynaklar ~3 ay ileri veri veriyor) ve elle.
+# Yalnızca config.json değişirse (ör. kill-switch) mevcut veri korunup sadece manifest yeniden yayınlanır.
 on:
   schedule:
-    - cron: '0 2 1 * *'
-  workflow_dispatch: 
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+    inputs:
+      manifest_only:
+        description: 'Sadece manifest/kill-switch güncelle'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['data-pipeline/config.json']
+  pull_request:
+    paths: ['data-pipeline/**', '.github/workflows/data-sync.yml']
+
+concurrency:
+  group: data-sync
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  test:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: data-pipeline/requirements.txt
+      - run: pip install -r data-pipeline/requirements.txt
+      - run: python -m pytest -q data-pipeline/tests
+
+  build-and-deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
     permissions:
       contents: write
-    
+    env:
+      MANIFEST_ONLY: ${{ github.event_name == 'push' || inputs.manifest_only == true }}
     steps:
-      - name: Checkout Repo
+      - uses: actions/checkout@v4
+
+      # Yayındaki veri: 0 dk geçmiş karşılaştırması, eski veriyi taşıma ve manifest-only için.
+      - name: Checkout published data
         uses: actions/checkout@v4
-      
-      - name: Setup Python
-        uses: actions/setup-python@v5
+        continue-on-error: true
         with:
-          python-version: '3.11'
-          
-      - name: Install dependencies
+          ref: gh-pages
+          path: previous
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: data-pipeline/requirements.txt
+      - run: pip install -r data-pipeline/requirements.txt
+
+      - name: Build
         run: |
-          cd data-pipeline
-          pip install -r requirements.txt
-          
-      - name: Fetch and Build Data
-        run: |
-          cd data-pipeline
-          python builder_all.py
-          
-      - name: Deploy to gh-pages branch
+          ARGS="--out out --previous previous --report report.md"
+          if [ "$MANIFEST_ONLY" = "true" ]; then ARGS="$ARGS --manifest-only"; fi
+          python data-pipeline/builder_all.py $ARGS
+
+      - name: Report
+        if: always()
+        run: '[ -f report.md ] && cat report.md >> "$GITHUB_STEP_SUMMARY" || true'
+
+      # Build başarısızsa bu adım çalışmaz; yayındaki son doğrulanmış veri olduğu gibi kalır.
+      - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./data-pipeline/out
+          publish_dir: ./out
           force_orphan: true

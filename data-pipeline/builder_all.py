@@ -1,65 +1,197 @@
-import os
+"""Tüm ilçeleri üretir ve GitHub Pages'e yayınlanacak ağacı yazar.
+
+Çıktı (out/<apiVersion>/):
+  manifest.json      küçük; uygulama sık indirir. Kill-switch ve dataVersion burada.
+  districts.json     ülke/şehir/ilçe kataloğu (ilçe seçimi ve konumdan eşleştirme için)
+  times/<id>.json    ilçe vakit tablosu
+
+Kullanım:
+  python builder_all.py --out out --previous prev [--report report.md] [--limit-cities N]
+  python builder_all.py --out out --previous prev --manifest-only   # yalnızca kill-switch/manifest güncelle
+
+Çıkış kodu 0 değilse workflow yayın yapmaz; eski veri yayında kalır.
+"""
+import argparse
+import hashlib
 import json
 import logging
-from fetcher import PrayerDataFetcher
-from builder import build_district
+import os
+import shutil
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 
-logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+from builder import build_district, load_previous, utc_now_iso
+from fetcher import PRIMARY, SECONDARY, SourceError, make_session
 
-def main():
-    fetcher = PrayerDataFetcher()
-    out_dir = "out"
-    os.makedirs(out_dir, exist_ok=True)
-    
-    # 1. Ulkeleri cek (Türkiye = 2)
-    logging.info("Fetching countries...")
-    countries = fetcher.fetch_countries()
-    turkey = next((c for c in countries if c["UlkeID"] == "2"), None)
-    if not turkey:
-        logging.error("Turkey not found in countries list")
-        return
-        
-    # 2. Sehirleri cek
-    logging.info("Fetching cities...")
-    cities = fetcher.fetch_cities(2)
-    
-    # 3. Her sehir icin ilceleri cek ve dosyalari olustur
-    district_list = []
-    
-    # Geliştirme/test sırasında tüm Türkiye'yi çekmek uzun sürer, 
-    # CI'da hepsi çalışacak. Hata toleransı eklendi.
-    for city in cities:
-        city_id = int(city["SehirID"])
-        city_name = city["SehirAdi"]
-        logging.info(f"Processing city: {city_name}")
-        
-        try:
-            districts = fetcher.fetch_districts(city_id)
-            for d in districts:
-                dist_id = int(d["IlceID"])
-                dist_name = d["IlceAdi"]
-                
-                # Listeye ekle (App icinde sehir-ilce secimi icin kullanilacak)
-                district_list.append({
-                    "id": dist_id,
-                    "name": dist_name,
-                    "city": city_name
+MANIFEST_SCHEMA_VERSION = 1
+CATALOG_SCHEMA_VERSION = 1
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def write_json(path: str, value) -> str:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    data = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    with open(path, "wb") as f:
+        f.write(data)
+    return hashlib.sha256(data).hexdigest()
+
+
+def fetch_catalog(session, config: dict, limit_cities: int | None) -> dict:
+    # Katalog, limiti daha geniş olan ikincil kaynaktan çekilir (~80 istek).
+    countries_by_id = {int(c["UlkeID"]): c for c in SECONDARY.countries(session)}
+    countries, districts = [], []
+    for entry in config["countries"]:
+        raw = countries_by_id.get(entry["id"])
+        if raw is None:
+            raise RuntimeError(f"ülke bulunamadı: {entry['id']}")
+        countries.append({"id": entry["id"], "name": raw["UlkeAdi"], "nameEn": raw["UlkeAdiEn"], "isoCode": entry["isoCode"]})
+        cities = SECONDARY.cities(session, entry["id"])
+        if limit_cities:
+            cities = cities[:limit_cities]
+        for city in cities:
+            for d in SECONDARY.districts(session, int(city["SehirID"])):
+                districts.append({
+                    "id": int(d["IlceID"]),
+                    "name": d["IlceAdi"],
+                    "nameEn": d["IlceAdiEn"],
+                    "cityId": int(city["SehirID"]),
+                    "city": city["SehirAdi"],
+                    "cityEn": city["SehirAdiEn"],
+                    "countryId": entry["id"],
                 })
-                
-                # Vakitleri cek ve kaydet
-                timetable = build_district(dist_id, dist_name, city_name)
-                if timetable:
-                    file_path = os.path.join(out_dir, f"{dist_id}.json")
-                    with open(file_path, "w", encoding="utf-8") as f:
-                        json.dump(timetable, f, ensure_ascii=False)
-        except Exception as e:
-            logging.error(f"Error processing city {city_name}: {e}")
-            
-    # Ilce listesini kaydet
-    with open(os.path.join(out_dir, "districts.json"), "w", encoding="utf-8") as f:
-        json.dump(district_list, f, ensure_ascii=False)
-        
-    logging.info(f"Done. Processed {len(district_list)} districts.")
+    return {"countries": countries, "districts": districts}
+
+
+def make_manifest(config: dict, data_version: str, catalog_sha: str) -> dict:
+    return {
+        "schemaVersion": MANIFEST_SCHEMA_VERSION,
+        "dataVersion": data_version,
+        "generatedAt": utc_now_iso(),
+        "killSwitch": config["killSwitch"],
+        "defaultDistrictId": config["defaultDistrictId"],
+        "catalogPath": "districts.json",
+        "catalogSha256": catalog_sha,
+        "timetablePathTemplate": "times/{id}.json",
+    }
+
+
+def manifest_only(config: dict, out: str, previous: str) -> int:
+    api = config["apiVersion"]
+    src = os.path.join(previous, api)
+    old_manifest_path = os.path.join(src, "manifest.json")
+    if not os.path.exists(old_manifest_path):
+        logging.error("Yayında veri yok; manifest-only çalışamaz, önce tam derleme gerekli.")
+        return 1
+    with open(old_manifest_path, encoding="utf-8") as f:
+        old = json.load(f)
+    shutil.copytree(src, os.path.join(out, api), dirs_exist_ok=True)
+    write_json(os.path.join(out, api, "manifest.json"), make_manifest(config, old["dataVersion"], old["catalogSha256"]))
+    logging.info("Manifest güncellendi. killSwitch=%s", config["killSwitch"])
+    return 0
+
+
+def full_build(config: dict, out: str, previous: str | None, report_path: str | None, limit_cities: int | None) -> int:
+    api = config["apiVersion"]
+    today = date.today()
+    generated_at = utc_now_iso()
+    session = make_session()
+
+    catalog = fetch_catalog(session, config, limit_cities)
+    districts = catalog["districts"]
+    if not any(d["id"] == config["defaultDistrictId"] for d in districts) and not limit_cities:
+        logging.error("Varsayılan ilçe katalogda yok: %s", config["defaultDistrictId"])
+        return 1
+    logging.info("%d ilçe işlenecek", len(districts))
+
+    # Her kaynak kendi hız sınırıyla sıralı; iki kaynak birbirini beklemeden paralel çekilir.
+    def fetch_all(source):
+        fetched = {}
+        for i, d in enumerate(districts, 1):
+            try:
+                fetched[d["id"]] = source.times(session_for[source.name], d["id"])
+            except SourceError as e:
+                fetched[d["id"]] = e
+            if i % 50 == 0:
+                logging.info("%s: %d/%d", source.name, i, len(districts))
+        return fetched
+
+    session_for = {PRIMARY.name: session, SECONDARY.name: make_session()}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        primary_future = pool.submit(fetch_all, PRIMARY)
+        secondary_future = pool.submit(fetch_all, SECONDARY)
+        primary_data, secondary_data = primary_future.result(), secondary_future.result()
+
+    results = [
+        build_district(d, primary_data[d["id"]], secondary_data[d["id"]], config, today, generated_at,
+                       load_previous(previous, api, d["id"]))
+        for d in districts
+    ]
+
+    fresh = [r for r in results if r.status == "fresh"]
+    carried = [r for r in results if r.status == "carried"]
+    failed = [r for r in results if r.status == "failed"]
+    rewritten = [r for r in fresh if r.rewritten]
+
+    for r in results:
+        if r.timetable:
+            write_json(os.path.join(out, api, "times", f"{r.district_id}.json"), r.timetable)
+
+    # Yalnızca yayınlanabilir tablosu olan ilçeler katalogda yer alır; uygulama 404 görmez.
+    published_ids = {r.district_id for r in results if r.timetable}
+    catalog["districts"] = [d for d in districts if d["id"] in published_ids]
+    catalog["schemaVersion"] = CATALOG_SCHEMA_VERSION
+    catalog["generatedAt"] = generated_at
+    catalog_sha = write_json(os.path.join(out, api, "districts.json"), catalog)
+    write_json(os.path.join(out, api, "manifest.json"), make_manifest(config, generated_at, catalog_sha))
+
+    total = len(results)
+    gates = []
+    if (len(carried) + len(failed)) / total > config["maxFailedDistrictRatio"]:
+        gates.append(f"taze olmayan ilçe oranı yüksek: {len(carried) + len(failed)}/{total}")
+    if len(rewritten) / total > config["maxRewrittenDistrictRatio"]:
+        gates.append(f"yayınlanmış geçmişi değişen ilçe oranı yüksek: {len(rewritten)}/{total}")
+    if config["defaultDistrictId"] not in published_ids and not limit_cities:
+        gates.append("varsayılan ilçe yayınlanamıyor")
+
+    lines = [
+        "## Veri derleme raporu",
+        f"- Toplam: {total} · Taze: {len(fresh)} · Eski veri korunan: {len(carried)} · Başarısız: {len(failed)}"
+        f" · Geçmişi değişen: {len(rewritten)}",
+        f"- Durum: {'❌ YAYIN DURDURULDU' if gates else '✅ yayınlanabilir'}",
+    ]
+    lines += [f"  - {g}" for g in gates]
+    for title, group, attr in (("Sorunlu ilçeler", carried + failed, "problems"), ("Geçmişi değişen ilçeler", rewritten, "rewritten")):
+        if group:
+            lines.append(f"\n### {title}")
+            lines += [f"- {r.district_id} ({r.status}): {'; '.join(getattr(r, attr)[:3])}" for r in group[:50]]
+    report = "\n".join(lines)
+    print(report)
+    if report_path:
+        with open(report_path, "w", encoding="utf-8") as f:
+            f.write(report + "\n")
+    return 1 if gates else 0
+
+
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default="out")
+    parser.add_argument("--previous", default=None, help="Yayındaki (gh-pages) ağacın yerel kopyası")
+    parser.add_argument("--config", default=os.path.join(HERE, "config.json"))
+    parser.add_argument("--report", default=None)
+    parser.add_argument("--limit-cities", type=int, default=None, help="Yerel deneme için şehir sınırı")
+    parser.add_argument("--manifest-only", action="store_true")
+    args = parser.parse_args()
+
+    with open(args.config, encoding="utf-8") as f:
+        config = json.load(f)
+    if args.manifest_only:
+        if not args.previous:
+            parser.error("--manifest-only için --previous gerekli")
+        return manifest_only(config, args.out, args.previous)
+    return full_build(config, args.out, args.previous, args.report, args.limit_cities)
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
