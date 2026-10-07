@@ -186,3 +186,15 @@ def test_contiguous_from_stops_at_gap_and_skips_past():
     days = parse_diyanet_html(DIYANET_SAMPLE, 180)
     assert [d["date"] for d in contiguous_from(days, "2026-10-08")] == ["2026-10-08"]
     assert contiguous_from(days, "2026-10-09") == []
+
+
+def test_build_survives_midnight_rollover():
+    # Derleme 7 Ekim'de başladı, sayfa gece yarısından sonra çekildi ve 8 Ekim'den başlıyor.
+    tomorrow = TODAY + timedelta(days=1)
+    r = build(make_days(start=tomorrow), make_days(30, start=tomorrow))
+    assert r.status == "fresh" and r.timetable["days"][0]["date"] == tomorrow.isoformat()
+
+
+def test_table_starting_two_days_late_fails():
+    late = TODAY + timedelta(days=2)
+    assert build(make_days(start=late), make_days(30, start=late)).status == "failed"

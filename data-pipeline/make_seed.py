@@ -9,9 +9,8 @@ Kullanım: python3 data-pipeline/make_seed.py
 import json
 import os
 import sys
-from datetime import date
 
-from builder import build_district, utc_now_iso
+from builder import build_district, turkey_today, utc_now_iso
 from fetcher import MTOPAL, PRIMARY, SECONDARY, SourceError, make_session
 from validator import diff_days, validate_days
 
@@ -25,7 +24,7 @@ def main() -> int:
         config = json.load(f)
     session = make_session()
     result = build_district(ISTANBUL, PRIMARY.times(session, 9541), SECONDARY.times(session, 9541),
-                            config, date.today(), utc_now_iso(), None)
+                            config, turkey_today(), utc_now_iso(), None)
     if result.status != "fresh":
         print("Seed üretilemedi:", "; ".join(result.problems[:5]), file=sys.stderr)
         return 1
@@ -42,7 +41,7 @@ def main() -> int:
     else:
         known = {d["date"] for d in days}
         extended = days + [d for d in extra if d["date"] > days[-1]["date"] and d["date"] not in known]
-        if not validate_days(extended, date.today(), config["minDaysAhead"], config["maxDailyShiftMinutes"]):
+        if not validate_days(extended, turkey_today(), config["minDaysAhead"], config["maxDailyShiftMinutes"]):
             days = extended
             result.timetable["days"] = days
             result.timetable["source"] = f"{PRIMARY.name}+{SECONDARY.name}+{MTOPAL.name}"

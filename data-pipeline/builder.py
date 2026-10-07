@@ -2,7 +2,8 @@
 import json
 import os
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
+from datetime import date, datetime, timedelta, timezone
 
 from fetcher import PRIMARY, SECONDARY, contiguous_from
 from validator import diff_days, remaining_days, validate_days
@@ -19,6 +20,11 @@ class DistrictResult:
     timetable: dict | None = None
     problems: list = field(default_factory=list)
     rewritten: list = field(default_factory=list)  # yayınlanmış geçmiş verideki değişiklikler
+
+
+def turkey_today() -> date:
+    """Vakit tabloları Türkiye takvimiyle; derleme makinesinin saat diliminden bağımsız "bugün"."""
+    return datetime.now(ZoneInfo("Europe/Istanbul")).date()
 
 
 def utc_now_iso() -> str:
@@ -51,7 +57,9 @@ def build_district(district: dict, primary, secondary, config: dict, today: date
 
     if primary is not None:
         # Geçmiş günler atılır; resmi sayfadaki aylık ve yıllık tablo arasındaki boşluktan sonrası yayınlanmaz.
-        primary = contiguous_from(primary, today.isoformat())
+        # Derleme gece yarısını aşabilir: kaynak sayfası bugün ya da yarından başlayabilir.
+        start = today if any(d["date"] == today.isoformat() for d in primary) else today + timedelta(days=1)
+        primary = contiguous_from(primary, start.isoformat())
         result.problems += validate_days(primary, today, config["minDaysAhead"], config["maxDailyShiftMinutes"])
         common, diffs = diff_days(primary, secondary)
         if common < config["minCommonDaysWithSecondary"]:

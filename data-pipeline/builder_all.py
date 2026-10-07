@@ -21,7 +21,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from builder import build_district, load_previous, utc_now_iso
+from builder import build_district, load_previous, turkey_today, utc_now_iso
 from fetcher import PRIMARY, SECONDARY, SourceError, make_session
 
 MANIFEST_SCHEMA_VERSION = 1
@@ -103,7 +103,7 @@ def manifest_only(config: dict, out: str, previous: str) -> int:
 def full_build(config: dict, out: str, previous: str | None, report_path: str | None, limit_cities: int | None,
                accept_rewrites: bool = False) -> int:
     api = config["apiVersion"]
-    today = date.today()
+    today = turkey_today()
     generated_at = utc_now_iso()
     session = make_session()
 

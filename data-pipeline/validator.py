@@ -61,7 +61,7 @@ def validate_days(days: list, today: date, min_days_ahead: int, max_daily_shift:
 
     if not errors:
         first, last = date.fromisoformat(days[0]["date"]), date.fromisoformat(days[-1]["date"])
-        if first > today:
+        if first > today + timedelta(days=1):
             errors.append(f"bugünü kapsamıyor (ilk gün {first})")
         if last < today + timedelta(days=min_days_ahead):
             errors.append(f"yetersiz ufuk: son gün {last}, en az {min_days_ahead} gün ileri gerekli")
