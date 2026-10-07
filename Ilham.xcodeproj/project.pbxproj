@@ -20,6 +20,7 @@
 		BF3ADDE7EDB8BD9D14E784BD /* IlhamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */; };
 		CCCB3F8BD8A3F87F00E512CB /* IlhamWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F43A71A37D5A256278A982D /* IlhamWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC18D226F176DFFD54FF9DD /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */; };
+		5B5F7F14C9F4AC7E417ABA25 /* DailyContentWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +59,7 @@
 		DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextPrayerWidget.swift; sourceTree = "<group>"; };
 		E696515B06C867916D089D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyContentWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -99,6 +101,7 @@
 			children = (
 				B14C48DFB57F5268F2F0EE40 /* IlhamWidgetsBundle.swift */,
 				DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */,
+				CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */,
 			);
 			path = Widgets;
 			sourceTree = "<group>";
@@ -244,6 +247,7 @@
 			files = (
 				970CE0267040F5DDF898DA54 /* IlhamWidgetsBundle.swift in Sources */,
 				1E3F355D8E29DA71FABC6681 /* NextPrayerWidget.swift in Sources */,
+				5B5F7F14C9F4AC7E417ABA25 /* DailyContentWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
