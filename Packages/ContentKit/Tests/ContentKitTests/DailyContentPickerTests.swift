@@ -31,3 +31,16 @@ private func istanbul(_ year: Int, _ month: Int, _ day: Int, _ hour: Int) -> Dat
 @Test func emptyReturnsNil() {
     #expect(DailyContentPicker().pick(from: [], on: Date()) == nil)
 }
+
+@Test func everyItemShownOncePerCycleAndNeighboursSpread() throws {
+    let items = (0..<370).map {
+        ContentItem(id: String(format: "v-%03d", $0), kind: .verse, arabic: nil, turkish: "t", reference: "r", attribution: "a")
+    }
+    let picker = DailyContentPicker()
+    let start = Date(timeIntervalSince1970: 1_800_000_000)
+    let picked = (0..<370).compactMap { picker.pick(from: items, on: start.addingTimeInterval(Double($0) * 86_400))?.id }
+    #expect(Set(picked).count == 370)
+    let indices = picked.compactMap { Int($0.dropFirst(2)) }
+    let minGap = zip(indices, indices.dropFirst()).map { abs($0 - $1) }.min() ?? 0
+    #expect(minGap > 50)
+}

@@ -14,7 +14,21 @@ public struct DailyContentPicker: Sendable {
     public func pick(from items: [ContentItem], on date: Date) -> ContentItem? {
         guard !items.isEmpty else { return nil }
         let sorted = items.sorted { $0.id < $1.id } // dosya sırası değişse de sonuç sabit kalsın
-        return sorted[dayIndex(for: date) % sorted.count]
+        // Ardışık günlerde aynı sureden ayet gelmesin: adım, eleman sayısıyla aralarında asal olduğundan
+        // her kayıt `count` günde bir kez gösterilir (tam permütasyon).
+        let step = Self.coprimeStep(for: sorted.count)
+        return sorted[(dayIndex(for: date) % sorted.count) * step % sorted.count]
+    }
+
+    static func coprimeStep(for count: Int) -> Int {
+        guard count > 2 else { return 1 }
+        var step = max(1, Int(Double(count) * 0.381_966)) // altın oran: kayıtları listeye dengeli yayar
+        while gcd(step, count) != 1 { step += 1 }
+        return step
+    }
+
+    private static func gcd(_ lhs: Int, _ rhs: Int) -> Int {
+        rhs == 0 ? lhs : gcd(rhs, lhs % rhs)
     }
 
     /// Sabit bir referans günden itibaren geçen gün sayısı.
