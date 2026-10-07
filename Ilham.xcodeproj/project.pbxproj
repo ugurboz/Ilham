@@ -19,6 +19,7 @@
 		B9F0F9F48388BC66945950AB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E696515B06C867916D089D8B /* RootView.swift */; };
 		BF3ADDE7EDB8BD9D14E784BD /* IlhamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */; };
 		CCCB3F8BD8A3F87F00E512CB /* IlhamWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F43A71A37D5A256278A982D /* IlhamWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6FC18D226F176DFFD54FF9DD /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,6 +57,7 @@
 		CBDA8EFDAB9AFB5B2D5BEB4F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextPrayerWidget.swift; sourceTree = "<group>"; };
 		E696515B06C867916D089D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -116,6 +118,7 @@
 			children = (
 				10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */,
 				E696515B06C867916D089D8B /* RootView.swift */,
+				CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */,
 				E339A47243B598B4DD52951E /* Resources */,
 			);
 			path = App;
@@ -228,6 +231,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A80E4EF3427246873C364603 /* Assets.xcassets in Resources */,
+				6FC18D226F176DFFD54FF9DD /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -273,6 +277,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Ilham-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bulunduğunuz ilçenin namaz vakitlerini göstermek için konumunuz bir kez kullanılır; saklanmaz ve paylaşılmaz.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -322,6 +330,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Ilham-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bulunduğunuz ilçenin namaz vakitlerini göstermek için konumunuz bir kez kullanılır; saklanmaz ve paylaşılmaz.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
