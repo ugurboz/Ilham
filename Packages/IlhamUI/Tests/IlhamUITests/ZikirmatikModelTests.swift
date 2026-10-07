@@ -1,3 +1,5 @@
+// swiftlint:disable empty_count
+// `count` burada zikir sayacının değeri, koleksiyon değil.
 import CoreKit
 import Foundation
 @testable import IlhamUI
@@ -66,3 +68,4 @@ import Testing
     model.reset()
     #expect(ZikirmatikModel(store: store).state.count == 0)
 }
+// swiftlint:enable empty_count

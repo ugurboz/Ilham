@@ -1,6 +1,6 @@
 import Foundation
-import Testing
 @testable import PrayerTimesKit
+import Testing
 
 private let sample = DistrictTimetable(
     districtId: 9541,

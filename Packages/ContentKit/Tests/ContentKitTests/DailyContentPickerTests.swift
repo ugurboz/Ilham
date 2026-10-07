@@ -1,6 +1,6 @@
+@testable import ContentKit
 import Foundation
 import Testing
-@testable import ContentKit
 
 private let items = (1...5).map {
     ContentItem(id: "v\($0)", kind: .verse, arabic: nil, turkish: "Meal \($0)", reference: "Ref \($0)", attribution: "test")

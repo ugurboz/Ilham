@@ -1,6 +1,6 @@
+@testable import ContentKit
 import Foundation
 import Testing
-@testable import ContentKit
 
 @Suite struct BundledLibraryTests {
     let library: ContentLibrary

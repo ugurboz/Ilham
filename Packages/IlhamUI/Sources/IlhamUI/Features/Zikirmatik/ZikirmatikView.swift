@@ -1,3 +1,5 @@
+// swiftlint:disable empty_count
+// `count` burada zikir sayacının değeri, koleksiyon değil.
 import CoreKit
 import SwiftUI
 
@@ -153,3 +155,4 @@ private struct CounterPressStyle: ButtonStyle {
 #Preview("Zikirmatik") {
     ZikirmatikView(model: PreviewSupport.makeModel().zikirmatik)
 }
+// swiftlint:enable empty_count

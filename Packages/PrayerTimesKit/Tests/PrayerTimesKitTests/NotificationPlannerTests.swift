@@ -1,6 +1,6 @@
 import Foundation
-import Testing
 @testable import PrayerTimesKit
+import Testing
 
 private func weekTimetable(days: Int) -> DistrictTimetable {
     var calendar = Calendar(identifier: .gregorian)

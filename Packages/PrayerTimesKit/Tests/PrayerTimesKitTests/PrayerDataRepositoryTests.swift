@@ -1,8 +1,8 @@
 import CoreKit
 import CryptoKit
 import Foundation
-import Testing
 @testable import PrayerTimesKit
+import Testing
 
 /// Yol → yanıt eşlemeli sahte istemci; istenen yolları kaydeder.
 private final class FakeClient: HTTPClient, @unchecked Sendable {
@@ -203,7 +203,9 @@ private func catalog() throws -> DistrictCatalog {
 }
 
 @Test func foreignNamesAreNotTurkishCased() {
-    let berlin = DistrictCatalog.District(id: 1, name: "BERLIN", nameEn: "BERLIN", cityId: 852, city: "BERLIN", cityEn: "BERLIN", countryId: 13)
+    let berlin = DistrictCatalog.District(
+        id: 1, name: "BERLIN", nameEn: "BERLIN", cityId: 852, city: "BERLIN", cityEn: "BERLIN", countryId: 13
+    )
     #expect(berlin.displayName == "Berlin")
 }
 
@@ -276,7 +278,8 @@ private func catalog() throws -> DistrictCatalog {
     let store = makeStore()
     let repo = PrayerDataRepository(store: store, client: client)
     // Önbellekte eski manifest; CDN'de yeni katalog + yeni manifest.
-    try store.save(try PrayerDataRepository.decoder.decode(DataManifest.self, from: manifest(catalogSha: "eski")), to: DataManifest.fileName)
+    let stale = try PrayerDataRepository.decoder.decode(DataManifest.self, from: manifest(catalogSha: "eski"))
+    try store.save(stale, to: DataManifest.fileName)
     client.set("manifest.json", manifest(catalogSha: sha(catalogData)))
     #expect(try await repo.catalog().districts.count == 4)
 }

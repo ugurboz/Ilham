@@ -1,7 +1,5 @@
 included:
   - App
-  - Core
-  - Features
   - Widgets
   - Packages
 excluded:
@@ -18,7 +16,6 @@ opt_in_rules:
   - force_unwrapping
   - implicitly_unwrapped_optional
   - sorted_imports
-  - unused_import
   - closure_spacing
   - explicit_init
 

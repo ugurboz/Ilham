@@ -51,7 +51,6 @@ public enum PrayerDisplayState: Sendable {
 ///
 /// Okuma fonksiyonları `nonisolated`dır: widget ve UI ağ beklemeden, eşzamanlı olarak yerel önbelleği okur.
 public actor PrayerDataRepository {
-    // swiftlint:disable:next force_unwrapping
     public static let defaultBaseURL = URL(string: "https://ugurboz.github.io/Ilham/v1/")!
     /// Bundle'daki İstanbul seed verisinin adı (ilk açılış, internet yokken).
     static let seedResource = "seed-9541"
@@ -159,14 +158,16 @@ public actor PrayerDataRepository {
 
         if manifest.killSwitch.enabled {
             // Tablo indirilmedi: veri sürümü "işlendi" sayılmaz, kill-switch kalkınca yeni veri yine indirilir.
-            try store.save(previousManifest.map { manifest.keepingDataVersion(of: $0) } ?? manifest.withoutDataVersion(), to: DataManifest.fileName)
+            let unprocessed = previousManifest.map { manifest.keepingDataVersion(of: $0) } ?? manifest.withoutDataVersion()
+            try store.save(unprocessed, to: DataManifest.fileName)
             reloadWidgets()
             return .maintenance(message: manifest.killSwitch.message)
         }
 
         let districtId = selection.districtId
         let killSwitchChanged = previousManifest?.killSwitch != manifest.killSwitch
-        if !force, cachedTimetable?.districtId == districtId, previousManifest?.dataVersion == manifest.dataVersion {
+        let isCurrent = cachedTimetable?.districtId == districtId && previousManifest?.dataVersion == manifest.dataVersion
+        if !force, isCurrent {
             try store.save(manifest, to: DataManifest.fileName) // kontrol zamanını tazeler
             if killSwitchChanged { reloadWidgets() }
             return .unchanged
@@ -176,7 +177,7 @@ public actor PrayerDataRepository {
         do {
             timetable = try await downloadTimetable(districtId: districtId, manifest: manifest)
         } catch {
-            // Kill-switch durumu yine de güncel olsun, ama eski dataVersion korunsun ki sonraki deneme tabloyu tekrar indirsin.
+            // Kill-switch durumu yine de güncel olsun; eski dataVersion korunsun ki sonraki deneme tabloyu tekrar indirsin.
             if killSwitchChanged, let previousManifest {
                 try? store.save(manifest.keepingDataVersion(of: previousManifest), to: DataManifest.fileName)
                 reloadWidgets()

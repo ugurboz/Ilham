@@ -1,6 +1,6 @@
+@testable import CoreKit
 import Foundation
 import Testing
-@testable import CoreKit
 
 private struct Sample: VersionedStorable, Equatable {
     static let currentSchemaVersion = 1
