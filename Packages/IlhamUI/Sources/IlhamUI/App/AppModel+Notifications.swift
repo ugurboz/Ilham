@@ -18,7 +18,8 @@ extension AppModel {
         preferences: NotificationPreferences,
         authorization: NotificationAuthorization,
         now: Date,
-        snippets: [String] = []
+        snippets: [String] = [],
+        religiousSnippets: [ReligiousDay: String] = [:]
     ) -> NotificationDecision {
         guard authorization == .authorized, case let .ready(_, schedule, _) = state else { return .removeAll }
         let planned = NotificationPlanner.plan(
@@ -26,7 +27,8 @@ extension AppModel {
             districtName: districtName,
             preferences: preferences,
             now: now,
-            snippets: snippets
+            snippets: snippets,
+            religiousSnippets: religiousSnippets
         )
         return planned.isEmpty ? .removeAll : .replace(planned)
     }
@@ -53,7 +55,8 @@ extension AppModel {
             preferences: notificationPreferences,
             authorization: notificationAuthorization,
             now: now(),
-            snippets: Self.notificationSnippets(from: contentItems)
+            snippets: Self.notificationSnippets(from: contentItems),
+            religiousSnippets: ReligiousDayContent.snippets(from: contentItems)
         )
         guard decision != lastNotificationDecision else { return }
         switch decision {
@@ -109,6 +112,13 @@ extension AppModel {
     public func setReminderMinutes(_ minutes: Int?, for prayer: Prayer) async {
         var preferences = notificationPreferences
         preferences.update(prayer) { $0.reminderMinutes = minutes }
+        updatePreferences(preferences)
+        await rescheduleNotifications()
+    }
+
+    public func setNotifiesReligiousDays(_ enabled: Bool) async {
+        var preferences = notificationPreferences
+        preferences.notifiesReligiousDays = enabled
         updatePreferences(preferences)
         await rescheduleNotifications()
     }

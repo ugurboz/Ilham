@@ -27,6 +27,13 @@ struct NotificationSettingsSection: View {
                 Label("Bildirimde ayet veya hadis", systemImage: "text.quote")
             }
             .disabled(model.notificationAuthorization == .denied)
+            Toggle(isOn: Binding(
+                get: { model.notificationPreferences.notifiesReligiousDays },
+                set: { value in Task { await model.setNotifiesReligiousDays(value) } }
+            )) {
+                Label("Kandil ve bayram bildirimleri", systemImage: "moon.stars")
+            }
+            .disabled(model.notificationAuthorization == .denied)
         } header: {
             Text("Bildirimler")
         } footer: {

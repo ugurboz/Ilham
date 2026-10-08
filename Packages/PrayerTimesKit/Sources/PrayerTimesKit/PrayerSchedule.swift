@@ -88,7 +88,7 @@ public struct PrayerSchedule: Sendable {
         return date
     }
 
-    static func makeDate(day: String, time: String, timeZone: TimeZone) -> Date? {
+    public static func makeDate(day: String, time: String, timeZone: TimeZone) -> Date? {
         let dayParts = day.split(separator: "-").compactMap { Int($0) }
         let timeParts = time.split(separator: ":").compactMap { Int($0) }
         guard dayParts.count == 3, timeParts.count == 2,

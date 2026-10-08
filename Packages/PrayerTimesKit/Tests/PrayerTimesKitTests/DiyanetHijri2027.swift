@@ -1,6 +1,5 @@
 // Diyanet sayfasından (namazvakitleri.diyanet.gov.tr/tr-TR/9541) alınmış 2027 miladi -> hicri eşleşmesi.
 // Üretilmiş dosya; elle düzenlenmez.
-// swiftlint:disable all
 let diyanetHijri2027: [(String, String)] = [
     ("2027-01-01", "1448-07-23"),
     ("2027-01-02", "1448-07-24"),

@@ -53,10 +53,22 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
     public var settings: [String: PrayerNotificationSetting]
     /// Vakit bildiriminin metnine kısa bir ayet/hadis eklensin mi.
     public var includesContent: Bool
+    /// Kandil, bayram ve Ramazan gibi dini günlerde sabah bildirim gönderilsin mi.
+    public var notifiesReligiousDays: Bool
 
-    public init(settings: [Prayer: PrayerNotificationSetting], includesContent: Bool = true) {
+    public init(settings: [Prayer: PrayerNotificationSetting], includesContent: Bool = true, notifiesReligiousDays: Bool = true) {
         self.settings = Dictionary(uniqueKeysWithValues: settings.map { ($0.key.rawValue, $0.value) })
         self.includesContent = includesContent
+        self.notifiesReligiousDays = notifiesReligiousDays
+    }
+
+    private enum CodingKeys: String, CodingKey { case settings, includesContent, notifiesReligiousDays }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        settings = try container.decode([String: PrayerNotificationSetting].self, forKey: .settings)
+        includesContent = try container.decodeIfPresent(Bool.self, forKey: .includesContent) ?? true
+        notifiesReligiousDays = try container.decodeIfPresent(Bool.self, forKey: .notifiesReligiousDays) ?? true
     }
 
     public init(enabledPrayers: Set<Prayer>, includesContent: Bool = true) {
@@ -127,13 +139,19 @@ public enum NotificationPlanner {
     public static let maxPendingNotifications = 63
     static let refreshReminderIdentifier = "ilham.refresh-reminder"
 
-    /// - Parameter snippets: vakit bildirimine eklenebilecek kısa metinler; seçim bildirim saatine göre sabittir.
+    /// Dini gün bildiriminin ilçe saatiyle saati.
+    public static let religiousDayHour = 10
+
+    /// - Parameters:
+    ///   - snippets: vakit bildirimine eklenebilecek kısa metinler; seçim bildirim saatine göre sabittir.
+    ///   - religiousSnippets: dini güne özel kısa metin (ör. Kadir Gecesi için ilgili hadis).
     public static func plan(
         schedule: PrayerSchedule,
         districtName: String,
         preferences: NotificationPreferences,
         now: Date,
         snippets: [String] = [],
+        religiousSnippets: [ReligiousDay: String] = [:],
         limit: Int = maxPrayerNotifications
     ) -> [PlannedNotification] {
         let locale = Locale(identifier: "tr_TR")
@@ -172,6 +190,9 @@ public enum NotificationPlanner {
                 }
             }
         }
+        if preferences.notifiesReligiousDays, let horizon = planned.map(\.fireDate).max() {
+            planned += religiousDayNotifications(schedule: schedule, now: now, until: horizon, snippets: religiousSnippets)
+        }
         planned.sort { $0.fireDate < $1.fireDate }
         if planned.count > maxPendingNotifications { planned = Array(planned.prefix(maxPendingNotifications)) }
 
@@ -185,6 +206,30 @@ public enum NotificationPlanner {
             ))
         }
         return planned
+    }
+}
+
+extension NotificationPlanner {
+    /// Vakit bildirimlerinin kapsadığı süre içindeki dini günler; aynı güne düşenler tek bildirimde birleşir.
+    static func religiousDayNotifications(schedule: PrayerSchedule, now: Date, until horizon: Date,
+                                          snippets: [ReligiousDay: String]) -> [PlannedNotification] {
+        let byDate = Dictionary(grouping: ReligiousCalendar.occurrences(in: schedule.days), by: \.date)
+        return schedule.days.compactMap { day -> PlannedNotification? in
+            guard let occurrences = byDate[day.date], !occurrences.isEmpty,
+                  let fireDate = PrayerSchedule.makeDate(day: day.date, time: String(format: "%02d:00", religiousDayHour),
+                                                         timeZone: day.timeZone),
+                  fireDate > now, fireDate <= horizon
+            else { return nil }
+            let days = occurrences.map(\.day)
+            let title = days.map(\.title).joined(separator: " · ")
+            var body = days.contains(where: \.isNight)
+                ? "Bu gece \(days.first(where: \.isNight)?.title ?? title). Hayırlı geceler."
+                : "Bugün \(title)."
+            if let snippet = days.lazy.compactMap({ snippets[$0] }).first {
+                body += "\n\n" + snippet
+            }
+            return PlannedNotification(identifier: "\(identifierPrefix)gun.\(day.date)", fireDate: fireDate, title: title, body: body)
+        }
     }
 }
 

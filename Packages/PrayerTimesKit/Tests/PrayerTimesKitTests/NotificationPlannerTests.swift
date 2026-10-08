@@ -94,3 +94,26 @@ private let start: Date = {
     #expect(loaded.setting(for: .aksam).reminderMinutes == nil)
     #expect(loaded.includesContent)
 }
+
+@Test func religiousDayNotificationAtTenWithSnippet() throws {
+    // 2027-03-04 26 Ramazan'dan bir gün önce; 2027-03-05 Kadir Gecesi (26 Ramazan).
+    let rows = [("2027-03-04", "1448-09-25"), ("2027-03-05", "1448-09-26"), ("2027-03-06", "1448-09-27")]
+    let days = rows.map {
+        DayTimes(date: $0.0, imsak: "05:40", gunes: "07:03", ogle: "12:58", ikindi: "16:06", aksam: "18:42", yatsi: "20:00",
+                 hijri: $0.1)
+    }
+    let timetable = DistrictTimetable(districtId: 9541, districtName: "İSTANBUL", cityId: 539, cityName: "İSTANBUL",
+                                      countryId: 2, source: "test", generatedAt: Date(timeIntervalSince1970: 0), days: days)
+    let now = try #require(PrayerSchedule.makeDate(day: "2027-03-04", time: "00:00", timeZone: PrayerSchedule.turkeyTimeZone))
+    let plan = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: timetable), districtName: "İstanbul",
+                                        preferences: .default, now: now, religiousSnippets: [.kadirGecesi: "“Metin.” (Buhârî, 1901)"])
+    let kadir = try #require(plan.first { $0.title == "Kadir Gecesi" })
+    #expect(kadir.fireDate == PrayerSchedule.makeDate(day: "2027-03-05", time: "10:00", timeZone: PrayerSchedule.turkeyTimeZone))
+    #expect(kadir.body == "Bu gece Kadir Gecesi. Hayırlı geceler.\n\n“Metin.” (Buhârî, 1901)")
+
+    var off = NotificationPreferences.default
+    off.notifiesReligiousDays = false
+    let quiet = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: timetable), districtName: "İstanbul",
+                                         preferences: off, now: now)
+    #expect(!quiet.contains { $0.title == "Kadir Gecesi" })
+}

@@ -81,6 +81,10 @@ struct TimesView: View {
         switch model.displayState {
         case let .ready(_, schedule, _):
             let snapshot = TimesSnapshot(schedule: schedule, now: now)
+            let religious = ReligiousDaySummary(schedule: schedule, now: now)
+            if !religious.isEmpty {
+                ReligiousDayCard(summary: religious, contentItems: model.contentItems)
+            }
             if let next = snapshot.next {
                 NextPrayerCard(
                     next: next,
