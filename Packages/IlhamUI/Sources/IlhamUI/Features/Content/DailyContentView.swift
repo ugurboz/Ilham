@@ -1,32 +1,31 @@
 import ContentKit
 import SwiftUI
 
-/// Günün ayeti ve hadisi. Seçim tarihe bağlı ve deterministiktir (widget ile aynı sonuç).
+/// Günün İçeriği sekmesi: "Bugün" (günün ayeti ve hadisi) ve "Favoriler".
 struct DailyContentView: View {
-    let items: [ContentItem]
-    private let picker = DailyContentPicker()
+    enum Tab: Hashable {
+        case today, favorites
+    }
+
+    let model: AppModel
+    @State private var tab = Tab.today
 
     var body: some View {
         NavigationStack {
-            Group {
-                if items.isEmpty {
-                    ContentUnavailableView(
-                        "İçerik hazırlanıyor",
-                        systemImage: "book.closed",
-                        description: Text("Günün ayet ve hadisleri yakında burada olacak.")
-                    )
-                } else {
-                    // Gün dönümünde yeni içeriğe geçmek için dakikalık zaman çizelgesi yeterli.
-                    TimelineView(.everyMinute) { context in
-                        ScrollView {
-                            VStack(spacing: 16) {
-                                ForEach(picks(on: context.date)) { item in
-                                    ContentCard(item: item)
-                                }
-                            }
-                            .padding()
-                        }
-                    }
+            VStack(spacing: 0) {
+                Picker("Görünüm", selection: $tab) {
+                    Text("Bugün").tag(Tab.today)
+                    Text("Favoriler").tag(Tab.favorites)
+                }
+                .pickerStyle(.segmented)
+                .padding([.horizontal, .top])
+                .padding(.bottom, 8)
+
+                switch tab {
+                case .today:
+                    TodayContentView(items: model.contentItems, favorites: model.favorites)
+                case .favorites:
+                    FavoritesListView(items: model.contentItems, favorites: model.favorites)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -34,22 +33,54 @@ struct DailyContentView: View {
             .navigationTitle("Günün İçeriği")
         }
     }
+}
 
-    /// Her tür için ayrı seçim: önce ayet, sonra hadis.
-    private func picks(on date: Date) -> [ContentItem] {
-        [ContentKind.verse, .hadith].compactMap { kind in
-            picker.pick(from: items.filter { $0.kind == kind }, on: date)
+/// Günün ayeti ve (varsa) hadisi. Seçim tarihe bağlı ve deterministiktir.
+private struct TodayContentView: View {
+    let items: [ContentItem]
+    let favorites: FavoritesModel
+
+    var body: some View {
+        if items.isEmpty {
+            ContentUnavailableView(
+                "İçerik hazırlanıyor",
+                systemImage: "book.closed",
+                description: Text("Günün ayet ve hadisleri yakında burada olacak.")
+            )
+        } else {
+            // Gün dönümünde yeni içeriğe geçmek için dakikalık zaman çizelgesi yeterli.
+            TimelineView(.everyMinute) { context in
+                ScrollView {
+                    VStack(spacing: 16) {
+                        ForEach(DailyContentSelection(items: items, date: context.date).cards) { item in
+                            ContentCard(
+                                item: item,
+                                isFavorite: favorites.isFavorite(item.id),
+                                onToggleFavorite: { favorites.toggle(item.id) }
+                            )
+                        }
+                    }
+                    .padding()
+                }
+            }
         }
     }
 }
 
-private struct ContentCard: View {
+/// Günün ayeti/hadisi kartı: Arapça (sağdan sola), Türkçe, kaynak, atıf, favori ve paylaş.
+struct ContentCard: View {
     let item: ContentItem
+    let isFavorite: Bool
+    let onToggleFavorite: () -> Void
 
     var body: some View {
         IlhamCard(padding: 20) {
             VStack(alignment: .leading, spacing: 16) {
-                OverlineText(item.kind == .verse ? "Günün Ayeti" : "Günün Hadisi")
+                HStack {
+                    OverlineText(item.kind.dailyTitle)
+                    Spacer()
+                    FavoriteButton(isFavorite: isFavorite, action: onToggleFavorite)
+                }
 
                 if let arabic = item.arabic, !arabic.isEmpty {
                     Text(arabic)
@@ -74,7 +105,7 @@ private struct ContentCard: View {
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    ShareLink(item: "\(item.turkish)\n— \(item.reference)") {
+                    ShareLink(item: item.shareText) {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .accessibilityLabel("Paylaş")
@@ -84,10 +115,30 @@ private struct ContentCard: View {
     }
 }
 
+/// Kalp düğmesi (favorilere ekle/çıkar).
+struct FavoriteButton: View {
+    let isFavorite: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                .font(.title3)
+                .foregroundStyle(isFavorite ? IlhamColor.danger : .secondary)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isFavorite ? "Favorilerden çıkar" : "Favorilere ekle")
+        .sensoryFeedback(.selection, trigger: isFavorite)
+    }
+}
+
 #Preview("Günün İçeriği") {
-    DailyContentView(items: PreviewSupport.sampleContent)
+    DailyContentView(model: PreviewSupport.makeModel())
 }
 
 #Preview("Boş") {
-    DailyContentView(items: [])
+    DailyContentView(model: PreviewSupport.makeModel(contentItems: []))
 }

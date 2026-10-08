@@ -18,7 +18,7 @@ public struct AppRootView: View {
             TimesView(model: model)
                 .tabItem { Label("Vakitler", systemImage: "clock") }
                 .tag(0)
-            DailyContentView(items: model.contentItems)
+            DailyContentView(model: model)
                 .tabItem { Label("Günün İçeriği", systemImage: "book") }
                 .tag(1)
             ZikirmatikView(model: model.zikirmatik)

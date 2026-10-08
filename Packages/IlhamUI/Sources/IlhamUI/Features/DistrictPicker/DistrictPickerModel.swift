@@ -2,94 +2,120 @@ import Foundation
 import Observation
 import PrayerTimesKit
 
-/// İlçe seçici durumu: katalog yükleme, gruplama ve arama.
+/// İl/ilçe seçici durumu: katalog yükleme, il listesi, arama ve atomik ilçe seçimi.
 @MainActor
 @Observable
 final class DistrictPickerModel {
-    enum Phase {
+    enum Phase: Equatable {
         case loading
         case loaded
         case failed(String)
     }
 
-    struct CityGroup: Identifiable {
-        let id: Int
-        let name: String
-        let districts: [DistrictCatalog.District]
-    }
-
-    static let turkeyISOCode = "TR"
     static let searchLimit = 100
 
     private(set) var phase: Phase = .loading
-    private(set) var cityGroups: [CityGroup] = []
-    private(set) var countryNames: [Int: String] = [:]
+    private(set) var countries: [CountryOption] = []
+    /// Listelenen ülke; değişince il listesi yeniden kurulur.
+    var countryId = DistrictCatalog.District.turkeyCountryId {
+        didSet { if countryId != oldValue { rebuildCities() } }
+    }
+    private(set) var cities: [CityGroup] = []
     var query = ""
+    /// Tablosu indirilmekte olan ilçe (satırda ilerleme gösterilir, diğer seçimler kapalıdır).
+    private(set) var selectingDistrictId: Int?
+    /// Son seçim denemesinin hatası; seçici açık kalır ve satır içinde gösterilir.
+    private(set) var selectionError: String?
 
     @ObservationIgnored private var catalog: DistrictCatalog?
     @ObservationIgnored private let loadCatalog: () async throws -> DistrictCatalog
+    @ObservationIgnored private let selectDistrict: (DistrictCatalog.District) async -> Bool
+    @ObservationIgnored private let currentDistrictId: () -> Int
 
-    init(loadCatalog: @escaping () async throws -> DistrictCatalog) {
+    init(
+        currentDistrictId: @escaping () -> Int,
+        loadCatalog: @escaping () async throws -> DistrictCatalog,
+        selectDistrict: @escaping (DistrictCatalog.District) async -> Bool
+    ) {
+        self.currentDistrictId = currentDistrictId
         self.loadCatalog = loadCatalog
+        self.selectDistrict = selectDistrict
     }
 
+    /// Kataloğu yükler (yüklüyse bir şey yapmaz). Hatada `failed` olur; tekrar çağrı yeniden dener.
     func load() async {
         if catalog != nil { return }
         phase = .loading
         do {
             let catalog = try await loadCatalog()
             self.catalog = catalog
-            countryNames = Dictionary(catalog.countries.map { ($0.id, DistrictCatalog.District.titleCase($0.name)) }) { first, _ in first }
-            cityGroups = Self.turkeyGroups(in: catalog)
+            countries = catalog.countryOptions
+            // Seçili ilçenin ülkesiyle açılır (yurtdışındaki kullanıcı kendi ülkesinin illerini görür).
+            let selectedCountry = catalog.district(id: currentDistrictId())?.countryId
+            countryId = selectedCountry ?? DistrictCatalog.District.turkeyCountryId
+            rebuildCities()
             phase = .loaded
         } catch {
             phase = .failed("İlçe listesi yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.")
         }
     }
 
-    /// Arama sonuçları (boş sorguda boş).
-    var results: [DistrictCatalog.District] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let catalog, !trimmed.isEmpty else { return [] }
-        return catalog.search(trimmed, limit: Self.searchLimit)
-    }
-
     var isSearching: Bool {
         !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// "Kadıköy · İstanbul" veya yurtdışı için "Berlin · Almanya".
-    func subtitle(for district: DistrictCatalog.District) -> String {
-        guard let catalog,
-              let country = catalog.countries.first(where: { $0.id == district.countryId }),
-              country.isoCode != Self.turkeyISOCode,
-              let countryName = countryNames[country.id]
-        else { return district.displayCity }
-        return "\(district.displayCity) · \(countryName)"
+    /// Üst düzey arama sonuçları: il veya ilçe adı, tüm ülkelerde (boş sorguda boş).
+    var results: [DistrictCatalog.District] {
+        guard let catalog, isSearching else { return [] }
+        return catalog.browseSearch(query, limit: Self.searchLimit)
     }
 
-    /// Türkiye ilçeleri şehre göre gruplu; şehirler ve ilçeler Türkçe sıralı, merkez ilçe başta.
-    static func turkeyGroups(in catalog: DistrictCatalog) -> [CityGroup] {
-        guard let turkey = catalog.countries.first(where: { $0.isoCode == turkeyISOCode }) else { return [] }
-        let locale = Locale(identifier: "tr_TR")
-        let grouped = Dictionary(grouping: catalog.districts.filter { $0.countryId == turkey.id }, by: \.cityId)
-        return grouped.compactMap { cityId, districts -> CityGroup? in
-            guard let first = districts.first else { return nil }
-            let sorted = districts.sorted { lhs, rhs in
-                let lhsCenter = lhs.name == lhs.city
-                let rhsCenter = rhs.name == rhs.city
-                if lhsCenter != rhsCenter { return lhsCenter }
-                return lhs.displayName.compare(rhs.displayName, locale: locale) == .orderedAscending
-            }
-            return CityGroup(id: cityId, name: first.displayCity, districts: sorted)
+    var countryName: String {
+        countries.first { $0.id == countryId }?.name ?? ""
+    }
+
+    func city(id: Int) -> CityGroup? {
+        cities.first { $0.id == id }
+    }
+
+    func isSelected(_ district: DistrictCatalog.District) -> Bool {
+        district.id == currentDistrictId()
+    }
+
+    /// Seçili ilçe bu ilde mi (il satırında işaret için)?
+    func containsSelection(_ city: CityGroup) -> Bool {
+        let selected = currentDistrictId()
+        return city.districts.contains { $0.id == selected }
+    }
+
+    /// Arama sonucunda ilin yanında yurtdışı için ülke adı ("Almanya"); Türkiye için nil.
+    func countrySubtitle(for district: DistrictCatalog.District) -> String? {
+        guard district.countryId != DistrictCatalog.District.turkeyCountryId else { return nil }
+        return countries.first { $0.id == district.countryId }?.name
+    }
+
+    var isSelecting: Bool { selectingDistrictId != nil }
+
+    /// İlçeyi indirip doğrulayarak seçer. Başarılıysa `true` (seçici kapanır); değilse hata mesajı kurulur.
+    func select(_ district: DistrictCatalog.District) async -> Bool {
+        guard selectingDistrictId == nil else { return false }
+        if isSelected(district) { return true } // zaten seçili: ağa çıkmadan kapat
+        selectingDistrictId = district.id
+        selectionError = nil
+        let success = await selectDistrict(district)
+        selectingDistrictId = nil
+        if !success {
+            selectionError = "\(district.searchTitle) için vakitler indirilemedi. "
+                + "İnternet bağlantınızı kontrol edip tekrar deneyin; önceki ilçe korunuyor."
         }
-        .sorted { $0.name.compare($1.name, locale: locale) == .orderedAscending }
+        return success
     }
-}
 
-extension DistrictCatalog.District {
-    /// Ülke adları gibi katalog dışı metinler için aynı Türkçe başlık biçimi.
-    static func titleCase(_ text: String) -> String {
-        DistrictCatalog.District(id: 0, name: text, nameEn: text, cityId: 0, city: text, cityEn: text, countryId: 0).displayName
+    func dismissError() {
+        selectionError = nil
+    }
+
+    private func rebuildCities() {
+        cities = catalog?.cityGroups(countryId: countryId) ?? []
     }
 }

@@ -1,29 +1,42 @@
 import PrayerTimesKit
 import SwiftUI
 
-/// Aranabilir ilçe listesi. Seçim yapılınca kapanır; tablo indirme ve bildirimler arka planda güncellenir.
+/// İl → ilçe seçici. Önce iller, dokununca ilçeleri; üst düzeyde il ve ilçe adında arama.
+/// Seçilen ilçenin vakitleri indirilip doğrulanmadan seçim değişmez; başarıda kapanır, hatada açık kalır.
 struct DistrictPickerView: View {
-    let model: AppModel
     @State private var picker: DistrictPickerModel
     @Environment(\.dismiss) private var dismiss
 
     init(model: AppModel) {
-        self.model = model
-        _picker = State(initialValue: DistrictPickerModel { [model] in try await model.loadCatalog() })
+        _picker = State(initialValue: DistrictPickerModel(
+            currentDistrictId: { [model] in model.selection.districtId },
+            loadCatalog: { [model] in try await model.loadCatalog() },
+            selectDistrict: { [model] district in await model.selectDistrict(district, origin: .manual) }
+        ))
     }
 
     var body: some View {
         @Bindable var picker = picker
         NavigationStack {
             content
-                .navigationTitle("İlçe Seç")
-                .searchable(text: $picker.query, prompt: "İlçe veya şehir ara")
+                .navigationTitle("İl Seç")
+                .searchable(text: $picker.query, prompt: "İl veya ilçe ara")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Kapat") { dismiss() }
                     }
+                    if picker.countries.count > 1 {
+                        ToolbarItem(placement: .primaryAction) { countryMenu }
+                    }
                 }
+                .navigationDestination(for: CityRoute.self) { route in
+                    if let city = picker.city(id: route.cityId) {
+                        CityDistrictsView(picker: picker, city: city) { dismiss() }
+                    }
+                }
+                .pickerSelectionStatus(picker)
         }
+        .interactiveDismissDisabled(picker.isSelecting)
         .task { await picker.load() }
     }
 
@@ -31,7 +44,7 @@ struct DistrictPickerView: View {
     private var content: some View {
         switch picker.phase {
         case .loading:
-            ProgressView("İlçeler yükleniyor…")
+            ProgressView("İl listesi yükleniyor…")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case let .failed(message):
             ContentUnavailableView {
@@ -46,17 +59,56 @@ struct DistrictPickerView: View {
             if picker.isSearching {
                 searchResults(picker.results)
             } else {
-                groupedList
+                cityList
             }
+        }
+    }
+
+    private var countryMenu: some View {
+        @Bindable var picker = picker
+        return Menu {
+            Picker("Ülke", selection: $picker.countryId) {
+                ForEach(picker.countries) { country in
+                    Text(country.name).tag(country.id)
+                }
+            }
+        } label: {
+            Label(picker.countryName, systemImage: "globe")
+                .labelStyle(.titleAndIcon)
+        }
+        .accessibilityLabel("Ülke: \(picker.countryName)")
+    }
+
+    private var cityList: some View {
+        List(picker.cities) { city in
+            NavigationLink(value: CityRoute(cityId: city.id)) {
+                HStack {
+                    Text(city.name).foregroundStyle(.primary)
+                    Spacer()
+                    if picker.containsSelection(city) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(IlhamColor.accent)
+                            .accessibilityLabel("Seçili ilçe bu ilde")
+                    }
+                    Text("\(city.districts.count) ilçe")
+                        .font(IlhamTypography.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .disabled(picker.isSelecting)
         }
     }
 
     /// Sonuçlar bir kez hesaplanıp verilir (arama tüm kataloğu tarar).
     private func searchResults(_ results: [DistrictCatalog.District]) -> some View {
-        List {
-            ForEach(results) { district in
-                row(for: district, subtitle: picker.subtitle(for: district))
-            }
+        List(results) { district in
+            DistrictRow(
+                picker: picker,
+                district: district,
+                title: district.searchTitle,
+                subtitle: picker.countrySubtitle(for: district),
+                onSelected: { dismiss() }
+            )
         }
         .overlay {
             if results.isEmpty {
@@ -64,37 +116,62 @@ struct DistrictPickerView: View {
             }
         }
     }
+}
 
-    private var groupedList: some View {
-        List {
-            Section {
-                Text("Yurtdışındaki şehirler için arama yapın.")
-                    .font(IlhamTypography.caption)
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(picker.cityGroups) { group in
-                Section(group.name) {
-                    ForEach(group.districts) { district in
-                        row(for: district, subtitle: nil)
-                    }
-                }
+/// İl satırından ilçe listesine geçiş.
+struct CityRoute: Hashable {
+    let cityId: Int
+}
+
+/// Bir ilin ilçeleri: merkez ilçe "Merkez" adıyla başta; il içinde süzme.
+struct CityDistrictsView: View {
+    let picker: DistrictPickerModel
+    let city: CityGroup
+    let onSelected: () -> Void
+    @State private var query = ""
+
+    var body: some View {
+        let districts = city.districts(matching: query)
+        List(districts) { district in
+            DistrictRow(picker: picker, district: district, title: district.browseTitle, subtitle: nil, onSelected: onSelected)
+        }
+        .overlay {
+            if districts.isEmpty {
+                ContentUnavailableView.search(text: query)
             }
         }
+        .navigationTitle(city.name)
+        .searchable(text: $query, prompt: "\(city.name) içinde ara")
+        .pickerSelectionStatus(picker)
     }
+}
 
-    private func row(for district: DistrictCatalog.District, subtitle: String?) -> some View {
+/// Seçilebilir ilçe satırı: seçili işareti ve indirme sırasında ilerleme göstergesi.
+struct DistrictRow: View {
+    let picker: DistrictPickerModel
+    let district: DistrictCatalog.District
+    let title: String
+    let subtitle: String?
+    let onSelected: () -> Void
+
+    var body: some View {
         Button {
-            select(district)
+            Task {
+                if await picker.select(district) { onSelected() }
+            }
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(district.displayName).foregroundStyle(.primary)
+                    Text(title).foregroundStyle(.primary)
                     if let subtitle {
                         Text(subtitle).font(IlhamTypography.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
-                if district.id == model.selection.districtId {
+                if picker.selectingDistrictId == district.id {
+                    ProgressView()
+                        .accessibilityLabel("Vakitler indiriliyor")
+                } else if picker.isSelected(district) {
                     Image(systemName: "checkmark")
                         .foregroundStyle(IlhamColor.accent)
                         .accessibilityLabel("Seçili")
@@ -103,15 +180,38 @@ struct DistrictPickerView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    private func select(_ district: DistrictCatalog.District) {
-        let model = model
-        Task { await model.selectDistrict(district, origin: .manual) }
-        dismiss()
+        .disabled(picker.isSelecting)
+        .accessibilityLabel(district.searchTitle)
     }
 }
 
-#Preview("İlçe Seç") {
+private struct PickerSelectionStatus: ViewModifier {
+    let picker: DistrictPickerModel
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom) {
+            if let error = picker.selectionError {
+                Button {
+                    picker.dismissError()
+                } label: {
+                    StatusBanner(kind: .warning, title: "İlçe değiştirilemedi", message: error)
+                        .background(IlhamColor.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Kapatmak için dokunun")
+                .padding()
+            }
+        }
+    }
+}
+
+extension View {
+    /// Seçim hatasını listenin altında satır içi gösterir.
+    func pickerSelectionStatus(_ picker: DistrictPickerModel) -> some View {
+        modifier(PickerSelectionStatus(picker: picker))
+    }
+}
+
+#Preview("İl Seç") {
     DistrictPickerView(model: PreviewSupport.makeModel())
 }

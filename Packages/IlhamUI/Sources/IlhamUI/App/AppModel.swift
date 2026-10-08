@@ -15,6 +15,7 @@ public final class AppModel {
 
     public let repository: PrayerDataRepository
     public let zikirmatik: ZikirmatikModel
+    public let favorites: FavoritesModel
 
     @ObservationIgnored let notificationScheduling: any NotificationScheduling
     @ObservationIgnored let now: @Sendable () -> Date
@@ -76,6 +77,7 @@ public final class AppModel {
         self.now = now
         let store = repository.store
         zikirmatik = ZikirmatikModel(store: store)
+        favorites = FavoritesModel(store: store, now: now)
         notificationPreferences = store.load(NotificationPreferences.self, from: NotificationPreferences.fileName) ?? .default
         let onboarding = store.load(OnboardingState.self, from: OnboardingState.fileName)
         isOnboardingPresented = !(onboarding?.completed ?? false)
