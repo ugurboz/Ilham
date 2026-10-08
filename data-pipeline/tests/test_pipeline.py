@@ -165,7 +165,7 @@ def test_parse_diyanet_html_merges_tables():
     days = parse_diyanet_html(DIYANET_SAMPLE, 180)
     assert [d["date"] for d in days] == ["2026-10-07", "2026-10-08", "2027-01-01"]
     assert days[0] == {"date": "2026-10-07", "utcOffsetMinutes": 180, "imsak": "05:35", "gunes": "07:00",
-                       "ogle": "12:57", "ikindi": "16:09", "aksam": "18:45", "yatsi": "20:04"}
+                       "ogle": "12:57", "ikindi": "16:09", "aksam": "18:45", "yatsi": "20:04", "hijri": "1448-04-26"}
 
 
 def test_parse_diyanet_rejects_conflicting_duplicate():
@@ -198,3 +198,49 @@ def test_build_survives_midnight_rollover():
 def test_table_starting_two_days_late_fails():
     late = TODAY + timedelta(days=2)
     assert build(make_days(start=late), make_days(30, start=late)).status == "failed"
+
+
+# ---------------------------------------------------------------- hicri tarih
+
+def test_parse_diyanet_hijri():
+    import fetcher
+    assert fetcher.parse_diyanet_hijri("28 Rebiulahir 1448") == "1448-04-28"
+    assert fetcher.parse_diyanet_hijri("3 Şaban 1449") == "1449-08-03"
+    with pytest.raises(SourceError):
+        fetcher.parse_diyanet_hijri("28 Yokay 1448")
+
+
+def test_normalize_reads_hijri_from_mirror():
+    raw = [{"MiladiTarihKisa": "04.10.2026", "HicriTarihKisa": "23.4.1448", "GreenwichOrtalamaZamani": 3.0,
+            "Imsak": "05:35", "Gunes": "07:00", "Ogle": "12:57", "Ikindi": "16:09", "Aksam": "18:45", "Yatsi": "20:04"}]
+    assert normalize_days(raw)[0]["hijri"] == "1448-04-23"
+
+
+def with_hijri(days, start=(1448, 4, 28), month_length=29):
+    year, month, dom = start
+    for d in days:
+        d["hijri"] = f"{year:04d}-{month:02d}-{dom:02d}"
+        dom += 1
+        if dom > month_length:
+            dom, month = 1, month + 1
+            if month > 12:
+                month, year = 1, year + 1
+    return days
+
+
+def test_hijri_month_rollover_is_valid():
+    assert validate_days(with_hijri(make_days(40)), TODAY, 30, 30) == []
+    assert validate_days(with_hijri(make_days(40), start=(1447, 12, 20), month_length=30), TODAY, 30, 30) == []
+
+
+def test_hijri_jump_fails():
+    days = with_hijri(make_days(40))
+    days[5]["hijri"] = "1448-05-20"
+    assert any("hicri" in e for e in validate_days(days, TODAY, 30, 30))
+
+
+def test_hijri_difference_with_check_source_is_a_mismatch():
+    from validator import diff_days
+    a, b = with_hijri(make_days(10)), with_hijri(make_days(10))
+    b[3]["hijri"] = "1448-05-03"
+    assert diff_days(a, b)[1]

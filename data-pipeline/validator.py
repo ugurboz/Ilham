@@ -57,6 +57,10 @@ def validate_days(days: list, today: date, min_days_ahead: int, max_daily_shift:
                 if shift > max_daily_shift:
                     errors.append(f"{d}: {p} bir günde {shift} dk kaydı")
 
+        hijri_error = _hijri_error(prev_day, day) if prev_day is not None else _hijri_error(None, day)
+        if hijri_error:
+            errors.append(f"{d}: {hijri_error}")
+
         prev_date, prev_day = current, day
 
     if not errors:
@@ -66,6 +70,26 @@ def validate_days(days: list, today: date, min_days_ahead: int, max_daily_shift:
         if last < today + timedelta(days=min_days_ahead):
             errors.append(f"yetersiz ufuk: son gün {last}, en az {min_days_ahead} gün ileri gerekli")
     return errors
+
+
+def _hijri_error(prev: dict | None, day: dict) -> str | None:
+    """Hicri tarih isteğe bağlıdır; varsa geçerli olmalı ve günden güne bir ilerlemeli (ay 29 ya da 30 çeker)."""
+    value = day.get("hijri")
+    if value is None:
+        return None
+    try:
+        year, month, dom = (int(x) for x in value.split("-"))
+    except (ValueError, AttributeError):
+        return f"hicri tarih okunamadı {value!r}"
+    if not (1 <= month <= 12 and 1 <= dom <= 30 and 1300 <= year <= 1600):
+        return f"geçersiz hicri tarih {value}"
+    if prev is None or prev.get("hijri") is None:
+        return None
+    p_year, p_month, p_dom = (int(x) for x in prev["hijri"].split("-"))
+    same_month = (year, month, dom) == (p_year, p_month, p_dom + 1)
+    next_month = dom == 1 and p_dom in (29, 30) and (
+        (year, month) == (p_year, p_month + 1) or (month == 1 and p_month == 12 and year == p_year + 1))
+    return None if same_month or next_month else f"hicri tarih sırası bozuk ({prev['hijri']} -> {value})"
 
 
 def diff_days(a: list, b: list) -> tuple:
@@ -81,7 +105,8 @@ def diff_days(a: list, b: list) -> tuple:
         if other is None:
             continue
         common += 1
-        for key in ["utcOffsetMinutes", *PRAYERS]:
+        keys = ["utcOffsetMinutes", *PRAYERS] + (["hijri"] if "hijri" in day and "hijri" in other else [])
+        for key in keys:
             if day.get(key) != other.get(key):
                 diffs.append(f"{day['date']} {key}: {day.get(key)} != {other.get(key)}")
     return common, diffs

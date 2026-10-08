@@ -44,9 +44,11 @@ struct TimesSnapshot {
         return moment.date.formatted(style)
     }
 
-    /// "7 Ekim 2026 Çarşamba" gibi tam tarih.
+    /// "7 Ekim 2026 Çarşamba · 26 Rebîülâhir 1448"; hicri tarih veride yoksa yalnızca miladi.
     func dateText(for now: Date) -> String {
-        now.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: Self.locale, timeZone: timeZone))
+        let gregorian = now.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: Self.locale, timeZone: timeZone))
+        guard let hijri = today?.hijriDate else { return gregorian }
+        return "\(gregorian) · \(hijri.formatted)"
     }
 
     static let locale = Locale(identifier: "tr_TR")

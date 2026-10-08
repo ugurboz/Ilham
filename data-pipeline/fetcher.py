@@ -132,6 +132,9 @@ MTOPAL = PrayerSource("mtopal", "https://namazvakti.mtopal.dev", RateLimiter(int
 
 _TR_MONTHS = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
               "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
+# Diyanet sayfasındaki yazımla (ASCII "u", şapkasız).
+_HIJRI_MONTHS = {"muharrem": 1, "safer": 2, "rebiulevvel": 3, "rebiulahir": 4, "cemaziyelevvel": 5,
+                 "cemaziyelahir": 6, "recep": 7, "şaban": 8, "ramazan": 9, "şevval": 10, "zilkade": 11, "zilhicce": 12}
 _ROW = re.compile(r"<tr>\s*(.*?)</tr>", re.S)
 _CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
 _TIME = re.compile(r"^\d{2}:\d{2}$")
@@ -145,7 +148,7 @@ def parse_diyanet_html(page: str, utc_offset_minutes: int) -> list:
             cells = [html.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in _CELL.findall(row)]
             if len(cells) != 8:
                 continue
-            day_text, _hijri, *times = cells
+            day_text, hijri_text, *times = cells
             parts = day_text.split()
             try:
                 day, month, year = int(parts[0]), _TR_MONTHS[parts[1].lower()], int(parts[2])
@@ -155,6 +158,7 @@ def parse_diyanet_html(page: str, utc_offset_minutes: int) -> list:
                 raise SourceError(f"diyanet: saat okunamadı {times}")
             record = {"date": f"{year:04d}-{month:02d}-{day:02d}", "utcOffsetMinutes": utc_offset_minutes}
             record.update(zip(PRAYERS, times))
+            record["hijri"] = parse_diyanet_hijri(hijri_text)
             existing = by_date.get(record["date"])
             if existing is not None and existing != record:
                 raise SourceError(f"diyanet: {record['date']} tablolarda çelişkili")
@@ -162,6 +166,16 @@ def parse_diyanet_html(page: str, utc_offset_minutes: int) -> list:
     if not by_date:
         raise SourceError("diyanet: sayfada vakit tablosu bulunamadı")
     return [by_date[d] for d in sorted(by_date)]
+
+
+def parse_diyanet_hijri(text: str) -> str:
+    """"28 Rebiulahir 1448" -> "1448-04-28" (Diyanet'in ilan ettiği hicri tarih; hesaplanmaz)."""
+    parts = text.split()
+    try:
+        day, month, year = int(parts[0]), _HIJRI_MONTHS[parts[1].lower()], int(parts[2])
+    except (IndexError, KeyError, ValueError) as e:
+        raise SourceError(f"diyanet: hicri tarih okunamadı '{text}'") from e
+    return f"{year:04d}-{month:02d}-{day:02d}"
 
 
 def contiguous_from(days: list, start_iso: str) -> list:
@@ -199,6 +213,9 @@ def normalize_days(raw: list) -> list:
             day = {"date": date, "utcOffsetMinutes": offset}
             for p in PRAYERS:
                 day[p] = str(item[_RAW_KEYS[p]]).strip()
+            if item.get("HicriTarihKisa"):
+                h_day, h_month, h_year = (int(x) for x in str(item["HicriTarihKisa"]).split("."))
+                day["hijri"] = f"{h_year:04d}-{h_month:02d}-{h_day:02d}"
         except (KeyError, TypeError, ValueError) as e:
             raise SourceError(f"bozuk vakit kaydı: {e}") from e
         days.append(day)
