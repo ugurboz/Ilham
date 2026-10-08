@@ -3,7 +3,9 @@ import CoreKit
 import Foundation
 import Observation
 
-/// Favori ayet ve hadisler. Sıra korunur (en son eklenen başta); her değişiklik App Group'a atomik yazılır.
+/// Favori ayet ve hadisler. Sıra korunur (en son eklenen başta); her değişiklik App Group'a atomik yazılır
+/// ve "Günün Ayeti" widget'ı yenilenir (gösterim tercihi "Favorilerimden" olabilir).
+/// Kalıcı biçim `ContentKit.FavoritesState`'tir (widget da okur).
 @MainActor
 @Observable
 public final class FavoritesModel {
@@ -69,7 +71,11 @@ public final class FavoritesModel {
         persist()
     }
 
+    /// Kimlikler (sıra korunur); gösterilecek içeriği seçmek için.
+    public var ids: [String] { entries.map(\.id) }
+
     private func persist() {
         try? store.save(FavoritesState(entries: entries), to: FavoritesState.fileName)
+        WidgetReloader.reloadDailyContent()
     }
 }

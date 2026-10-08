@@ -20,7 +20,7 @@ struct TimesView: View {
                     .padding()
                 }
             }
-            .background(IlhamColor.background.ignoresSafeArea())
+            .ilhamScreenBackground()
             .refreshable { await model.refresh() }
             .navigationTitle("Vakitler")
             .sheet(isPresented: $isPickerPresented) {
@@ -42,11 +42,11 @@ struct TimesView: View {
                         .font(IlhamTypography.sectionTitle)
                         .foregroundStyle(.primary)
                     if let city = model.cityName {
-                        Text(city).font(IlhamTypography.body).foregroundStyle(.secondary)
+                        Text(city).font(IlhamTypography.body).foregroundStyle(IlhamColor.secondaryText)
                     }
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(IlhamColor.secondaryText)
                 }
             }
             .buttonStyle(.plain)
@@ -55,7 +55,7 @@ struct TimesView: View {
 
             Text(dateText(now: now))
                 .font(IlhamTypography.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(IlhamColor.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

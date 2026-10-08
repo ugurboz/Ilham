@@ -1,20 +1,16 @@
 import ContentKit
+import CoreKit
 import PrayerTimesKit
 import SwiftUI
 import WidgetKit
 
 /// Günün ayeti. Veri pakete gömülüdür; ağ gerekmez, gece yarısı değişir.
+/// Uygulamadaki gösterim tercihi "Favorilerimden" ise favori ayetlerden seçer (favori ayet yoksa günün ayeti).
 struct DailyContentWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "DailyContentWidget", provider: DailyContentProvider()) { entry in
             DailyContentWidgetView(entry: entry)
-                .containerBackground(for: .widget) {
-                    LinearGradient(
-                        colors: [Color.accentColor.opacity(0.14), Color.accentColor.opacity(0.03)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                }
+                .containerBackground(for: .widget) { WidgetBackground(lightOpacities: (0.14, 0.03), startPoint: .top) }
         }
         .configurationDisplayName("Günün Ayeti")
         .description("Her gün yeni bir ayet ve meali.")
@@ -30,12 +26,20 @@ struct DailyContentEntry: TimelineEntry {
 }
 
 struct DailyContentProvider: TimelineProvider {
-    private static let picker = DailyContentPicker()
     private static let verses: [ContentItem] = ((try? ContentLibrary.bundled()) ?? ContentLibrary(version: 0, items: []))
         .items(of: .verse)
 
     func placeholder(in context: Context) -> DailyContentEntry {
         DailyContentEntry(date: .now, item: Self.verses.first)
+    }
+
+    /// Uygulamanın App Group'a yazdığı tercih ve favoriler.
+    static func displaySettings(
+        store: AppGroupStore = AppGroupStore()
+    ) -> (source: ContentDisplayPreference.Source, favoriteIDs: [String]) {
+        let preference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
+        let favorites = store.load(FavoritesState.self, from: FavoritesState.fileName)?.ids ?? []
+        return (preference.source, favorites)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DailyContentEntry) -> Void) {
@@ -60,8 +64,12 @@ struct DailyContentProvider: TimelineProvider {
         let horizon = midnights.last ?? now.addingTimeInterval(86_400)
         let boundaries = [now] + Set(prayerBoundaries + midnights).filter { $0 > now && $0 <= horizon }.sorted()
 
+        let settings = displaySettings()
         let entries = boundaries.map { date in
-            DailyContentEntry(date: date, item: picker.pick(from: verses, on: date), nextPrayer: schedule?.next(after: date))
+            let shown = DisplayedContentSelector.select(
+                kind: .verse, from: verses, favoriteIDs: settings.favoriteIDs, source: settings.source, on: date
+            )
+            return DailyContentEntry(date: date, item: shown?.item, nextPrayer: schedule?.next(after: date))
         }
         return (entries, min(boundaries.last ?? horizon, now.addingTimeInterval(6 * 60 * 60)))
     }
@@ -69,6 +77,7 @@ struct DailyContentProvider: TimelineProvider {
 
 struct DailyContentWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var colorScheme
     let entry: DailyContentEntry
 
     var body: some View {
@@ -77,11 +86,12 @@ struct DailyContentWidgetView: View {
                 if family != .accessoryRectangular {
                     Label("Günün Ayeti", systemImage: "book.closed")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(WidgetPalette.accent(colorScheme))
                 }
                 if family == .systemLarge, let arabic = item.arabic {
                     Text(arabic)
                         .font(.title3)
+                        .foregroundStyle(WidgetPalette.arabic(colorScheme))
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .environment(\.layoutDirection, .rightToLeft)
@@ -94,7 +104,7 @@ struct DailyContentWidgetView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(item.reference)
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(WidgetPalette.secondary(colorScheme))
                     Spacer(minLength: 8)
                     if family != .accessoryRectangular, let next = entry.nextPrayer {
                         EzanCaption(moment: next)

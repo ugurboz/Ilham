@@ -29,6 +29,6 @@ struct OverlineText: View {
         Text(text.uppercased(with: Locale(identifier: "tr_TR")))
             .font(IlhamTypography.overline)
             .tracking(0.8)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(IlhamColor.secondaryText)
     }
 }

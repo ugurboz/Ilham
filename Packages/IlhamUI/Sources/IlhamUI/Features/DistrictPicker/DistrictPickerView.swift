@@ -53,7 +53,7 @@ struct DistrictPickerView: View {
                 Text(message)
             } actions: {
                 Button("Tekrar dene") { Task { await picker.load() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(IlhamProminentButtonStyle())
             }
         case .loaded:
             if picker.isSearching {
@@ -92,11 +92,13 @@ struct DistrictPickerView: View {
                     }
                     Text("\(city.districts.count) ilçe")
                         .font(IlhamTypography.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(IlhamColor.secondaryText)
                 }
             }
             .disabled(picker.isSelecting)
+            .listRowBackground(IlhamColor.listRow)
         }
+        .ilhamListBackground()
     }
 
     /// Sonuçlar bir kez hesaplanıp verilir (arama tüm kataloğu tarar).
@@ -109,7 +111,9 @@ struct DistrictPickerView: View {
                 subtitle: picker.countrySubtitle(for: district),
                 onSelected: { dismiss() }
             )
+            .listRowBackground(IlhamColor.listRow)
         }
+        .ilhamListBackground()
         .overlay {
             if results.isEmpty {
                 ContentUnavailableView.search(text: picker.query)
@@ -134,7 +138,9 @@ struct CityDistrictsView: View {
         let districts = city.districts(matching: query)
         List(districts) { district in
             DistrictRow(picker: picker, district: district, title: district.browseTitle, subtitle: nil, onSelected: onSelected)
+                .listRowBackground(IlhamColor.listRow)
         }
+        .ilhamListBackground()
         .overlay {
             if districts.isEmpty {
                 ContentUnavailableView.search(text: query)
@@ -164,7 +170,7 @@ struct DistrictRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).foregroundStyle(.primary)
                     if let subtitle {
-                        Text(subtitle).font(IlhamTypography.caption).foregroundStyle(.secondary)
+                        Text(subtitle).font(IlhamTypography.caption).foregroundStyle(IlhamColor.secondaryText)
                     }
                 }
                 Spacer()

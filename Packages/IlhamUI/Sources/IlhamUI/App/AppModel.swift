@@ -52,6 +52,8 @@ public final class AppModel {
     public var isOnboardingPresented: Bool
     /// Günün içeriği için kayıtlar (ör. `ContentLibrary` yüklendiğinde app tarafından atanır).
     public var contentItems: [ContentItem]
+    /// "Bugün" kartlarında ve widget'ta gösterilecek içeriğin kaynağı (bkz. `AppModel+Content`).
+    public internal(set) var contentDisplayPreference: ContentDisplayPreference
 
     var store: AppGroupStore { repository.store }
 
@@ -79,6 +81,7 @@ public final class AppModel {
         zikirmatik = ZikirmatikModel(store: store)
         favorites = FavoritesModel(store: store, now: now)
         notificationPreferences = store.load(NotificationPreferences.self, from: NotificationPreferences.fileName) ?? .default
+        contentDisplayPreference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
         let onboarding = store.load(OnboardingState.self, from: OnboardingState.fileName)
         isOnboardingPresented = !(onboarding?.completed ?? false)
         reloadLocalState()

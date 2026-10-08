@@ -31,7 +31,7 @@ struct NotificationSettingsSection: View {
                     .foregroundStyle(IlhamColor.warning)
                 Text("Vakit bildirimleri için Ayarlar'dan İlham'a bildirim izni verin.")
                     .font(IlhamTypography.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(IlhamColor.secondaryText)
                 if let url = SystemSettings.url {
                     Link("Ayarlar'ı aç", destination: url)
                 }

@@ -33,29 +33,6 @@ public struct ZikirState: VersionedStorable, Equatable {
     public var progress: Double { target > 0 ? Double(countInRound) / Double(target) : 0 }
 }
 
-/// Favori içerik kimlikleri; en son eklenen başta. App Group'ta tutulur (ileride widget da okuyabilir).
-public struct FavoritesState: VersionedStorable, Equatable {
-    public static let currentSchemaVersion = 1
-    public static let fileName = "favorites.json"
-
-    public struct Entry: Codable, Sendable, Equatable {
-        /// `ContentItem.id`.
-        public let id: String
-        public let addedAt: Date
-
-        public init(id: String, addedAt: Date) {
-            self.id = id
-            self.addedAt = addedAt
-        }
-    }
-
-    public var entries: [Entry]
-
-    public init(entries: [Entry] = []) {
-        self.entries = entries
-    }
-}
-
 extension DistrictTimetable {
     /// Tablodaki büyük harfli adları Türkçe kurallarla gösterime hazırlar.
     var displayDistrict: DistrictCatalog.District {

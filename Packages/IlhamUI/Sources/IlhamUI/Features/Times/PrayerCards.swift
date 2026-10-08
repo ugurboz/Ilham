@@ -78,7 +78,7 @@ private struct PrayerRow: View {
         HStack(spacing: 12) {
             Image(systemName: row.prayer.symbolName)
                 .frame(width: 28)
-                .foregroundStyle(row.isCurrent ? IlhamColor.accent : .secondary)
+                .foregroundStyle(row.isCurrent ? IlhamColor.accent : IlhamColor.secondaryText)
                 .accessibilityHidden(true)
             Text(row.prayer.displayName)
                 .font(row.isCurrent ? IlhamTypography.bodyEmphasis : IlhamTypography.body)
@@ -109,14 +109,14 @@ struct NoDataCard: View {
             VStack(spacing: 12) {
                 Image(systemName: "icloud.slash")
                     .font(.largeTitle)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(IlhamColor.secondaryText)
                     .accessibilityHidden(true)
                 Text("Vakit verisi yok, internete bağlanın")
                     .font(IlhamTypography.cardTitle)
                     .multilineTextAlignment(.center)
                 Text("Seçili ilçenin vakitleri bağlantı kurulunca indirilecek.")
                     .font(IlhamTypography.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(IlhamColor.secondaryText)
                     .multilineTextAlignment(.center)
                 Button(action: retry) {
                     if isRefreshing {
@@ -125,7 +125,7 @@ struct NoDataCard: View {
                         Text("Tekrar dene")
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(IlhamProminentButtonStyle())
                 .disabled(isRefreshing)
             }
             .frame(maxWidth: .infinity)

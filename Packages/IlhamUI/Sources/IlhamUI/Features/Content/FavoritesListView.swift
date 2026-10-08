@@ -12,12 +12,13 @@ struct FavoritesListView: View {
             ContentUnavailableView(
                 "Henüz favori yok",
                 systemImage: "heart",
-                description: Text("Bugün sekmesindeki kalbe dokunarak ayet ve hadisleri buraya ekleyebilirsiniz.")
+                description: Text("Bugün veya Keşfet sekmesindeki kalbe dokunarak ayet ve hadisleri buraya ekleyebilirsiniz.")
             )
         } else {
             List {
                 ForEach(rows) { favorite in
                     FavoriteRow(favorite: favorite)
+                        .listRowBackground(IlhamColor.listRow)
                 }
                 .onDelete { offsets in
                     favorites.remove(atOffsets: offsets, in: rows)
@@ -34,7 +35,7 @@ private struct FavoriteRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                KindBadge(kind: favorite.item.kind)
+                KindChip(kind: favorite.item.kind)
                 Spacer()
                 ShareLink(item: favorite.item.shareText) {
                     Image(systemName: "square.and.arrow.up")
@@ -47,23 +48,9 @@ private struct FavoriteRow: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(favorite.item.reference)
                 .font(IlhamTypography.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(IlhamColor.secondaryText)
         }
         .padding(.vertical, 4)
-    }
-}
-
-/// "Ayet" / "Hadis" rozeti.
-private struct KindBadge: View {
-    let kind: ContentKind
-
-    var body: some View {
-        Text(kind.badgeTitle)
-            .font(IlhamTypography.caption.weight(.semibold))
-            .foregroundStyle(IlhamColor.accent)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(IlhamColor.surfaceHighlight, in: Capsule())
     }
 }
 

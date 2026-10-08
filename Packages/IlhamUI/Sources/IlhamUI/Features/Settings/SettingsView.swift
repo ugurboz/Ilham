@@ -1,7 +1,7 @@
 import PrayerTimesKit
 import SwiftUI
 
-/// Ayarlar: ilçe, konum, bildirimler, hakkında.
+/// Ayarlar: ilçe, konum, içerik, bildirimler, hakkında.
 struct SettingsView: View {
     let model: AppModel
     @State private var isPickerPresented = false
@@ -9,10 +9,15 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                locationSection
-                NotificationSettingsSection(model: model)
-                aboutSection
+                Group {
+                    locationSection
+                    ContentDisplaySection(model: model)
+                    NotificationSettingsSection(model: model)
+                    aboutSection
+                }
+                .listRowBackground(IlhamColor.listRow)
             }
+            .ilhamListBackground()
             .navigationTitle("Ayarlar")
             .sheet(isPresented: $isPickerPresented) {
                 DistrictPickerView(model: model)
@@ -51,7 +56,7 @@ struct SettingsView: View {
             }
         }
         .font(IlhamTypography.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(IlhamColor.secondaryText)
     }
 }
 
@@ -90,7 +95,7 @@ struct LocationButton: View {
         case let .succeeded(name):
             Text("\(name) seçildi.")
                 .font(IlhamTypography.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(IlhamColor.secondaryText)
         case let .failed(failure):
             VStack(alignment: .leading, spacing: 4) {
                 Text(failure.message)
@@ -112,7 +117,7 @@ private struct ProminentButton: ViewModifier {
 
     func body(content: Content) -> some View {
         if isProminent {
-            content.buttonStyle(.borderedProminent).controlSize(.large)
+            content.buttonStyle(IlhamProminentButtonStyle(isLarge: true))
         } else {
             content
         }

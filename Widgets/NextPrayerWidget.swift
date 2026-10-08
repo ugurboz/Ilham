@@ -112,6 +112,7 @@ private struct SmallView: View {
 }
 
 private struct MediumView: View {
+    @Environment(\.colorScheme) private var colorScheme
     let district: String?
     let current: PrayerMoment?
     let next: PrayerMoment
@@ -131,7 +132,7 @@ private struct MediumView: View {
                         }
                         .font(.caption)
                         .fontWeight(prayer == current?.prayer ? .bold : .regular)
-                        .foregroundStyle(prayer == current?.prayer ? Color.accentColor : .primary)
+                        .foregroundStyle(prayer == current?.prayer ? WidgetPalette.accent(colorScheme) : .primary)
                     }
                 }
                 .frame(maxWidth: 140)
@@ -202,12 +203,50 @@ private struct MessageView: View {
     }
 }
 
-private struct WidgetBackground: View {
+/// Widget renkleri: açıkta uygulamanın yeşil vurgusu, koyuda uygulamanın lacivert/altın paleti.
+enum WidgetPalette {
+    static let gold = Color(red: 0xD4 / 255, green: 0xB0 / 255, blue: 0x6A / 255)
+    static let navyTop = Color(red: 0x0E / 255, green: 0x1A / 255, blue: 0x2B / 255)
+    static let navyBottom = Color(red: 0x13 / 255, green: 0x23 / 255, blue: 0x3A / 255)
+    static let slateText = Color(red: 0xA9 / 255, green: 0xB4 / 255, blue: 0xC2 / 255)
+    static let nearWhite = Color(red: 0xF5 / 255, green: 0xF1 / 255, blue: 0xE6 / 255)
+
+    static func accent(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? gold : .accentColor
+    }
+
+    static func secondary(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? slateText : .secondary
+    }
+
+    static func arabic(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? nearWhite : .primary
+    }
+}
+
+/// Widget zemini: açıkta vurgu renginden hafif degrade, koyuda lacivert degrade ve hafif altın parıltı.
+struct WidgetBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+    var lightOpacities: (top: Double, bottom: Double) = (0.18, 0.04)
+    var startPoint: UnitPoint = .topLeading
+
     var body: some View {
-        LinearGradient(
-            colors: [Color.accentColor.opacity(0.18), Color.accentColor.opacity(0.04)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        if colorScheme == .dark {
+            ZStack {
+                LinearGradient(colors: [WidgetPalette.navyTop, WidgetPalette.navyBottom], startPoint: .top, endPoint: .bottom)
+                RadialGradient(
+                    colors: [WidgetPalette.gold.opacity(0.12), .clear],
+                    center: .topTrailing,
+                    startRadius: 0,
+                    endRadius: 220
+                )
+            }
+        } else {
+            LinearGradient(
+                colors: [Color.accentColor.opacity(lightOpacities.top), Color.accentColor.opacity(lightOpacities.bottom)],
+                startPoint: startPoint,
+                endPoint: startPoint == .top ? .bottom : .bottomTrailing
+            )
+        }
     }
 }

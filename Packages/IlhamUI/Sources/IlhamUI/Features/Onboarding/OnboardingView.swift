@@ -17,7 +17,7 @@ struct OnboardingView: View {
                         .font(IlhamTypography.screenTitle)
                     Text("Ezan vakitlerini bulunduğunuz ilçeye göre gösterelim.")
                         .font(IlhamTypography.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(IlhamColor.secondaryText)
                 }
 
                 VStack(alignment: .leading, spacing: 16) {
@@ -54,7 +54,7 @@ struct OnboardingView: View {
 
                     Text("İlçenizi daha sonra Ayarlar'dan değiştirebilirsiniz.")
                         .font(IlhamTypography.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(IlhamColor.secondaryText)
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                 }
@@ -63,7 +63,8 @@ struct OnboardingView: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
-        .background(IlhamColor.background.ignoresSafeArea())
+        .ilhamScreenBackground()
+        .tint(IlhamColor.accent) // tam ekran sunum sekme görünümünün tint'ini devralmaz
         .interactiveDismissDisabled()
     }
 }
@@ -82,7 +83,7 @@ private struct FeatureRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(IlhamTypography.bodyEmphasis)
-                Text(text).font(IlhamTypography.caption).foregroundStyle(.secondary)
+                Text(text).font(IlhamTypography.caption).foregroundStyle(IlhamColor.secondaryText)
             }
         }
         .accessibilityElement(children: .combine)

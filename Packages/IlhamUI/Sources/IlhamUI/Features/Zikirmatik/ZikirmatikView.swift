@@ -18,12 +18,12 @@ struct ZikirmatikView: View {
                 CounterButton(state: model.state) { model.increment() }
                 Text("Tur: \(model.state.rounds)")
                     .font(IlhamTypography.bodyEmphasis)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(IlhamColor.secondaryText)
                     .accessibilityLabel("Tamamlanan tur: \(model.state.rounds)")
             }
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(IlhamColor.background.ignoresSafeArea())
+            .ilhamScreenBackground()
             .navigationTitle("Zikirmatik")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -110,7 +110,7 @@ private struct CounterButton: View {
                 Circle()
                     .fill(IlhamColor.surface)
                 Circle()
-                    .stroke(IlhamColor.accent.opacity(0.15), lineWidth: 14)
+                    .stroke(IlhamColor.accentTrack, lineWidth: 14)
                     .padding(7)
                 Circle()
                     .trim(from: 0, to: state.progress)
@@ -126,10 +126,10 @@ private struct CounterButton: View {
                         .minimumScaleFactor(0.5)
                     Text("/ \(state.target)")
                         .font(IlhamTypography.cardTitle)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(IlhamColor.secondaryText)
                     Text("Toplam \(state.count)")
                         .font(IlhamTypography.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(IlhamColor.secondaryText)
                 }
                 .padding(32)
             }

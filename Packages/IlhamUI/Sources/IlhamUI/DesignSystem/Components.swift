@@ -21,6 +21,22 @@ public struct IlhamCard<Content: View>: View {
     }
 }
 
+/// Vurgu dolgulu ana düğme. Metin `onAccent` ile çizilir: koyu görünümde altın üstünde lacivert (AA kontrast).
+struct IlhamProminentButtonStyle: ButtonStyle {
+    var isLarge = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(IlhamTypography.bodyEmphasis)
+            .foregroundStyle(IlhamColor.onAccent)
+            .padding(.horizontal, isLarge ? 20 : 16)
+            .padding(.vertical, isLarge ? 14 : 8)
+            .background(IlhamColor.accent, in: RoundedRectangle(cornerRadius: isLarge ? 14 : 10, style: .continuous))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
+    }
+}
+
 /// Ekranın üstünde gösterilen durum şeridi (bakım, veri yok, eski veri, çevrimdışı).
 struct StatusBanner: View {
     enum Kind {
@@ -57,14 +73,18 @@ struct StatusBanner: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(IlhamTypography.bodyEmphasis)
                 if let message {
-                    Text(message).font(IlhamTypography.caption).foregroundStyle(.secondary)
+                    Text(message).font(IlhamTypography.caption).foregroundStyle(IlhamColor.secondaryText)
                 }
             }
             Spacer(minLength: 0)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(kind.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(IlhamColor.surface)
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(kind.color.opacity(0.12)))
+        }
         .accessibilityElement(children: .combine)
     }
 }
@@ -76,7 +96,7 @@ struct LegalFooter: View {
     var body: some View {
         Text(Self.text)
             .font(IlhamTypography.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(IlhamColor.secondaryText)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .padding(.top, 8)
