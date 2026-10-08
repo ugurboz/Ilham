@@ -54,6 +54,8 @@ public final class AppModel {
     public var contentItems: [ContentItem]
     /// "Bugün" kartlarında ve widget'ta gösterilecek içeriğin kaynağı (bkz. `AppModel+Content`).
     public internal(set) var contentDisplayPreference: ContentDisplayPreference
+    /// Görünüm tercihi (Sistem / Açık / Koyu).
+    public internal(set) var theme: AppTheme
 
     var store: AppGroupStore { repository.store }
 
@@ -82,6 +84,7 @@ public final class AppModel {
         favorites = FavoritesModel(store: store, now: now)
         notificationPreferences = store.load(NotificationPreferences.self, from: NotificationPreferences.fileName) ?? .default
         contentDisplayPreference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
+        theme = store.load(AppearanceState.self, from: AppearanceState.fileName)?.theme ?? .system
         let onboarding = store.load(OnboardingState.self, from: OnboardingState.fileName)
         isOnboardingPresented = !(onboarding?.completed ?? false)
         reloadLocalState()

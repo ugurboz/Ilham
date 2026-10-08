@@ -1,6 +1,7 @@
 import CoreKit
 import Foundation
 import PrayerTimesKit
+import SwiftUI
 
 /// İlk açılış tanıtımının gösterilip gösterilmediği.
 struct OnboardingState: VersionedStorable, Equatable {
@@ -8,6 +9,36 @@ struct OnboardingState: VersionedStorable, Equatable {
     static let fileName = "onboarding.json"
 
     var completed: Bool
+}
+
+/// Uygulamanın görünümü: sistemi izle ya da açık/koyu sabitle.
+public enum AppTheme: String, Codable, CaseIterable, Sendable {
+    case system, light, dark
+
+    public var title: String {
+        switch self {
+        case .system: "Sistem"
+        case .light: "Açık"
+        case .dark: "Koyu"
+        }
+    }
+
+    /// `nil`: iPhone'un ayarı izlenir.
+    public var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
+
+/// Tema tercihi. App Group'ta tutulur.
+struct AppearanceState: VersionedStorable, Equatable {
+    static let currentSchemaVersion = 1
+    static let fileName = "appearance.json"
+
+    var theme: AppTheme
 }
 
 /// Zikirmatik sayacı. App Group'ta tutulur (ileride widget da okuyabilir).

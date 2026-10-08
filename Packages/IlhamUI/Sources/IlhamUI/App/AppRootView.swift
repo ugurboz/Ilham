@@ -29,6 +29,7 @@ public struct AppRootView: View {
                 .tag(3)
         }
         .tint(IlhamColor.accent)
+        .preferredColorScheme(model.theme.colorScheme)
         .task { await model.start() }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -36,6 +37,7 @@ public struct AppRootView: View {
         }
         .ilhamFullScreenCover(isPresented: $model.isOnboardingPresented) {
             OnboardingView(model: model)
+                .preferredColorScheme(model.theme.colorScheme)
         }
     }
 }

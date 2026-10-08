@@ -11,6 +11,7 @@ struct SettingsView: View {
             Form {
                 Group {
                     locationSection
+                    AppearanceSection(model: model)
                     ContentDisplaySection(model: model)
                     NotificationSettingsSection(model: model)
                     aboutSection
