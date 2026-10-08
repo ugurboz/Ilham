@@ -1,6 +1,7 @@
 """'Günün Hadisi' veri setini (ContentKit/Resources/hadiths.json) üretir.
 
-Hiçbir metin elle yazılmaz: Arapça metin ve Türkçe çeviri fawazahmed0/hadith-api deposunun sabitlenmiş bir
+Buhârî'nin Türkçe metni bukhari_tr.json dosyasından (Mehmed Sofuoğlu tercümesi, izinli) okunur. Arapça metin (ve
+Müslim için Türkçe) fawazahmed0/hadith-api deposunun sabitlenmiş bir
 commit'inden indirilir (SHA-256 ile doğrulanır) ve kelimesi kelimesine kopyalanır. Yalnızca baş/son boşluk
 kırpılır; Türkçe kaynakta hadisin ARDINA eklenmiş editör notları ("Diğer tahric: ...", "Tekrar: ...",
 "Fethu'l-Bari Açıklaması: ...") işaretin başladığı yerden itibaren alınmaz. Hadis metninin kendisine dokunulmaz.
@@ -25,6 +26,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 CACHE_DIR = os.path.join(HERE, ".cache")
 REFS_PATH = os.path.join(HERE, "hadith_refs.txt")
+# Buhârî Türkçesi: Mehmed Sofuoğlu tercümesi (izinli); {numara: metin}. Arapça metin hadith-api'den gelir.
+BUKHARI_TR_PATH = os.path.join(HERE, "bukhari_tr.json")
 OUTPUT_PATH = os.path.join(REPO_ROOT, "Packages", "ContentKit", "Sources", "ContentKit", "Resources", "hadiths.json")
 
 # https://github.com/fawazahmed0/hadith-api (Unlicense) — 2026-06-03 tarihli commit'e sabitlenmiştir.
@@ -40,9 +43,8 @@ EDITION_SHA256 = {
 }
 
 LIBRARY_VERSION = 1
-NOTICE = ("Hadis metinleri (Arapça ve Türkçe) fawazahmed0/hadith-api deposundan (commit "
-          f"{SOURCE_COMMIT[:12]}, Unlicense) değiştirilmeden alınmıştır. Türkçe çevirilerin telif durumu "
-          "teyit edilmemiştir. Ayrıntılar: CONTENT_LICENSES.md")
+NOTICE = ("Türkçe hadis metinleri Sahîh-i Buhârî'nin Mehmed Sofuoğlu tercümesinden izinle alınmıştır; Arapça "
+          f"metin fawazahmed0/hadith-api (commit {SOURCE_COMMIT[:12]}, Unlicense). Ayrıntılar: CONTENT_LICENSES.md")
 # Orta boy widget'a sığması için hedef üst sınır; aşanlar uyarı olarak raporlanır, hata değildir.
 SOFT_MAX_TURKISH_CHARS = 300
 MIN_TURKISH_CHARS = 40
@@ -67,8 +69,7 @@ class Book:
 BOOKS = {
     "bukhari": Book(
         key="bukhari", name="Buhârî", arabic_edition="ara-bukhari", turkish_edition="tur-bukhari",
-        attribution=("Sahîh-i Buhârî · Arapça ve Türkçe metin: fawazahmed0/hadith-api (ara-bukhari, tur-bukhari); "
-                     "Türkçe mütercim kaynakta belirtilmemiş"),
+        attribution="Sahîh-i Buhârî",
         cite_arabic_number=False),
     "muslim": Book(
         key="muslim", name="Müslim", arabic_edition="ara-muslim", turkish_edition="tur-muslim",
@@ -142,6 +143,13 @@ def parse_edition(data: bytes | str) -> dict[int, Hadith]:
     if not out:
         raise BuildError("edisyonda hadis bulunamadı")
     return out
+
+
+def load_translation(path: str) -> dict[int, Hadith]:
+    """bukhari_tr.json -> {numara: Hadith}. Metin olduğu gibi alınır."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)["hadiths"]
+    return {int(k): Hadith(int(k), None, v) for k, v in rows.items()}
 
 
 _REF = re.compile(r"^([a-z]+):(\d+)$")
@@ -292,6 +300,8 @@ def main(argv=None) -> int:
               parse_edition(fetch(book.turkish_edition, args.refresh)))
         for key, book in BOOKS.items() if key in needed
     }
+    if "bukhari" in editions:
+        editions["bukhari"] = (editions["bukhari"][0], load_translation(BUKHARI_TR_PATH))
     items = build_items(refs, editions)
     for w in warnings_for(items):
         print("uyarı:", w, file=sys.stderr)

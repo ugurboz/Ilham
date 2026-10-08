@@ -101,7 +101,18 @@ değiştirilmelidir (`build_verses.py` içinde `TRANSLATION_ID`/`TRANSLATION_URL
 - Kaynak: https://tanzil.net/res/text/metadata/quran-data.xml (`copyright="(C) 2008-2009 Tanzil.info" license="cc-by"`)
 - Kullanım: sure başına ayet sayısı (referans doğrulaması). Uygulamaya gömülmez.
 
-## 5. Hadisler (Sahîh-i Buhârî, Sahîh-i Müslim) — fawazahmed0/hadith-api
+## 5. Hadisler (Sahîh-i Buhârî)
+
+> **Güncel durum (2026-10-09):** Türkçe hadis metinleri artık Mehmed Sofuoğlu'nun *Sahîh-i Buhârî ve Tercemesi*
+> (Ötüken Neşriyat) eserinden alınmaktadır. Proje sahibinin beyanına göre kullanım için hak sahibinden izin
+> alınmıştır; uygulamada mütercim atfı gösterilmez (`attribution`: `Sahîh-i Buhârî`). Metinler
+> `data-pipeline/content/bukhari_tr.json` dosyasındadır: tercümeden kelimesi kelimesine alınmış, yalnızca isnad
+> çıkarılmış, dipnot işaretleri ve kesin OCR hataları temizlenmiştir; başa yalnızca "<Sahâbî> (R) şöyle demiştir:"
+> kalıbı eklenebilir. Kaynakta bulunamayan ya da bozuk olan 16 hadis çıkarıldı; veri seti 126 hadistir.
+> Arapça metin aşağıdaki fawazahmed0/hadith-api kaynağından gelmeye devam eder. Bu bölümün geri kalanı önceki
+> Türkçe kaynağa ait tarihî kayıttır.
+
+### Önceki kaynak: fawazahmed0/hadith-api
 
 **Durum: HUKUKİ TEYİT GEREKLİ.** Depo "Unlicense" ile kamu malına bırakılmıştır, ancak Türkçe çevirilerin
 mütercimi/yayıncısı belirtilmemiştir ve çevirilerin kendisi büyük olasılıkla telifli modern Türkçe
