@@ -98,3 +98,10 @@ private func istanbul(_ string: String) -> Date {
     #expect(schedule.dayTimes(at: istanbul("2026-10-06 00:30"))?.date == "2026-10-06")
     #expect(schedule.dayTimes(at: istanbul("2026-10-05 23:59"))?.date == "2026-10-05")
 }
+
+@Test func ezanCaptionUsesDistrictLocalTime() {
+    let schedule = PrayerSchedule(timetable: sample)
+    let captions = schedule.moments.prefix(6).map(\.ezanCaption)
+    #expect(captions == ["İmsak 05:40", "Güneş doğuşu 07:03", "Öğle ezanı 12:58", "İkindi ezanı 16:06",
+                         "Akşam ezanı 18:42", "Yatsı ezanı 20:00"])
+}

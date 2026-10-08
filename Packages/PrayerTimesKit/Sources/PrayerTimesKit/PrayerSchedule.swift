@@ -4,6 +4,23 @@ import Foundation
 public struct PrayerMoment: Sendable, Equatable {
     public let prayer: Prayer
     public let date: Date
+    /// İlçenin yerel saatiyle Diyanet tablosundaki hali ("12:58"); cihazın saat diliminden bağımsız.
+    public let localTime: String
+
+    public init(prayer: Prayer, date: Date, localTime: String) {
+        self.prayer = prayer
+        self.date = date
+        self.localTime = localTime
+    }
+
+    /// Widget/ekran alt satırı: "Öğle ezanı 12:58". İmsak ve güneşte ezan okunmadığı için vakit adı kullanılır.
+    public var ezanCaption: String {
+        switch prayer {
+        case .imsak: "İmsak \(localTime)"
+        case .gunes: "Güneş doğuşu \(localTime)"
+        case .ogle, .ikindi, .aksam, .yatsi: "\(prayer.displayName) ezanı \(localTime)"
+        }
+    }
 }
 
 /// Vakit tablosundan "şu anki vakit", "sonraki vakit" ve geri sayım bilgisini üretir.
@@ -19,7 +36,9 @@ public struct PrayerSchedule: Sendable {
         moments = timetable.days
             .flatMap { day in
                 Prayer.allCases.compactMap { prayer in
-                    Self.makeDate(day: day, prayer: prayer).map { PrayerMoment(prayer: prayer, date: $0) }
+                    Self.makeDate(day: day, prayer: prayer).map {
+                        PrayerMoment(prayer: prayer, date: $0, localTime: day.time(for: prayer))
+                    }
                 }
             }
             .sorted { $0.date < $1.date }

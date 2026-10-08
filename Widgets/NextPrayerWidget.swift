@@ -104,9 +104,7 @@ private struct SmallView: View {
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
-            Text(next.date, style: .time)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            EzanCaption(moment: next)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -149,14 +147,12 @@ private struct RectangularView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(next.prayer.displayName) · \(next.date, style: .time)")
+            Text(next.prayer.displayName)
                 .font(.headline)
                 .widgetAccentable()
             Text(timerInterval: now...next.date, countsDown: true)
                 .monospacedDigit()
-            if let district {
-                Text(district).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            }
+            EzanCaption(moment: next, district: district)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -172,10 +168,25 @@ private struct CircularView: View {
         ProgressView(timerInterval: start...next.date, countsDown: true) {
             Text(String(next.prayer.displayName.prefix(3)))
         } currentValueLabel: {
-            Text(next.date, style: .time).monospacedDigit()
+            Text(next.localTime).monospacedDigit()
         }
         .progressViewStyle(.circular)
         .widgetAccentable()
+    }
+}
+
+/// Alt satır: "Öğle ezanı 12:58" — saat Diyanet tablosundaki yerel saattir.
+struct EzanCaption: View {
+    let moment: PrayerMoment
+    var district: String?
+
+    var body: some View {
+        Text(district.map { "\(moment.ezanCaption) · \($0)" } ?? moment.ezanCaption)
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
     }
 }
 

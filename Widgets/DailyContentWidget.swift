@@ -1,4 +1,5 @@
 import ContentKit
+import PrayerTimesKit
 import SwiftUI
 import WidgetKit
 
@@ -24,32 +25,45 @@ struct DailyContentWidget: Widget {
 struct DailyContentEntry: TimelineEntry {
     let date: Date
     let item: ContentItem?
+    /// Alt satırdaki sıradaki ezan (vakit verisi yoksa ya da bakım modundaysa gösterilmez).
+    var nextPrayer: PrayerMoment?
 }
 
 struct DailyContentProvider: TimelineProvider {
     private static let picker = DailyContentPicker()
-    private static let items: [ContentItem] = (try? ContentLibrary.bundled().items) ?? []
+    private static let verses: [ContentItem] = ((try? ContentLibrary.bundled()) ?? ContentLibrary(version: 0, items: []))
+        .items(of: .verse)
 
     func placeholder(in context: Context) -> DailyContentEntry {
-        DailyContentEntry(date: .now, item: Self.items.first)
+        DailyContentEntry(date: .now, item: Self.verses.first)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DailyContentEntry) -> Void) {
-        completion(entry(for: .now))
+        completion(Self.makeEntries(now: .now).entries[0])
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DailyContentEntry>) -> Void) {
-        // Bugün + önümüzdeki 2 gün; her biri İstanbul gece yarısında başlar (picker de bu saat dilimini kullanır).
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
-        let today = calendar.startOfDay(for: .now)
-        let midnights = (1...2).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
-        let entries = [entry(for: .now)] + midnights.map(entry(for:))
-        completion(Timeline(entries: entries, policy: .after(midnights.last ?? .now.addingTimeInterval(86_400))))
+        let (entries, reloadAt) = Self.makeEntries(now: .now)
+        completion(Timeline(entries: entries, policy: .after(reloadAt)))
     }
 
-    private func entry(for date: Date) -> DailyContentEntry {
-        DailyContentEntry(date: date, item: Self.picker.pick(from: Self.items, on: date))
+    /// Ayet İstanbul gece yarısında, alttaki ezan satırı her vakit sınırında değişir.
+    static func makeEntries(now: Date) -> (entries: [DailyContentEntry], reloadAt: Date) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = PrayerSchedule.turkeyTimeZone
+        let today = calendar.startOfDay(for: now)
+        let midnights = (1...2).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+
+        var schedule: PrayerSchedule?
+        if case let .ready(_, ready, _) = PrayerDataRepository().displayState(at: now) { schedule = ready }
+        let prayerBoundaries = schedule?.upcoming(after: now, limit: 10).map(\.date) ?? []
+        let horizon = midnights.last ?? now.addingTimeInterval(86_400)
+        let boundaries = [now] + Set(prayerBoundaries + midnights).filter { $0 > now && $0 <= horizon }.sorted()
+
+        let entries = boundaries.map { date in
+            DailyContentEntry(date: date, item: picker.pick(from: verses, on: date), nextPrayer: schedule?.next(after: date))
+        }
+        return (entries, min(boundaries.last ?? horizon, now.addingTimeInterval(6 * 60 * 60)))
     }
 }
 
@@ -77,9 +91,15 @@ struct DailyContentWidgetView: View {
                     .font(family == .accessoryRectangular ? .caption : .callout)
                     .minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
-                Text(item.reference)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(item.reference)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    if family != .accessoryRectangular, let next = entry.nextPrayer {
+                        EzanCaption(moment: next)
+                    }
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
