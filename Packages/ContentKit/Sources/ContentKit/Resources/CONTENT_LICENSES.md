@@ -179,3 +179,5 @@ sunan başka bir kaynak bulunamadı (sunnah.com ve türevleri yalnızca Arapça/
 Ahmed Naim'in *Tecrîd-i Sarîh Tercemesi* (Ahmed Naim 1934'te vefat etti; ancak eseri tamamlayan Kâmil Miras
 1957'de vefat ettiğinden onun çevirdiği ciltler 31 Aralık 2027'ye kadar korunur); dijital ve yapılandırılmış
 bir kopyası tespit edilemedi.
+
+> **Not (2026-10-08):** Sahîh-i Müslim kayıtları veri setinden çıkarıldı (uzun isnad, OCR hataları ve Ahmed Davudoğlu tercümesine bağlı yüksek telif riski). Uygulamada yalnızca Sahîh-i Buhârî (142 hadis) yer alır; Buhârî Türkçesi için de hukuki teyit hâlâ gereklidir.

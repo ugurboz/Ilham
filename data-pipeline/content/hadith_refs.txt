@@ -165,19 +165,19 @@ bukhari:7544
 bukhari:7551
 bukhari:7563
 
-muslim:1477
-muslim:2411
-muslim:2554
-muslim:6018
-muslim:6523
-muslim:6526
-muslim:6543
-muslim:6563
-muslim:6577
-muslim:6592
-muslim:6598
-muslim:6673
-muslim:6829
-muslim:6841
-muslim:6953
-muslim:7440
+# muslim:1477  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:2411  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:2554  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6018  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6523  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6526  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6543  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6563  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6577  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6592  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6598  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6673  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6829  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6841  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6953  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:7440  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
