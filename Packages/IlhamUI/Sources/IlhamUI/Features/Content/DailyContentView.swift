@@ -82,7 +82,8 @@ struct ContentCard: View {
                     FavoriteButton(isFavorite: isFavorite, action: onToggleFavorite)
                 }
 
-                if let arabic = item.arabic, !arabic.isEmpty {
+                // Hadislerin Arapçası kaynakta isnad zinciriyle gelir ve kartı boğar; yalnızca ayetlerde gösterilir.
+                if item.kind == .verse, let arabic = item.arabic, !arabic.isEmpty {
                     Text(arabic)
                         .font(IlhamTypography.arabic)
                         .multilineTextAlignment(.trailing)
