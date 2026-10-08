@@ -82,7 +82,7 @@ public final class AppModel {
         let store = repository.store
         zikirmatik = ZikirmatikModel(store: store)
         favorites = FavoritesModel(store: store, now: now)
-        notificationPreferences = store.load(NotificationPreferences.self, from: NotificationPreferences.fileName) ?? .default
+        notificationPreferences = NotificationPreferences.load(from: store)
         contentDisplayPreference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
         theme = store.load(AppearanceState.self, from: AppearanceState.fileName)?.theme ?? .system
         let onboarding = store.load(OnboardingState.self, from: OnboardingState.fileName)

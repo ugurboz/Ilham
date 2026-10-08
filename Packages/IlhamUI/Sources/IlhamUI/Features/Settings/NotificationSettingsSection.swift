@@ -1,7 +1,7 @@
 import PrayerTimesKit
 import SwiftUI
 
-/// Vakit başına bildirim anahtarları ve izin durumu.
+/// Vakit başına bildirim ayarları (aç/kapat, ses, ön hatırlatma), içerik tercihi ve izin durumu.
 struct NotificationSettingsSection: View {
     let model: AppModel
 
@@ -9,17 +9,38 @@ struct NotificationSettingsSection: View {
         Section {
             permissionRow
             ForEach(Prayer.allCases, id: \.self) { prayer in
-                Toggle(isOn: binding(for: prayer)) {
-                    Label(prayer.displayName, systemImage: prayer.symbolName)
+                NavigationLink {
+                    PrayerNotificationDetailView(model: model, prayer: prayer)
+                } label: {
+                    LabeledContent {
+                        Text(summary(for: prayer))
+                    } label: {
+                        Label(prayer.displayName, systemImage: prayer.symbolName)
+                    }
                 }
                 .disabled(model.notificationAuthorization == .denied)
             }
+            Toggle(isOn: Binding(
+                get: { model.notificationPreferences.includesContent },
+                set: { value in Task { await model.setNotificationIncludesContent(value) } }
+            )) {
+                Label("Bildirimde ayet veya hadis", systemImage: "text.quote")
+            }
+            .disabled(model.notificationAuthorization == .denied)
         } header: {
             Text("Bildirimler")
         } footer: {
-            Text("Vakit girdiğinde bildirim gönderilir. Güneş bir ezan vakti olmadığı için varsayılan olarak kapalıdır. "
-                + "Bildirimlerin devam etmesi için uygulamayı haftada bir açmanız yeterli.")
+            Text("Her vakit için sesi ve vakitten kaç dakika önce hatırlatılacağını seçebilirsiniz. Güneş bir ezan vakti "
+                + "olmadığı için varsayılan olarak kapalıdır. Bildirimlerin devam etmesi için uygulamayı haftada bir açmanız yeterli.")
         }
+    }
+
+    private func summary(for prayer: Prayer) -> String {
+        let setting = model.notificationSetting(for: prayer)
+        guard setting.isEnabled else { return "Kapalı" }
+        var parts = [setting.sound == .silent ? "Sessiz" : "Açık"]
+        if let minutes = setting.reminderMinutes { parts.append("\(minutes) dk önce") }
+        return parts.joined(separator: " · ")
     }
 
     @ViewBuilder
@@ -47,12 +68,47 @@ struct NotificationSettingsSection: View {
         }
     }
 
-    private func binding(for prayer: Prayer) -> Binding<Bool> {
-        Binding(
-            get: { model.isNotificationEnabled(for: prayer) },
-            set: { enabled in
-                Task { await model.setNotification(prayer, enabled: enabled) }
+}
+
+/// Tek vaktin bildirim ayarı.
+struct PrayerNotificationDetailView: View {
+    let model: AppModel
+    let prayer: Prayer
+
+    var body: some View {
+        let setting = model.notificationSetting(for: prayer)
+        Form {
+            Group {
+                Section {
+                    Toggle("Vakit bildirimi", isOn: Binding(
+                        get: { setting.isEnabled },
+                        set: { value in Task { await model.setNotification(prayer, enabled: value) } }
+                    ))
+                }
+                Section {
+                    Picker("Ses", selection: Binding(
+                        get: { setting.sound },
+                        set: { value in Task { await model.setNotificationSound(value, for: prayer) } }
+                    )) {
+                        ForEach(NotificationSound.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                    Picker("Vakitten önce", selection: Binding(
+                        get: { setting.reminderMinutes },
+                        set: { value in Task { await model.setReminderMinutes(value, for: prayer) } }
+                    )) {
+                        Text("Hatırlatma yok").tag(Int?.none)
+                        ForEach(PrayerNotificationSetting.reminderChoices, id: \.self) { minutes in
+                            Text("\(minutes) dakika önce").tag(Int?.some(minutes))
+                        }
+                    }
+                } footer: {
+                    Text("Ön hatırlatma, vakit girmeden seçtiğiniz süre kadar önce ayrı bir bildirim olarak gelir.")
+                }
+                .disabled(!setting.isEnabled)
             }
-        )
+            .listRowBackground(IlhamColor.listRow)
+        }
+        .ilhamListBackground()
+        .navigationTitle(prayer.displayName)
     }
 }

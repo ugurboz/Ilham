@@ -1,3 +1,4 @@
+import ContentKit
 import Foundation
 import PrayerTimesKit
 
@@ -16,14 +17,16 @@ extension AppModel {
         districtName: String,
         preferences: NotificationPreferences,
         authorization: NotificationAuthorization,
-        now: Date
+        now: Date,
+        snippets: [String] = []
     ) -> NotificationDecision {
         guard authorization == .authorized, case let .ready(_, schedule, _) = state else { return .removeAll }
         let planned = NotificationPlanner.plan(
             schedule: schedule,
             districtName: districtName,
             preferences: preferences,
-            now: now
+            now: now,
+            snippets: snippets
         )
         return planned.isEmpty ? .removeAll : .replace(planned)
     }
@@ -49,7 +52,8 @@ extension AppModel {
             districtName: districtName,
             preferences: notificationPreferences,
             authorization: notificationAuthorization,
-            now: now()
+            now: now(),
+            snippets: Self.notificationSnippets(from: contentItems)
         )
         guard decision != lastNotificationDecision else { return }
         switch decision {
@@ -66,14 +70,18 @@ extension AppModel {
         }
     }
 
+    /// Bildirimde okunabilecek kısalıkta ayet/hadisler: "metin" (kaynak).
+    nonisolated static func notificationSnippets(from items: [ContentItem], maxLength: Int = 180) -> [String] {
+        items
+            .filter { $0.turkish.count <= maxLength }
+            .sorted { $0.id < $1.id }
+            .map { "\u{201C}\($0.turkish)\u{201D} (\($0.reference))" }
+    }
+
     /// Bir vaktin bildirimini açar/kapatır; açarken izin henüz sorulmadıysa ister.
     public func setNotification(_ prayer: Prayer, enabled: Bool) async {
         var preferences = notificationPreferences
-        if enabled {
-            preferences.enabledPrayers.insert(prayer)
-        } else {
-            preferences.enabledPrayers.remove(prayer)
-        }
+        preferences.update(prayer) { $0.isEnabled = enabled }
         updatePreferences(preferences)
         if enabled, notificationAuthorization == .notDetermined {
             await requestNotificationPermission()
@@ -83,7 +91,33 @@ extension AppModel {
     }
 
     public func isNotificationEnabled(for prayer: Prayer) -> Bool {
-        notificationPreferences.enabledPrayers.contains(prayer)
+        notificationPreferences.setting(for: prayer).isEnabled
+    }
+
+    public func notificationSetting(for prayer: Prayer) -> PrayerNotificationSetting {
+        notificationPreferences.setting(for: prayer)
+    }
+
+    public func setNotificationSound(_ sound: NotificationSound, for prayer: Prayer) async {
+        var preferences = notificationPreferences
+        preferences.update(prayer) { $0.sound = sound }
+        updatePreferences(preferences)
+        await rescheduleNotifications()
+    }
+
+    /// `nil`: ön hatırlatma kapalı.
+    public func setReminderMinutes(_ minutes: Int?, for prayer: Prayer) async {
+        var preferences = notificationPreferences
+        preferences.update(prayer) { $0.reminderMinutes = minutes }
+        updatePreferences(preferences)
+        await rescheduleNotifications()
+    }
+
+    public func setNotificationIncludesContent(_ includesContent: Bool) async {
+        var preferences = notificationPreferences
+        preferences.includesContent = includesContent
+        updatePreferences(preferences)
+        await rescheduleNotifications()
     }
 
     /// Sistem izin penceresini gösterir, sonucu okur ve kuyruğu yeniden kurar.

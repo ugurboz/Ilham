@@ -1,3 +1,4 @@
+import ContentKit
 import CoreKit
 import Foundation
 @testable import IlhamUI
@@ -28,6 +29,23 @@ struct AppModelTests {
         #expect(plan.count == NotificationPlanner.maxPrayerNotifications + 1) // + yenileme hatırlatması
         #expect(!plan.contains { $0.title == Prayer.gunes.displayName })
         #expect(plan.first?.title == Prayer.ogle.displayName) // 06:00'da güneş geçilir, sıradaki öğle
+    }
+
+    @Test func reminderAndContentSettingsReachThePlan() async {
+        let notifications = FakeNotifications()
+        let store = makeStore()
+        let model = makeModel(store: store, notifications: notifications)
+        model.contentItems = [ContentItem(id: "h-1", kind: .hadith, arabic: nil, turkish: "Kısa metin.", reference: "Buhârî, 1",
+                                          attribution: "Sahîh-i Buhârî")]
+        await model.start()
+        await model.setReminderMinutes(10, for: .ogle)
+        let plan = await notifications.lastPlan ?? []
+        #expect(plan.contains { $0.title == "Öğle vaktine 10 dakika" })
+        #expect(plan.first { $0.title == Prayer.ogle.displayName }?.body.contains("“Kısa metin.” (Buhârî, 1)") == true)
+        #expect(makeModel(store: store).notificationSetting(for: .ogle).reminderMinutes == 10)
+
+        await model.setNotificationIncludesContent(false)
+        #expect(!(await notifications.lastPlan ?? []).contains { $0.body.contains("Kısa metin") })
     }
 
     @Test func startIsIdempotent() async {
