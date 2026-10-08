@@ -164,6 +164,9 @@ public actor PrayerDataRepository {
             return .maintenance(message: manifest.killSwitch.message)
         }
 
+        // Dini günler ilçeden bağımsızdır; indirilemezse önbellekteki (ya da tablodan hesaplanan) kullanılır.
+        try? await updateReligiousDays(manifest: manifest)
+
         let districtId = selection.districtId
         let killSwitchChanged = previousManifest?.killSwitch != manifest.killSwitch
         let isCurrent = cachedTimetable?.districtId == districtId && previousManifest?.dataVersion == manifest.dataVersion
@@ -237,6 +240,25 @@ public actor PrayerDataRepository {
         let catalog = try Self.decoder.decode(DistrictCatalog.self, from: data)
         try store.save(CachedCatalog(sha256: manifest.catalogSha256, catalog: catalog), to: CachedCatalog.fileName)
         return catalog
+    }
+
+    /// Önbellekteki dini günler (veri hattının yayınladığı, kontrol edilmiş liste). Hiç indirilmediyse `nil`;
+    /// çağıran vakit tablosundaki hicri tarihten hesaplamaya düşer.
+    public nonisolated var cachedReligiousDays: [ReligiousDayOccurrence]? {
+        store.load(CachedReligiousDays.self, from: CachedReligiousDays.fileName)?.occurrences
+    }
+
+    private func updateReligiousDays(manifest: DataManifest) async throws {
+        guard let path = manifest.religiousDaysPath, let sha = manifest.religiousDaysSha256 else { return }
+        if store.load(CachedReligiousDays.self, from: CachedReligiousDays.fileName)?.sha256 == sha { return }
+        let data = try await client.get(url(path))
+        guard Self.sha256(data) == sha else { throw PrayerDataError.integrityCheckFailed }
+        let document = try Self.decoder.decode(ReligiousDaysDocument.self, from: data)
+        guard document.schemaVersion == ReligiousDaysDocument.currentSchemaVersion else {
+            throw PrayerDataError.unsupportedSchema(document.schemaVersion)
+        }
+        let entries = document.days.map { CachedReligiousDays.Entry(date: $0.date, day: $0.day) }
+        try store.save(CachedReligiousDays(sha256: sha, days: entries), to: CachedReligiousDays.fileName)
     }
 
     private func downloadTimetable(districtId: Int, manifest: DataManifest) async throws -> DistrictTimetable {

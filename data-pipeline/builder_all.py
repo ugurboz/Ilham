@@ -23,6 +23,7 @@ from datetime import date
 
 from builder import build_district, load_previous, turkey_today, utc_now_iso
 from fetcher import PRIMARY, SECONDARY, SourceError, make_session
+import religious_days
 
 MANIFEST_SCHEMA_VERSION = 1
 CATALOG_SCHEMA_VERSION = 1
@@ -63,8 +64,23 @@ def fetch_catalog(session, config: dict, limit_cities: int | None) -> dict:
     return {"countries": countries, "districts": districts}
 
 
-def make_manifest(config: dict, data_version: str, catalog_sha: str) -> dict:
-    return {
+RELIGIOUS_DAYS_FILE = "religious-days.json"
+# Dini günlerin tutarlılığı için tabloları karşılaştırılan ek ilçe sayısı (tüm Türkiye'de aynı olmalı).
+RELIGIOUS_CROSS_CHECK_DISTRICTS = 5
+
+
+def load_published_religious_days(previous: str | None, api: str) -> list:
+    if not previous:
+        return []
+    try:
+        with open(os.path.join(previous, api, RELIGIOUS_DAYS_FILE), encoding="utf-8") as f:
+            return json.load(f).get("days", [])
+    except (OSError, ValueError):
+        return []
+
+
+def make_manifest(config: dict, data_version: str, catalog_sha: str, religious_sha: str | None = None) -> dict:
+    manifest = {
         "schemaVersion": MANIFEST_SCHEMA_VERSION,
         "dataVersion": data_version,
         "generatedAt": utc_now_iso(),
@@ -74,6 +90,10 @@ def make_manifest(config: dict, data_version: str, catalog_sha: str) -> dict:
         "catalogSha256": catalog_sha,
         "timetablePathTemplate": "times/{id}.json",
     }
+    if religious_sha:
+        manifest["religiousDaysPath"] = RELIGIOUS_DAYS_FILE
+        manifest["religiousDaysSha256"] = religious_sha
+    return manifest
 
 
 def copy_site(out: str):
@@ -95,7 +115,13 @@ def manifest_only(config: dict, out: str, previous: str) -> int:
     dst = os.path.join(out, api)
     if os.path.abspath(src) != os.path.abspath(dst):
         shutil.copytree(src, dst, dirs_exist_ok=True)
-    write_json(os.path.join(out, api, "manifest.json"), make_manifest(config, old["dataVersion"], old["catalogSha256"]))
+    religious_sha = old.get("religiousDaysSha256")
+    published = load_published_religious_days(previous, api)
+    if published or religious_days.load_overrides():
+        days = religious_days.apply_overrides(published, religious_days.load_overrides())
+        religious_sha = write_json(os.path.join(out, api, RELIGIOUS_DAYS_FILE), religious_days.document(days, utc_now_iso()))
+    write_json(os.path.join(out, api, "manifest.json"),
+               make_manifest(config, old["dataVersion"], old["catalogSha256"], religious_sha))
     logging.info("Manifest güncellendi. killSwitch=%s", config["killSwitch"])
     return 0
 
@@ -153,7 +179,30 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
     catalog["schemaVersion"] = CATALOG_SCHEMA_VERSION
     catalog["generatedAt"] = generated_at
     catalog_sha = write_json(os.path.join(out, api, "districts.json"), catalog)
-    write_json(os.path.join(out, api, "manifest.json"), make_manifest(config, generated_at, catalog_sha))
+
+    # Dini günler: varsayılan ilçenin tam Diyanet tablosundan (yıllık tablo dahil) çıkarılır, birkaç ilçeyle
+    # karşılaştırılır. Daha önce yayınlanmış bir tarih değiştiyse yeni tarih yayınlanır ve raporlanır.
+    religious_problems, religious_changes = [], []
+    published_religious = load_published_religious_days(previous, api)
+    reference_days = primary_data.get(config["defaultDistrictId"])
+    if isinstance(reference_days, list) and any(d.get("hijri") for d in reference_days):
+        computed = religious_days.occurrences(reference_days)
+        others = [primary_data[d["id"]] for d in districts
+                  if d["id"] != config["defaultDistrictId"] and isinstance(primary_data[d["id"]], list)]
+        for other in others[:RELIGIOUS_CROSS_CHECK_DISTRICTS]:
+            religious_problems += [f"{day} {when}" for when, day in religious_days.disagreements(computed, other)]
+        religious_changes = religious_days.changes_from_published(computed, published_religious, today)
+        final_religious = religious_days.apply_overrides(
+            religious_days.merge_with_published(computed, published_religious, today), religious_days.load_overrides())
+    else:
+        final_religious = religious_days.apply_overrides(
+            [o for o in published_religious if o["date"] >= today.isoformat()], religious_days.load_overrides())
+        if not limit_cities:
+            religious_problems.append("varsayılan ilçenin tablosunda hicri tarih yok; dini günler hesaplanamadı")
+    final_religious = [o for o in final_religious if o["date"] >= today.isoformat()]
+    religious_sha = write_json(os.path.join(out, api, RELIGIOUS_DAYS_FILE),
+                               religious_days.document(final_religious, generated_at))
+    write_json(os.path.join(out, api, "manifest.json"), make_manifest(config, generated_at, catalog_sha, religious_sha))
 
     total = len(results)
     gates = []
@@ -163,12 +212,18 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
         gates.append(f"yayınlanmış geçmişi değişen ilçe oranı yüksek: {len(rewritten)}/{total}")
     if config["defaultDistrictId"] not in published_ids and not limit_cities:
         gates.append("varsayılan ilçe yayınlanamıyor")
+    if religious_problems:
+        # Dini günler tüm ilçelerde aynı olmalı; fark, Diyanet sayfasının okunmasında hata olduğunu gösterir.
+        gates.append("dini günler ilçeler arasında tutarsız: " + "; ".join(religious_problems[:5]))
 
     lines = [
         "## Veri derleme raporu",
         f"- Toplam: {total} · Taze: {len(fresh)} · Eski veri korunan: {len(carried)} · Başarısız: {len(failed)}"
         f" · Geçmişi değişen: {len(rewritten)}",
+        f"- Dini günler: {len(final_religious)} kayıt"
+        + (f", sıradaki {final_religious[0]['day']} {final_religious[0]['date']}" if final_religious else ""),
         f"- Durum: {'❌ YAYIN DURDURULDU' if gates else '✅ yayınlanabilir'}",
+        *[f"  - ⚠️ Dini gün tarihi güncellendi: {c}" for c in religious_changes],
     ]
     if accept_rewrites and rewritten:
         lines.append("  - ⚠️ Geçmiş değişiklikleri elle onaylandı (--accept-rewrites)")
@@ -182,6 +237,10 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
     if report_path:
         with open(report_path, "w", encoding="utf-8") as f:
             f.write(report + "\n")
+        if religious_changes:
+            # Yayını durdurmaz; workflow bilgilendirme issue'su açar.
+            with open(os.path.join(os.path.dirname(os.path.abspath(report_path)), "alerts.md"), "a", encoding="utf-8") as f:
+                f.write("".join(f"- Dini gün tarihi güncellendi: {c}\n" for c in religious_changes))
     return 1 if gates else 0
 
 

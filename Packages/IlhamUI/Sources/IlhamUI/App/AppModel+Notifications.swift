@@ -19,7 +19,8 @@ extension AppModel {
         authorization: NotificationAuthorization,
         now: Date,
         snippets: [String] = [],
-        religiousSnippets: [ReligiousDay: String] = [:]
+        religiousSnippets: [ReligiousDay: String] = [:],
+        religiousDays: [ReligiousDayOccurrence]? = nil
     ) -> NotificationDecision {
         guard authorization == .authorized, case let .ready(_, schedule, _) = state else { return .removeAll }
         let planned = NotificationPlanner.plan(
@@ -28,7 +29,8 @@ extension AppModel {
             preferences: preferences,
             now: now,
             snippets: snippets,
-            religiousSnippets: religiousSnippets
+            religiousSnippets: religiousSnippets,
+            religiousDays: religiousDays
         )
         return planned.isEmpty ? .removeAll : .replace(planned)
     }
@@ -56,7 +58,8 @@ extension AppModel {
             authorization: notificationAuthorization,
             now: now(),
             snippets: Self.notificationSnippets(from: contentItems),
-            religiousSnippets: ReligiousDayContent.snippets(from: contentItems)
+            religiousSnippets: ReligiousDayContent.snippets(from: contentItems),
+            religiousDays: religiousDays
         )
         guard decision != lastNotificationDecision else { return }
         switch decision {
@@ -72,6 +75,9 @@ extension AppModel {
             }
         }
     }
+
+    /// Veri hattının yayınladığı (kontrol edilmiş) dini günler; henüz indirilmediyse `nil`.
+    public var religiousDays: [ReligiousDayOccurrence]? { repository.cachedReligiousDays }
 
     /// Bildirimde okunabilecek kısalıkta ayet/hadisler: "metin" (kaynak).
     nonisolated static func notificationSnippets(from items: [ContentItem], maxLength: Int = 180) -> [String] {

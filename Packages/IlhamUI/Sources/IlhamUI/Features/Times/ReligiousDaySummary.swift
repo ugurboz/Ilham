@@ -10,8 +10,9 @@ struct ReligiousDaySummary: Equatable {
     /// Bugün ve yarından sonraki ilk dini gün ve tarihi ("yyyy-MM-dd").
     let upcoming: ReligiousDayOccurrence?
 
-    init(schedule: PrayerSchedule, now: Date) {
-        let occurrences = ReligiousCalendar.occurrences(in: schedule.days)
+    /// - Parameter occurrences: veri hattının yayınladığı liste; yoksa vakit tablosundaki hicri tarihten hesaplanır.
+    init(schedule: PrayerSchedule, now: Date, occurrences published: [ReligiousDayOccurrence]? = nil) {
+        let occurrences = published ?? ReligiousCalendar.occurrences(in: schedule.days)
         let todayISO = schedule.dayTimes(at: now)?.date
         let tomorrowISO = todayISO.flatMap { iso in schedule.days.first { $0.date > iso }?.date }
         today = occurrences.filter { $0.date == todayISO }.map(\.day)

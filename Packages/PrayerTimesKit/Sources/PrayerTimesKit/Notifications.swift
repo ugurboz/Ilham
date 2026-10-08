@@ -152,6 +152,7 @@ public enum NotificationPlanner {
         now: Date,
         snippets: [String] = [],
         religiousSnippets: [ReligiousDay: String] = [:],
+        religiousDays: [ReligiousDayOccurrence]? = nil,
         limit: Int = maxPrayerNotifications
     ) -> [PlannedNotification] {
         let locale = Locale(identifier: "tr_TR")
@@ -191,7 +192,8 @@ public enum NotificationPlanner {
             }
         }
         if preferences.notifiesReligiousDays, let horizon = planned.map(\.fireDate).max() {
-            planned += religiousDayNotifications(schedule: schedule, now: now, until: horizon, snippets: religiousSnippets)
+            planned += religiousDayNotifications(schedule: schedule, now: now, until: horizon, snippets: religiousSnippets,
+                                                 occurrences: religiousDays ?? ReligiousCalendar.occurrences(in: schedule.days))
         }
         planned.sort { $0.fireDate < $1.fireDate }
         if planned.count > maxPendingNotifications { planned = Array(planned.prefix(maxPendingNotifications)) }
@@ -212,8 +214,9 @@ public enum NotificationPlanner {
 extension NotificationPlanner {
     /// Vakit bildirimlerinin kapsadığı süre içindeki dini günler; aynı güne düşenler tek bildirimde birleşir.
     static func religiousDayNotifications(schedule: PrayerSchedule, now: Date, until horizon: Date,
-                                          snippets: [ReligiousDay: String]) -> [PlannedNotification] {
-        let byDate = Dictionary(grouping: ReligiousCalendar.occurrences(in: schedule.days), by: \.date)
+                                          snippets: [ReligiousDay: String],
+                                          occurrences: [ReligiousDayOccurrence]) -> [PlannedNotification] {
+        let byDate = Dictionary(grouping: occurrences, by: \.date)
         return schedule.days.compactMap { day -> PlannedNotification? in
             guard let occurrences = byDate[day.date], !occurrences.isEmpty,
                   let fireDate = PrayerSchedule.makeDate(day: day.date, time: String(format: "%02d:00", religiousDayHour),

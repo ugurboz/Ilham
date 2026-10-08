@@ -68,7 +68,8 @@ def build_district(district: dict, primary, secondary, config: dict, today: date
 
     if primary is not None and not result.problems:
         if previous:
-            _, result.rewritten = diff_days(primary, previous.get("days", []))
+            # Hicri tarih değişikliği vakit "geçmiş değişikliği" sayılmaz; dini günler kontrolü ayrıca izler.
+            _, result.rewritten = diff_days(primary, previous.get("days", []), include_hijri=False)
         result.status = "fresh"
         result.timetable = {
             "schemaVersion": TIMETABLE_SCHEMA_VERSION,

@@ -36,3 +36,12 @@ private func noon(_ iso: String) -> Date {
         #expect(items.contains { $0.id == id }, "\(day): \(id) veri setinde yok")
     }
 }
+
+@Test func publishedListTakesPrecedenceOverTableCalculation() {
+    let rows = [("2027-03-04", "1448-09-25"), ("2027-03-05", "1448-09-26"), ("2027-03-06", "1448-09-27")]
+    // Veri hattı (ör. elle düzeltme sonrası) Kadir Gecesi'ni 6 Mart olarak yayınladıysa o geçerlidir.
+    let published = [ReligiousDayOccurrence(date: "2027-03-06", day: .kadirGecesi)]
+    let summary = ReligiousDaySummary(schedule: schedule(rows), now: noon("2027-03-05"), occurrences: published)
+    #expect(summary.today.isEmpty)
+    #expect(summary.tomorrow == [.kadirGecesi])
+}

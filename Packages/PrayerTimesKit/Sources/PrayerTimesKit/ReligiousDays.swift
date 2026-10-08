@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 
 /// Diyanet takvimindeki dini günler. Tarihler hesaplanmaz; veri hattının Diyanet'ten aldığı hicri tarihten bulunur.
@@ -107,5 +108,41 @@ public enum ReligiousCalendar {
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
         guard let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return false }
         return calendar.component(.weekday, from: date) == 6
+    }
+}
+
+/// CDN'deki `religious-days.json` (veri hattı yayınlar, haftada iki kez kontrol edilir; elle düzeltilebilir).
+struct ReligiousDaysDocument: Decodable {
+    struct Entry: Decodable {
+        let date: String
+        let day: String
+    }
+
+    let schemaVersion: Int
+    let days: [Entry]
+
+    static let currentSchemaVersion = 1
+
+    /// Uygulamanın tanımadığı (yeni sürümde eklenmiş) gün türleri atlanır.
+    var occurrences: [ReligiousDayOccurrence] {
+        days.compactMap { entry in ReligiousDay(rawValue: entry.day).map { ReligiousDayOccurrence(date: entry.date, day: $0) } }
+    }
+}
+
+/// App Group'taki önbellek: indirilen dosyanın özeti ve günleri.
+struct CachedReligiousDays: VersionedStorable {
+    static let currentSchemaVersion = 1
+    static let fileName = "religious-days-cache.json"
+
+    struct Entry: Codable, Sendable {
+        let date: String
+        let day: String
+    }
+
+    let sha256: String
+    let days: [Entry]
+
+    var occurrences: [ReligiousDayOccurrence] {
+        days.compactMap { entry in ReligiousDay(rawValue: entry.day).map { ReligiousDayOccurrence(date: entry.date, day: $0) } }
     }
 }

@@ -39,6 +39,10 @@ emushaf (~32 gün) ───┘                  └─ times/<id>.json (gün ba
   yalnızca manifest (hızlı acil durum yolu). Diyanet resmi düzeltme yaparsa elle `accept_rewrites` ile çalıştırın.
 - Kaynaklar uyuşmazsa ilçe yayınlanmaz, son doğrulanmış veri korunur. Taze olmayan ilçe oranı %2'yi veya
   geçmişi değişen ilçe oranı %5'i aşarsa yayın tamamen durur.
+- **Dini günler:** `/v1/religious-days.json` (tüm Türkiye için tek dosya), her derlemede İstanbul'un tam Diyanet
+  tablosundaki hicri tarihten çıkarılır ve 5 ilçeyle karşılaştırılır (tutarsızlık yayını durdurur). Tarih değişirse
+  yeni tarih yayınlanır ve issue ile bildirilir. Elle düzeltme: `data-pipeline/religious-days-overrides.json`
+  (main'e push → dakikalar içinde yayın).
 - **Kill-switch:** `data-pipeline/config.json` → `"killSwitch": {"enabled": true, "message": "..."}` ve main'e push.
   Uygulama ve widget'lar vakit göstermeyi bırakıp mesajı gösterir; `false` yapınca geri döner.
 - Uygulama: ilk açılışta İstanbul seed'i (çevrimdışı), konumdan ya da listeden ilçe seçimi; tablo indirilip
