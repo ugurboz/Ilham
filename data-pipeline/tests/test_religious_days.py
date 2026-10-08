@@ -96,6 +96,7 @@ def test_full_build_publishes_religious_days_and_updates_changed_date(tmp_path, 
     monkeypatch.setattr(builder_all.SECONDARY, "times", lambda session, i: [dict(d) for d in table])
     districts = [{"id": i, "name": "X", "cityId": 1, "city": "X", "countryId": 2} for i in (9541, 2)]
     monkeypatch.setattr(builder_all, "fetch_catalog", lambda *a: {"countries": [], "districts": [dict(d) for d in districts]})
+    monkeypatch.setattr(builder_all, "fetch_official_religious_days", lambda session, year: [])
     config = {"apiVersion": "v1", "defaultDistrictId": 9541, "killSwitch": {"enabled": False, "message": None},
               "minDaysAhead": 28, "minCommonDaysWithSecondary": 7, "maxDailyShiftMinutes": 30,
               "maxFailedDistrictRatio": 0.5, "maxRewrittenDistrictRatio": 0.5}
@@ -132,7 +133,45 @@ def test_full_build_stops_when_districts_disagree(tmp_path, monkeypatch):
     monkeypatch.setattr(builder_all.SECONDARY, "times", lambda session, i: [dict(d) for d in table])
     districts = [{"id": i, "name": "X", "cityId": 1, "city": "X", "countryId": 2} for i in (9541, 2)]
     monkeypatch.setattr(builder_all, "fetch_catalog", lambda *a: {"countries": [], "districts": [dict(d) for d in districts]})
+    monkeypatch.setattr(builder_all, "fetch_official_religious_days", lambda session, year: [])
     config = {"apiVersion": "v1", "defaultDistrictId": 9541, "killSwitch": {"enabled": False, "message": None},
               "minDaysAhead": 28, "minCommonDaysWithSecondary": 7, "maxDailyShiftMinutes": 30,
               "maxFailedDistrictRatio": 0.9, "maxRewrittenDistrictRatio": 0.5}
     assert builder_all.full_build(config, str(tmp_path / "out"), None, None, None) == 1
+
+
+# ---------------------------------------------------------------- resmi liste
+
+FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures_dinigunler_2026.html")
+
+
+def test_parse_official_2026():
+    with open(FIXTURE, encoding="utf-8") as f:
+        days = rd.parse_official(f.read(), 2026)
+    found = {o["day"]: o["date"] for o in days}
+    assert found["miracKandili"] == "2026-01-15"
+    assert found["ramazanBayramiArefe"] == "2026-03-19"
+    assert found["kurbanBayramiArefe"] == "2026-05-26"
+    assert found["mevlidKandili"] == "2026-08-24"
+    assert found["regaibKandili"] == "2026-12-10" and found["ucAylarBaslangici"] == "2026-12-10"
+    assert len(days) == 18
+
+
+def test_parse_official_unpublished_year_is_empty_and_unknown_name_fails():
+    assert rd.parse_official("<html><body>yok</body></html>", 2027) == []
+    with open(FIXTURE, encoding="utf-8") as f:
+        page = f.read().replace("AŞURE GÜNÜ", "YENİ BİR GÜN")
+    with pytest.raises(ValueError):
+        rd.parse_official(page, 2026)
+
+
+def test_official_list_wins_and_differences_are_reported():
+    computed = [{"date": "2026-12-10", "day": "regaibKandili"}, {"date": "2026-12-11", "day": "ucAylarBaslangici"},
+                {"date": "2027-02-08", "day": "ramazanBaslangici"}]
+    official = {2026: [{"date": "2026-12-10", "day": "regaibKandili"}, {"date": "2026-12-10", "day": "ucAylarBaslangici"}],
+                2027: []}
+    combined, differences = rd.combine_with_official(computed, official)
+    assert {"date": "2026-12-10", "day": "ucAylarBaslangici"} in combined
+    assert {"date": "2026-12-11", "day": "ucAylarBaslangici"} not in combined
+    assert {"date": "2027-02-08", "day": "ramazanBaslangici"} in combined  # resmi listesi olmayan yıl: tablodan
+    assert differences

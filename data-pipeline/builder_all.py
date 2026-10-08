@@ -69,6 +69,17 @@ RELIGIOUS_DAYS_FILE = "religious-days.json"
 RELIGIOUS_CROSS_CHECK_DISTRICTS = 5
 
 
+def fetch_official_religious_days(session, year: int) -> list:
+    """Diyanet'in resmi dini günler listesi; yıl henüz yayınlanmadıysa boş liste."""
+    url = religious_days.OFFICIAL_URL.format(year=year)
+    try:
+        resp = session.get(url, timeout=30)
+        resp.raise_for_status()
+    except Exception as e:  # noqa: BLE001 - ağ hatası: o yıl için resmi liste yok sayılır, raporlanır
+        raise SourceError(str(e)) from e
+    return religious_days.parse_official(resp.text, year)
+
+
 def load_published_religious_days(previous: str | None, api: str) -> list:
     if not previous:
         return []
@@ -182,8 +193,15 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
 
     # Dini günler: varsayılan ilçenin tam Diyanet tablosundan (yıllık tablo dahil) çıkarılır, birkaç ilçeyle
     # karşılaştırılır. Daha önce yayınlanmış bir tarih değiştiyse yeni tarih yayınlanır ve raporlanır.
-    religious_problems, religious_changes = [], []
+    religious_problems, religious_changes, religious_notes = [], [], []
     published_religious = load_published_religious_days(previous, api)
+    official = {}
+    for year in (today.year, today.year + 1):
+        try:
+            official[year] = fetch_official_religious_days(session, year)
+        except (SourceError, ValueError) as e:
+            official[year] = []
+            religious_notes.append(f"Diyanet dini günler listesi {year} okunamadı: {e}")
     reference_days = primary_data.get(config["defaultDistrictId"])
     if isinstance(reference_days, list) and any(d.get("hijri") for d in reference_days):
         computed = religious_days.occurrences(reference_days)
@@ -191,14 +209,15 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
                   if d["id"] != config["defaultDistrictId"] and isinstance(primary_data[d["id"]], list)]
         for other in others[:RELIGIOUS_CROSS_CHECK_DISTRICTS]:
             religious_problems += [f"{day} {when}" for when, day in religious_days.disagreements(computed, other)]
-        religious_changes = religious_days.changes_from_published(computed, published_religious, today)
-        final_religious = religious_days.apply_overrides(
-            religious_days.merge_with_published(computed, published_religious, today), religious_days.load_overrides())
     else:
-        final_religious = religious_days.apply_overrides(
-            [o for o in published_religious if o["date"] >= today.isoformat()], religious_days.load_overrides())
+        computed = []
         if not limit_cities:
-            religious_problems.append("varsayılan ilçenin tablosunda hicri tarih yok; dini günler hesaplanamadı")
+            religious_notes.append("varsayılan ilçenin tablosunda hicri tarih yok; yalnızca resmi liste kullanıldı")
+    combined, differences = religious_days.combine_with_official(computed, official)
+    religious_notes += [f"Resmi liste ile vakit tablosu farklı (resmi liste esas alındı): {d}" for d in differences]
+    religious_changes = religious_days.changes_from_published(combined, published_religious, today)
+    final_religious = religious_days.apply_overrides(
+        religious_days.merge_with_published(combined, published_religious, today), religious_days.load_overrides())
     final_religious = [o for o in final_religious if o["date"] >= today.isoformat()]
     religious_sha = write_json(os.path.join(out, api, RELIGIOUS_DAYS_FILE),
                                religious_days.document(final_religious, generated_at))
@@ -224,6 +243,7 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
         + (f", sıradaki {final_religious[0]['day']} {final_religious[0]['date']}" if final_religious else ""),
         f"- Durum: {'❌ YAYIN DURDURULDU' if gates else '✅ yayınlanabilir'}",
         *[f"  - ⚠️ Dini gün tarihi güncellendi: {c}" for c in religious_changes],
+        *[f"  - ⚠️ {n}" for n in religious_notes],
     ]
     if accept_rewrites and rewritten:
         lines.append("  - ⚠️ Geçmiş değişiklikleri elle onaylandı (--accept-rewrites)")
@@ -237,10 +257,11 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
     if report_path:
         with open(report_path, "w", encoding="utf-8") as f:
             f.write(report + "\n")
-        if religious_changes:
+        if religious_changes or religious_notes:
             # Yayını durdurmaz; workflow bilgilendirme issue'su açar.
             with open(os.path.join(os.path.dirname(os.path.abspath(report_path)), "alerts.md"), "a", encoding="utf-8") as f:
                 f.write("".join(f"- Dini gün tarihi güncellendi: {c}\n" for c in religious_changes))
+                f.write("".join(f"- {n}\n" for n in religious_notes))
     return 1 if gates else 0
 
 
