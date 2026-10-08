@@ -132,10 +132,10 @@ private func sha(_ data: Data) -> String { SHA256.hash(data: data).map { String(
     let good = FakeClient(["manifest.json": manifest(catalogSha: sha(catalogData)), "districts.json": catalogData])
     #expect(try await PrayerDataRepository(store: makeStore(), client: good).catalog().districts.count == 4)
 
+    // Bütünlüğü bozuk uzak katalog asla kullanılmaz; uygulamaya gömülü kataloğa düşülür.
     let bad = FakeClient(["manifest.json": manifest(catalogSha: "deadbeef"), "districts.json": catalogData])
-    await #expect(throws: PrayerDataError.integrityCheckFailed) {
-        try await PrayerDataRepository(store: makeStore(), client: bad).catalog()
-    }
+    let fallback = try await PrayerDataRepository(store: makeStore(), client: bad).catalog()
+    #expect(fallback == PrayerDataRepository.bundledCatalog)
 }
 
 @Test func firstLaunchUsesBundledIstanbulSeed() async throws {
@@ -297,4 +297,18 @@ private func catalog() throws -> DistrictCatalog {
     let seed = try PrayerDataRepository.decodeTimetable(Data(contentsOf: url), expectedDistrictId: 9541)
     let daysLeft = PrayerSchedule(timetable: seed).remainingDays(after: Date())
     #expect(daysLeft >= 21, "İstanbul seed'i yalnızca \(daysLeft) gün kapsıyor")
+}
+
+@Test func offlineCatalogFallsBackToBundledSeed() async throws {
+    let repo = PrayerDataRepository(store: makeStore(), client: FakeClient([:]))
+    let catalog = try await repo.catalog()
+    #expect(catalog.districts.count > 800)
+    #expect(catalog.district(id: DistrictSelection.istanbulDistrictId)?.displayName == "İstanbul")
+    // Diyanet merkez ilçeleri şehir adıyla toplar: Kadıköy → İstanbul merkez; ayrı ilçeler kendi adıyla.
+    let kadikoy = PlaceNames(isoCountryCode: "TR", administrativeArea: "İstanbul", subAdministrativeArea: "Kadıköy")
+    #expect(catalog.match(kadikoy)?.id == DistrictSelection.istanbulDistrictId)
+    let pendik = PlaceNames(isoCountryCode: "TR", administrativeArea: "İstanbul", subAdministrativeArea: "Pendik")
+    #expect(catalog.match(pendik)?.displayName == "Pendik")
+    let arnavutkoy = PlaceNames(isoCountryCode: "TR", administrativeArea: "İstanbul", subAdministrativeArea: "Arnavutköy")
+    #expect(catalog.match(arnavutkoy)?.name == "ARNAVUTKOY")
 }

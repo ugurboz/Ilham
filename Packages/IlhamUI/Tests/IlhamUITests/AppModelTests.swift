@@ -145,11 +145,12 @@ struct AppModelTests {
         #expect(model.selection == .fallback)
     }
 
-    @Test func offlineCatalogKeepsIstanbul() async {
+    @Test func offlineLocationFindsDistrictButKeepsIstanbul() async {
+        // Katalog uygulamaya gömülü olduğundan çevrimdışı da ilçe bulunur; vakitler inemeyince İstanbul korunur.
         let model = makeModel(client: FakeClient(), location: FakeLocation(.success(kadikoy)))
         await model.start()
         #expect(await model.useCurrentLocation() == false)
-        #expect(model.locationState == .failed(.catalogUnavailable))
+        #expect(model.locationState == .failed(.downloadFailed))
         #expect(model.selection == .fallback)
     }
 

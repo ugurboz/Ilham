@@ -197,9 +197,28 @@ public actor PrayerDataRepository {
         store.loadEntry(DataManifest.self, from: DataManifest.fileName)?.savedAt
     }
 
-    /// İlçe kataloğu. Manifest'teki SHA-256 değişmediyse önbellekten döner.
-    /// CDN'de manifest ve katalog kısa süre farklı sürümde olabilir; uyuşmazlıkta manifest bir kez yeniden alınır.
+    /// Uygulamaya gömülü katalog (`data-pipeline/make_catalog_seed.py`): CDN'e ulaşılamazken de il/ilçe listesi
+    /// ve konumdan eşleştirme çalışsın diye. Yalnızca adlar içerir; vakit tablosu yine indirilir.
+    public static let bundledCatalog: DistrictCatalog? = {
+        guard let url = Bundle.module.url(forResource: "catalog-seed", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? decoder.decode(DistrictCatalog.self, from: data)
+    }()
+
+    /// İlçe kataloğu: önce CDN (güncel), olmazsa önbellek, o da yoksa uygulamaya gömülü katalog.
     public func catalog() async throws -> DistrictCatalog {
+        do {
+            return try await remoteCatalog()
+        } catch {
+            if let cached = cachedCatalog { return cached }
+            if let bundled = Self.bundledCatalog { return bundled }
+            throw error
+        }
+    }
+
+    /// Manifest'teki SHA-256 değişmediyse önbellekten döner.
+    /// CDN'de manifest ve katalog kısa süre farklı sürümde olabilir; uyuşmazlıkta manifest bir kez yeniden alınır.
+    private func remoteCatalog() async throws -> DistrictCatalog {
         let manifest: DataManifest
         if let cached = cachedManifest { manifest = cached } else { manifest = try await fetchManifest() }
         if let cached = store.load(CachedCatalog.self, from: CachedCatalog.fileName), cached.sha256 == manifest.catalogSha256 {
