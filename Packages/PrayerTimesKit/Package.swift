@@ -16,6 +16,6 @@ let package = Package(
             dependencies: ["CoreKit"],
             resources: [.copy("Resources/seed-9541.json"), .copy("Resources/catalog-seed.json")]
         ),
-        .testTarget(name: "PrayerTimesKitTests", dependencies: ["PrayerTimesKit"])
+        .testTarget(name: "PrayerTimesKitTests", dependencies: ["PrayerTimesKit", .product(name: "CoreKit", package: "CoreKit")])
     ]
 )
