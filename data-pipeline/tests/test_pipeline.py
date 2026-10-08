@@ -3,6 +3,8 @@ import os
 import sys
 from datetime import date, timedelta
 
+import json
+
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -198,3 +200,71 @@ def test_build_survives_midnight_rollover():
 def test_table_starting_two_days_late_fails():
     late = TODAY + timedelta(days=2)
     assert build(make_days(start=late), make_days(30, start=late)).status == "failed"
+
+
+# ---------------------------------------------------------------- kaynak yapılandırması
+
+def test_district_without_check_sample_is_published():
+    r = build_district(DISTRICT, make_days(), None, CONFIG, TODAY, "2026-10-07T00:00:00Z", None, "diyanet")
+    assert r.status == "fresh" and not r.checked
+    assert r.timetable["source"] == "diyanet"
+
+
+def test_unreachable_check_source_does_not_fail_district():
+    r = build_district(DISTRICT, make_days(), Exception("emushaf 429"), CONFIG, TODAY, "2026-10-07T00:00:00Z", None)
+    assert r.status == "fresh" and not r.checked
+
+
+def test_check_mismatch_marks_district():
+    secondary = make_days(30)
+    secondary[2]["imsak"] = "05:41"
+    r = build_district(DISTRICT, make_days(), secondary, CONFIG, TODAY, "2026-10-07T00:00:00Z", None)
+    assert r.checked and r.mismatched and r.status == "failed"
+
+
+def test_check_sample_is_stable_weekly_and_includes_default():
+    import builder_all
+    districts = [{"id": i} for i in range(1, 501)]
+    a = builder_all.check_sample(districts, 40, 7, TODAY)
+    assert a == builder_all.check_sample(districts, 40, 7, TODAY)
+    assert 7 in a and len(a) in (40, 41)
+    assert builder_all.check_sample(districts, None, 7, TODAY) == {d["id"] for d in districts}
+
+
+def test_sources_are_registered_and_unknown_is_rejected():
+    import fetcher
+    assert {"diyanet", "emushaf", "mtopal"} <= set(fetcher.SOURCES)
+    with pytest.raises(fetcher.SourceError, match="bilinmeyen kaynak"):
+        fetcher.get_source("yok")
+
+
+def test_full_build_falls_back_to_next_source(tmp_path, monkeypatch):
+    import builder_all
+    import fetcher
+
+    class Fake:
+        def __init__(self, name, failing=()):
+            self.name, self.failing, self.calls = name, set(failing), []
+
+        def times(self, session, district_id):
+            self.calls.append(district_id)
+            if district_id in self.failing:
+                raise SourceError(f"{self.name} çöktü")
+            return make_days(40, start=builder_all.turkey_today())
+
+    districts = [dict(DISTRICT, id=i) for i in (9541, 2, 3)]
+    primary, backup, check = Fake("p", failing={2}), Fake("b"), Fake("c")
+    monkeypatch.setattr(fetcher, "SOURCES", {s.name: s for s in (primary, backup, check)})
+    monkeypatch.setattr(builder_all, "fetch_catalog", lambda *a: {"countries": [], "districts": list(districts)})
+    config = {"apiVersion": "v1", "defaultDistrictId": 9541, "killSwitch": {"enabled": False, "message": None},
+              "sources": {"catalog": "p", "primary": "p", "fallbacks": ["b"],
+                          "check": {"source": "c", "sampleSize": 1, "maxMismatchRatio": 0.1}},
+              "minDaysAhead": 28, "minCoverageDaysAlert": 15, "minCommonDaysWithSecondary": 7,
+              "maxDailyShiftMinutes": 30, "maxFailedDistrictRatio": 0.5, "maxRewrittenDistrictRatio": 0.5}
+    report = tmp_path / "report.md"
+    assert builder_all.full_build(config, str(tmp_path / "out"), None, str(report), None) == 0
+    assert backup.calls == [2]                     # yalnızca birincilde düşen ilçe yedekten istendi
+    assert check.calls == [9541]                   # örnek: varsayılan ilçe hep kontrol edilir
+    published = json.loads((tmp_path / "out" / "v1" / "times" / "2.json").read_text())
+    assert published["source"] == "b"
+    assert "yedekten alındı" in (tmp_path / "alerts.md").read_text()

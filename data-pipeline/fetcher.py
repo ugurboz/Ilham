@@ -126,9 +126,40 @@ class DiyanetSource(PrayerSource):
         return parse_diyanet_html(self._request(session, f"/tr-TR/{district_id}").text, self.utc_offset_minutes)
 
 
-PRIMARY = DiyanetSource("diyanet", "https://namazvakitleri.diyanet.gov.tr", RateLimiter(interval=1.5))
-SECONDARY = PrayerSource("emushaf", "https://ezanvakti.emushaf.net", RateLimiter(interval=1.5))
-MTOPAL = PrayerSource("mtopal", "https://namazvakti.mtopal.dev", RateLimiter(interval=6.0))
+# ---------------------------------------------------------------- kaynak kaydı
+#
+# Yeni bir vakit kaynağı eklemek:
+#   1. Kaynak emushaf/mtopal ile aynı şemayı (/ulkeler, /sehirler, /ilceler, /vakitler) sunuyorsa yalnızca
+#      aşağıya bir `PrayerSource("ad", "https://...", RateLimiter(interval=...))` satırı ekleyin.
+#      Farklı bir biçimse `PrayerSource`'tan türetip `times(session, district_id)` metodunu yazın; dönüş değeri
+#      `normalize_days` çıktısıyla aynı biçimde gün listesi olmalıdır (bkz. DiyanetSource).
+#   2. `register(...)` ile kaydedin.
+#   3. config.json → "sources" içinde kullanın: "primary", "fallbacks" (birincil başarısız olunca sırayla denenir)
+#      veya "check" (örnek ilçelerde 0 dk karşılaştırma).
+# Kaynağın ilçe numaraları Diyanet ilçe numaralarıyla aynı olmalıdır; farklıysa `times` içinde eşleyin.
+
+SOURCES: dict[str, PrayerSource] = {}
+
+
+def register(source: PrayerSource) -> PrayerSource:
+    if source.name in SOURCES:
+        raise ValueError(f"kaynak zaten kayıtlı: {source.name}")
+    SOURCES[source.name] = source
+    return source
+
+
+def get_source(name: str) -> PrayerSource:
+    try:
+        return SOURCES[name]
+    except KeyError:
+        raise SourceError(f"bilinmeyen kaynak: {name} (kayıtlı: {', '.join(sorted(SOURCES))})") from None
+
+
+PRIMARY = register(DiyanetSource("diyanet", "https://namazvakitleri.diyanet.gov.tr", RateLimiter(interval=1.5)))
+SECONDARY = register(PrayerSource("emushaf", "https://ezanvakti.emushaf.net", RateLimiter(interval=1.5)))
+MTOPAL = register(PrayerSource("mtopal", "https://namazvakti.mtopal.dev", RateLimiter(interval=6.0)))
+# AwqatSalah (resmi Diyanet API'si): kimlik bilgisi ve ilçe eşlemesi gelince burada kaydedilecek.
+# Kota dar (servis başına günde ~10 istek); "fallbacks" veya "check" içinde az sayıda ilçe için kullanılmalı.
 
 _TR_MONTHS = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
               "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}

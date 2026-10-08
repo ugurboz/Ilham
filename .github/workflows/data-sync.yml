@@ -74,6 +74,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
 
@@ -110,6 +111,29 @@ jobs:
       - name: Report
         if: always()
         run: '[ -f report.md ] && cat report.md >> "$GITHUB_STEP_SUMMARY" || true'
+
+      # Derleme durursa ya da uyarı varsa (kapsam kısaldı, yedek kaynak kullanıldı) issue açılır;
+      # açık bir veri issue'su varsa yenisi açılmaz, ona yorum eklenir.
+      - name: Open issue on failure or alerts
+        if: always() && (failure() || hashFiles('alerts.md') != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILED: ${{ failure() }}
+        run: |
+          {
+            if [ "$FAILED" = "true" ]; then echo "**Derleme durdu; yayındaki son doğrulanmış veri korunuyor.**"; echo; fi
+            [ -f alerts.md ] && { echo "### Uyarılar"; cat alerts.md; echo; }
+            [ -f report.md ] && cat report.md
+            echo; echo "Çalıştırma: $RUN_URL"
+          } > issue.md
+          gh label create veri-uyarisi --color d93f0b --description "Otomatik veri hattı uyarısı" 2>/dev/null || true
+          existing=$(gh issue list --label veri-uyarisi --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file issue.md
+          else
+            gh issue create --title "Veri hattı uyarısı" --label veri-uyarisi --body-file issue.md
+          fi
 
       # Derleme saatler sürebilir; bu sırada kill-switch değiştiyse eski config ile ezilmesin.
       - name: Apply latest config from default branch

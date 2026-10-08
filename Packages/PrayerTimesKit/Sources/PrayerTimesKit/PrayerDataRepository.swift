@@ -51,7 +51,17 @@ public enum PrayerDisplayState: Sendable {
 ///
 /// Okuma fonksiyonları `nonisolated`dır: widget ve UI ağ beklemeden, eşzamanlı olarak yerel önbelleği okur.
 public actor PrayerDataRepository {
-    public static let defaultBaseURL = URL(string: "https://ugurboz.github.io/Ilham/v1/")!
+    /// Veri adresi. App/widget Info.plist'inde `IlhamDataBaseURL` varsa o kullanılır (ör. kendi alan adına veya
+    /// başka bir CDN'e geçişte kod değişmeden); yoksa GitHub Pages yayını.
+    public static let defaultBaseURL: URL = {
+        if let value = Bundle.main.object(forInfoDictionaryKey: "IlhamDataBaseURL") as? String,
+           let url = URL(string: value.hasSuffix("/") ? value : value + "/"), url.scheme == "https" {
+            return url
+        }
+        return fallbackBaseURL
+    }()
+
+    static let fallbackBaseURL = URL(string: "https://ugurboz.github.io/Ilham/v1/")!
     /// Bundle'daki İstanbul seed verisinin adı (ilk açılış, internet yokken).
     static let seedResource = "seed-9541"
 

@@ -22,7 +22,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from builder import build_district, load_previous, turkey_today, utc_now_iso
-from fetcher import PRIMARY, SECONDARY, SourceError, make_session
+from validator import remaining_days
+from fetcher import SourceError, get_source, make_session
 
 MANIFEST_SCHEMA_VERSION = 1
 CATALOG_SCHEMA_VERSION = 1
@@ -37,20 +38,44 @@ def write_json(path: str, value) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def source_config(config: dict) -> dict:
+    """config.json → "sources". Eski config'ler için varsayılan: diyanet + emushaf (tam karşılaştırma)."""
+    return config.get("sources") or {"catalog": "emushaf", "primary": "diyanet", "fallbacks": [],
+                                     "check": {"source": "emushaf", "sampleSize": None, "maxMismatchRatio": 0.0}}
+
+
+def check_sample(districts: list, size: int | None, default_id: int, today: date) -> set:
+    """Örnek kontrol edilecek ilçeler: her hafta değişen, tekrarlanabilir bir seçim; varsayılan ilçe hep dahil.
+
+    `size` None ise tüm ilçeler kontrol edilir.
+    """
+    ids = sorted(d["id"] for d in districts)
+    if size is None or size >= len(ids):
+        return set(ids)
+    week = today.isocalendar()
+    salt = f"{week.year}-{week.week}"
+    ranked = sorted(ids, key=lambda i: hashlib.sha256(f"{salt}:{i}".encode()).hexdigest())
+    sample = set(ranked[:size])
+    if default_id in ids:
+        sample.add(default_id)
+    return sample
+
+
 def fetch_catalog(session, config: dict, limit_cities: int | None) -> dict:
-    # Katalog, limiti daha geniş olan ikincil kaynaktan çekilir (~80 istek).
-    countries_by_id = {int(c["UlkeID"]): c for c in SECONDARY.countries(session)}
+    # Katalog, limiti daha geniş olan kaynaktan çekilir (~80 istek).
+    catalog_source = get_source(source_config(config)["catalog"])
+    countries_by_id = {int(c["UlkeID"]): c for c in catalog_source.countries(session)}
     countries, districts = [], []
     for entry in config["countries"]:
         raw = countries_by_id.get(entry["id"])
         if raw is None:
             raise RuntimeError(f"ülke bulunamadı: {entry['id']}")
         countries.append({"id": entry["id"], "name": raw["UlkeAdi"], "nameEn": raw["UlkeAdiEn"], "isoCode": entry["isoCode"]})
-        cities = SECONDARY.cities(session, entry["id"])
+        cities = catalog_source.cities(session, entry["id"])
         if limit_cities:
             cities = cities[:limit_cities]
         for city in cities:
-            for d in SECONDARY.districts(session, int(city["SehirID"])):
+            for d in catalog_source.districts(session, int(city["SehirID"])):
                 districts.append({
                     "id": int(d["IlceID"]),
                     "name": d["IlceAdi"],
@@ -114,29 +139,54 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
         return 1
     logging.info("%d ilçe işlenecek", len(districts))
 
-    # Her kaynak kendi hız sınırıyla sıralı; iki kaynak birbirini beklemeden paralel çekilir.
-    def fetch_all(source):
+    sources = source_config(config)
+    primary_source = get_source(sources["primary"])
+    fallback_sources = [get_source(n) for n in sources.get("fallbacks", [])]
+    check = sources.get("check") or {}
+    check_source = get_source(check["source"]) if check.get("source") else None
+    sample = check_sample(districts, check.get("sampleSize"), config["defaultDistrictId"], today) if check_source else set()
+    sessions = {}
+
+    def session_for(source):
+        return sessions.setdefault(source.name, make_session())
+
+    # Her kaynak kendi hız sınırıyla sıralı; birincil ve kontrol kaynağı birbirini beklemeden paralel çekilir.
+    def fetch_all(source, targets):
         fetched = {}
-        for i, d in enumerate(districts, 1):
+        for i, d in enumerate(targets, 1):
             try:
-                fetched[d["id"]] = source.times(session_for[source.name], d["id"])
+                fetched[d["id"]] = source.times(session_for(source), d["id"])
             except SourceError as e:
                 fetched[d["id"]] = e
             if i % 50 == 0:
-                logging.info("%s: %d/%d", source.name, i, len(districts))
+                logging.info("%s: %d/%d", source.name, i, len(targets))
         return fetched
 
-    session_for = {PRIMARY.name: session, SECONDARY.name: make_session()}
+    sessions[primary_source.name] = session
     with ThreadPoolExecutor(max_workers=2) as pool:
-        primary_future = pool.submit(fetch_all, PRIMARY)
-        secondary_future = pool.submit(fetch_all, SECONDARY)
-        primary_data, secondary_data = primary_future.result(), secondary_future.result()
+        primary_future = pool.submit(fetch_all, primary_source, districts)
+        check_future = pool.submit(fetch_all, check_source, [d for d in districts if d["id"] in sample]) if check_source else None
+        primary_data = primary_future.result()
+        check_data = check_future.result() if check_future else {}
 
-    results = [
-        build_district(d, primary_data[d["id"]], secondary_data[d["id"]], config, today, generated_at,
-                       load_previous(previous, api, d["id"]))
-        for d in districts
-    ]
+    # Birincil kaynak başarısız olan ilçeler yedek kaynaklardan sırayla denenir.
+    labels = {d["id"]: primary_source.name for d in districts}
+    for fallback in fallback_sources:
+        missing = [d for d in districts if isinstance(primary_data[d["id"]], Exception)]
+        if not missing:
+            break
+        logging.info("%s: %d ilçe yedek kaynaktan deneniyor", fallback.name, len(missing))
+        for district_id, value in fetch_all(fallback, missing).items():
+            if not isinstance(value, Exception):
+                primary_data[district_id] = value
+                labels[district_id] = fallback.name
+
+    results = []
+    for d in districts:
+        checked = check_data.get(d["id"])
+        label = labels[d["id"]] + (f"+{check_source.name}" if isinstance(checked, list) else "")
+        results.append(build_district(d, primary_data[d["id"]], checked, config, today, generated_at,
+                                      load_previous(previous, api, d["id"]), label))
 
     fresh = [r for r in results if r.status == "fresh"]
     carried = [r for r in results if r.status == "carried"]
@@ -163,13 +213,32 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
         gates.append(f"yayınlanmış geçmişi değişen ilçe oranı yüksek: {len(rewritten)}/{total}")
     if config["defaultDistrictId"] not in published_ids and not limit_cities:
         gates.append("varsayılan ilçe yayınlanamıyor")
+    checked = [r for r in results if r.checked]
+    mismatched = [r for r in checked if r.mismatched]
+    if checked and len(mismatched) / len(checked) > check.get("maxMismatchRatio", 0.0):
+        # Örnek ilçelerin çoğunda fark varsa sorun tek tek ilçede değil, okuyucudadır (ör. sayfa yapısı değişti).
+        gates.append(f"kontrol kaynağıyla uyuşmayan örnek ilçe oranı yüksek: {len(mismatched)}/{len(checked)}")
+
+    # Uyarılar yayını durdurmaz; workflow bunları issue olarak açar (ör. yıl sonunda yeni tablo gelmedi).
+    alerts = []
+    coverage = [remaining_days(r.timetable["days"], today) for r in results if r.timetable]
+    if coverage and not limit_cities and min(coverage) < config.get("minCoverageDaysAlert", 0):
+        alerts.append(f"en kısa kapsam {min(coverage)} gün (< {config['minCoverageDaysAlert']}); "
+                      "Diyanet yeni dönemin tablosunu henüz yayınlamamış olabilir")
+    fallback_used = sum(1 for d in districts if labels[d["id"]] != primary_source.name)
+    if fallback_used:
+        alerts.append(f"{fallback_used} ilçe birincil kaynak ({primary_source.name}) yerine yedekten alındı")
 
     lines = [
         "## Veri derleme raporu",
         f"- Toplam: {total} · Taze: {len(fresh)} · Eski veri korunan: {len(carried)} · Başarısız: {len(failed)}"
         f" · Geçmişi değişen: {len(rewritten)}",
+        f"- Kaynak: {primary_source.name}"
+        + (f" · yedek: {', '.join(f.name for f in fallback_sources)}" if fallback_sources else "")
+        + (f" · örnek kontrol: {check_source.name} ({len(checked)} ilçe, {len(mismatched)} fark)" if check_source else ""),
         f"- Durum: {'❌ YAYIN DURDURULDU' if gates else '✅ yayınlanabilir'}",
     ]
+    lines += [f"  - ⚠️ {a}" for a in alerts]
     if accept_rewrites and rewritten:
         lines.append("  - ⚠️ Geçmiş değişiklikleri elle onaylandı (--accept-rewrites)")
     lines += [f"  - {g}" for g in gates]
@@ -182,6 +251,9 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
     if report_path:
         with open(report_path, "w", encoding="utf-8") as f:
             f.write(report + "\n")
+        if alerts:
+            with open(os.path.join(os.path.dirname(os.path.abspath(report_path)), "alerts.md"), "w", encoding="utf-8") as f:
+                f.write("\n".join(f"- {a}" for a in alerts) + "\n")
     return 1 if gates else 0
 
 
