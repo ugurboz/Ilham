@@ -39,6 +39,21 @@ struct AppearanceState: VersionedStorable, Equatable {
     static let fileName = "appearance.json"
 
     var theme: AppTheme
+    /// Eski dosyalarda yok; okunurken lacivert varsayılır.
+    var darkPalette: DarkPalette
+
+    init(theme: AppTheme, darkPalette: DarkPalette = .navy) {
+        self.theme = theme
+        self.darkPalette = darkPalette
+    }
+
+    private enum CodingKeys: String, CodingKey { case theme, darkPalette }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        theme = try container.decode(AppTheme.self, forKey: .theme)
+        darkPalette = try container.decodeIfPresent(DarkPalette.self, forKey: .darkPalette) ?? .navy
+    }
 }
 
 /// Zikirmatik sayacı. App Group'ta tutulur (ileride widget da okuyabilir).

@@ -4,6 +4,16 @@ extension AppModel {
     /// Temayı uygular ve kaydeder; kök görünüm `preferredColorScheme` ile hemen yansıtır.
     public func setTheme(_ newTheme: AppTheme) {
         theme = newTheme
-        try? repository.store.save(AppearanceState(theme: newTheme), to: AppearanceState.fileName)
+        saveAppearance()
+    }
+
+    public func setDarkPalette(_ palette: DarkPalette) {
+        darkPalette = palette
+        DarkPalette.current = palette // dinamik renkler ve widget'lar bunu okur
+        saveAppearance()
+    }
+
+    private func saveAppearance() {
+        try? repository.store.save(AppearanceState(theme: theme, darkPalette: darkPalette), to: AppearanceState.fileName)
     }
 }

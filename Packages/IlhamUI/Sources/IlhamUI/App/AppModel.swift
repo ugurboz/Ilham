@@ -56,6 +56,8 @@ public final class AppModel {
     public internal(set) var contentDisplayPreference: ContentDisplayPreference
     /// Görünüm tercihi (Sistem / Açık / Koyu).
     public internal(set) var theme: AppTheme
+    /// Koyu görünümün rengi (Lacivert / Antrasit).
+    public internal(set) var darkPalette: DarkPalette
 
     var store: AppGroupStore { repository.store }
 
@@ -84,7 +86,11 @@ public final class AppModel {
         favorites = FavoritesModel(store: store, now: now)
         notificationPreferences = NotificationPreferences.load(from: store)
         contentDisplayPreference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
-        theme = store.load(AppearanceState.self, from: AppearanceState.fileName)?.theme ?? .system
+        let appearance = store.load(AppearanceState.self, from: AppearanceState.fileName)
+        theme = appearance?.theme ?? .system
+        let palette = appearance?.darkPalette ?? .navy
+        darkPalette = palette
+        DarkPalette.current = palette
         let onboarding = store.load(OnboardingState.self, from: OnboardingState.fileName)
         isOnboardingPresented = !(onboarding?.completed ?? false)
         reloadLocalState()
