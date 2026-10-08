@@ -13,6 +13,17 @@ import Testing
         #expect(library.items(of: .verse).count >= 300)
     }
 
+    @Test func loadsEnoughHadiths() {
+        #expect(library.items(of: .hadith).count >= 100)
+    }
+
+    @Test func hadithReferencesAreBukhariOrMuslim() {
+        for item in library.items(of: .hadith) {
+            #expect(item.reference.hasPrefix("Buhârî") || item.reference.hasPrefix("Müslim"), "\(item.id): \(item.reference)")
+            #expect(item.id.hasPrefix("h-"), "\(item.id) hadis kimliği h- ile başlamalı")
+        }
+    }
+
     @Test func idsAreUnique() {
         let ids = library.items.map(\.id)
         #expect(Set(ids).count == ids.count)
@@ -24,6 +35,18 @@ import Testing
             #expect(!item.turkish.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(item.id) meal boş")
             #expect(!item.reference.isEmpty && !item.attribution.isEmpty, "\(item.id) referans/atıf boş")
         }
+    }
+
+    @Test func hadithsAreOptional() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("ContentKitTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let verses = try #require(Bundle.module.url(forResource: "verses", withExtension: "json"))
+        try FileManager.default.copyItem(at: verses, to: directory.appendingPathComponent("verses.json"))
+
+        let onlyVerses = try ContentLibrary.bundled(in: try #require(Bundle(url: directory)))
+        #expect(onlyVerses.items(of: .hadith).isEmpty)
+        #expect(onlyVerses.items.count == library.items(of: .verse).count)
     }
 
     @Test func pickerIsStableWithinADay() throws {

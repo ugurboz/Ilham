@@ -78,3 +78,4 @@ python3 data-pipeline/make_seed.py   # yayından önce: uygulamaya gömülü İs
 - Kur'an Arapça metni: [Tanzil Project](https://tanzil.net) (değiştirilmeden, atıf ile).
 - Günün Ayeti: `python3 data-pipeline/content/build_verses.py` → `Packages/ContentKit/Sources/ContentKit/Resources/verses.json`
   (referanslar `data-pipeline/content/verse_refs.txt`; lisanslar `Resources/CONTENT_LICENSES.md`, meal için hukuki teyit bekleniyor).
+- Günün Hadisi: `python3 data-pipeline/content/build_hadiths.py` → `Resources/hadiths.json` (Buhârî/Müslim, fawazahmed0/hadith-api; referanslar `data-pipeline/content/hadith_refs.txt`; Türkçe çeviri için hukuki teyit gerekli).

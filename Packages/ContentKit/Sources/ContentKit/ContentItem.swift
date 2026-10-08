@@ -8,11 +8,11 @@ public enum ContentKind: String, Codable, Sendable {
 public struct ContentItem: Codable, Sendable, Equatable, Identifiable {
     public let id: String
     public let kind: ContentKind
-    /// Arapça asıl metin (ayetlerde Tanzil, değiştirilmeden).
+    /// Arapça asıl metin (ayetlerde Tanzil, hadislerde hadith-api; değiştirilmeden).
     public let arabic: String?
     /// Türkçe meal/çeviri.
     public let turkish: String
-    /// Örn. "Bakara 2:286" veya "Buhârî, Îmân 1".
+    /// Örn. "Bakara 2:286" veya "Buhârî, 13" / "Müslim, 2564".
     public let reference: String
     /// Meal/çeviri kaynağı ve lisans atfı.
     public let attribution: String
@@ -45,14 +45,24 @@ public struct ContentLibrary: Codable, Sendable {
         try JSONDecoder().decode(ContentLibrary.self, from: Data(contentsOf: url))
     }
 
-    /// Paketle gelen "Günün Ayeti" verisi (`Resources/verses.json`).
-    /// Dosya `data-pipeline/content/build_verses.py` ile üretilir; elle düzenlenmez.
+    /// Paketle gelen içerik: "Günün Ayeti" (`Resources/verses.json`) ve "Günün Hadisi" (`Resources/hadiths.json`)
+    /// tek kütüphanede birleştirilir. `verses.json` zorunludur; `hadiths.json` yoksa yalnızca ayetler döner.
+    /// Dosyalar `data-pipeline/content/build_verses.py` ve `build_hadiths.py` ile üretilir; elle düzenlenmez.
     /// Lisans ve atıf: `Resources/CONTENT_LICENSES.md`.
     public static func bundled() throws -> ContentLibrary {
-        guard let url = Bundle.module.url(forResource: "verses", withExtension: "json") else {
+        try bundled(in: .module)
+    }
+
+    static func bundled(in bundle: Bundle) throws -> ContentLibrary {
+        guard let versesURL = bundle.url(forResource: "verses", withExtension: "json") else {
             throw ContentLibraryError.missingResource("verses.json")
         }
-        return try load(from: url)
+        let verses = try load(from: versesURL)
+        guard let hadithsURL = bundle.url(forResource: "hadiths", withExtension: "json") else {
+            return verses
+        }
+        let hadiths = try load(from: hadithsURL)
+        return ContentLibrary(version: max(verses.version, hadiths.version), items: verses.items + hadiths.items)
     }
 }
 
