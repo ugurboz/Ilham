@@ -1,13 +1,16 @@
 import PrayerTimesKit
 import SwiftUI
 
-/// İl → ilçe seçici. Önce iller, dokununca ilçeleri; üst düzeyde il ve ilçe adında arama.
+/// İl → ilçe seçici. En üstte "Konumumu kullan" (ilçe doğrudan konumdan bulunur), altında iller; ile dokununca
+/// ilçeleri. Üst düzeyde il ve ilçe adında arama.
 /// Seçilen ilçenin vakitleri indirilip doğrulanmadan seçim değişmez; başarıda kapanır, hatada açık kalır.
 struct DistrictPickerView: View {
+    let model: AppModel
     @State private var picker: DistrictPickerModel
     @Environment(\.dismiss) private var dismiss
 
     init(model: AppModel) {
+        self.model = model
         _picker = State(initialValue: DistrictPickerModel(
             currentDistrictId: { [model] in model.selection.districtId },
             loadCatalog: { [model] in try await model.loadCatalog() },
@@ -80,25 +83,40 @@ struct DistrictPickerView: View {
     }
 
     private var cityList: some View {
-        List(picker.cities) { city in
-            NavigationLink(value: CityRoute(cityId: city.id)) {
-                HStack {
-                    Text(city.name).foregroundStyle(.primary)
-                    Spacer()
-                    if picker.containsSelection(city) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(IlhamColor.accent)
-                            .accessibilityLabel("Seçili ilçe bu ilde")
-                    }
-                    Text("\(city.districts.count) ilçe")
-                        .font(IlhamTypography.caption)
-                        .foregroundStyle(IlhamColor.secondaryText)
+        List {
+            Section {
+                LocationButton(model: model) { dismiss() }
+                    .disabled(picker.isSelecting)
+                    .listRowBackground(IlhamColor.listRow)
+            } footer: {
+                Text("Konumunuz yalnızca ilçenizi bulmak için bir kez kullanılır; saklanmaz.")
+            }
+            Section("İller") {
+                ForEach(picker.cities) { city in
+                    cityRow(city)
                 }
             }
-            .disabled(picker.isSelecting)
-            .listRowBackground(IlhamColor.listRow)
         }
         .ilhamListBackground()
+    }
+
+    private func cityRow(_ city: CityGroup) -> some View {
+        NavigationLink(value: CityRoute(cityId: city.id)) {
+            HStack {
+                Text(city.name).foregroundStyle(.primary)
+                Spacer()
+                if picker.containsSelection(city) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(IlhamColor.accent)
+                        .accessibilityLabel("Seçili ilçe bu ilde")
+                }
+                Text("\(city.districts.count) ilçe")
+                    .font(IlhamTypography.caption)
+                    .foregroundStyle(IlhamColor.secondaryText)
+            }
+        }
+        .disabled(picker.isSelecting)
+        .listRowBackground(IlhamColor.listRow)
     }
 
     /// Sonuçlar bir kez hesaplanıp verilir (arama tüm kataloğu tarar).

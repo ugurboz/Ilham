@@ -20,7 +20,7 @@ public struct AppRootView: View {
 
     public var body: some View {
         TabView(selection: $selectedTab) {
-            HomeView(model: model, selectTab: { selectedTab = $0 })
+            HomeView(model: model)
                 .tabItem { Label("Bugün", systemImage: "house") }
                 .tag(Tab.today)
             DailyContentView(model: model)

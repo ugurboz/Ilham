@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 extension AppModel {
     /// Temayı uygular ve kaydeder; kök görünüm `preferredColorScheme` ile hemen yansıtır.
@@ -11,6 +14,9 @@ extension AppModel {
         darkPalette = palette
         DarkPalette.current = palette // dinamik renkler ve widget'lar bunu okur
         saveAppearance()
+        #if canImport(WidgetKit) && !os(macOS)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
 
     private func saveAppearance() {

@@ -176,34 +176,3 @@ struct PrayerStrip: View {
         return index < nextIndex
     }
 }
-
-/// Ana ekranın altındaki kısayollar (sekmelere geçiş).
-struct HomeShortcuts: View {
-    let selectTab: (AppRootView.Tab) -> Void
-
-    var body: some View {
-        HStack(spacing: 10) {
-            shortcut("Zikirmatik", systemImage: "circle.dotted", tab: .zikirmatik)
-            shortcut("İçerik", systemImage: "book", tab: .content)
-            shortcut("Ayarlar", systemImage: "gearshape", tab: .settings)
-        }
-    }
-
-    private func shortcut(_ title: String, systemImage: String, tab: AppRootView.Tab) -> some View {
-        Button {
-            selectTab(tab)
-        } label: {
-            VStack(spacing: 8) {
-                Image(systemName: systemImage)
-                    .font(.title3)
-                    .foregroundStyle(IlhamColor.accent)
-                Text(title)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.primary)
-            }
-            .frame(maxWidth: .infinity, minHeight: 80)
-            .background(IlhamColor.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
-}

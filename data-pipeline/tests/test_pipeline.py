@@ -244,3 +244,11 @@ def test_hijri_difference_with_check_source_is_a_mismatch():
     a, b = with_hijri(make_days(10)), with_hijri(make_days(10))
     b[3]["hijri"] = "1448-05-03"
     assert diff_days(a, b)[1]
+
+
+def test_mirror_hijri_formats_and_unreadable_is_skipped():
+    base = {"MiladiTarihKisa": "09.10.2026", "GreenwichOrtalamaZamani": 3.0, "Imsak": "05:37", "Gunes": "07:02",
+            "Ogle": "12:57", "Ikindi": "16:07", "Aksam": "18:41", "Yatsi": "20:00"}
+    assert normalize_days([dict(base, HicriTarihKisa="28.4.1448")])[0]["hijri"] == "1448-04-28"
+    assert normalize_days([dict(base, HicriTarihKisa="28 Rebiulahir 1448")])[0]["hijri"] == "1448-04-28"
+    assert "hijri" not in normalize_days([dict(base, HicriTarihKisa="bozuk")])[0]

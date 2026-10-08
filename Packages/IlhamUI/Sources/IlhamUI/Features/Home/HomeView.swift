@@ -2,12 +2,10 @@ import ContentKit
 import PrayerTimesKit
 import SwiftUI
 
-/// "Bugün" sekmesi (ana ekran): hat, ilçe ve tarihler, sıradaki vakit, günün vakitleri, özel gün, günün ayeti
-/// ve kısayollar. Sade tutulur; günün hadisi ve diğer içerik "İçerik" sekmesindedir.
+/// "Bugün" sekmesi (ana ekran): hat, ilçe ve tarihler, sıradaki vakit, günün vakitleri, özel gün ve günün ayeti.
+/// Sade tutulur; günün hadisi ve diğer içerik "İçerik" sekmesindedir.
 struct HomeView: View {
     let model: AppModel
-    /// Kısayolların sekme değiştirmesi için.
-    var selectTab: (AppRootView.Tab) -> Void = { _ in }
     @State private var isPickerPresented = false
 
     var body: some View {
@@ -128,7 +126,6 @@ struct HomeView: View {
                 onToggleFavorite: { model.favorites.toggle(verse.id) }
             )
         }
-        HomeShortcuts(selectTab: selectTab)
     }
 
     private var noData: some View {

@@ -196,6 +196,27 @@ def make_session() -> requests.Session:
     return session
 
 
+def _mirror_hijri(item: dict) -> str | None:
+    """Yansı kaynaklarda hicri tarih: "23.4.1448" (emushaf) ya da "27 Rebiulahir 1448" (mtopal).
+
+    Okunamazsa `None`: hicri tarih isteğe bağlıdır, vakit kaydını düşürmez.
+    """
+    for key in ("HicriTarihKisa", "HicriTarihUzun"):
+        value = str(item.get(key) or "").strip()
+        if not value:
+            continue
+        try:
+            if "." in value:
+                h_day, h_month, h_year = (int(x) for x in value.split("."))
+                if 1 <= h_month <= 12 and 1 <= h_day <= 30:
+                    return f"{h_year:04d}-{h_month:02d}-{h_day:02d}"
+            else:
+                return parse_diyanet_hijri(value)
+        except (ValueError, SourceError):
+            continue
+    return None
+
+
 def normalize_days(raw: list) -> list:
     """Ham kaynak kayıtlarını uygulamanın gün formatına çevirir, tarihe göre sıralar.
 
@@ -213,9 +234,9 @@ def normalize_days(raw: list) -> list:
             day = {"date": date, "utcOffsetMinutes": offset}
             for p in PRAYERS:
                 day[p] = str(item[_RAW_KEYS[p]]).strip()
-            if item.get("HicriTarihKisa"):
-                h_day, h_month, h_year = (int(x) for x in str(item["HicriTarihKisa"]).split("."))
-                day["hijri"] = f"{h_year:04d}-{h_month:02d}-{h_day:02d}"
+            hijri = _mirror_hijri(item)
+            if hijri:
+                day["hijri"] = hijri
         except (KeyError, TypeError, ValueError) as e:
             raise SourceError(f"bozuk vakit kaydı: {e}") from e
         days.append(day)
