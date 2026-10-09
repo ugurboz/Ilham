@@ -206,6 +206,7 @@ struct KazaSetupView: View {
     @State private var includesVitir = true
     @State private var counts: [KazaState.Vakit: Int] = [:]
     @State private var fasts = 0
+    @State private var missedByYear: [Int: Int] = [:]
 
     var body: some View {
         NavigationStack {
@@ -240,6 +241,12 @@ struct KazaSetupView: View {
                         CountField(title: vakit.title, value: binding(vakit))
                     }
                     CountField(title: "Oruç (gün)", value: $fasts)
+                        .disabled(!missedByYear.isEmpty)
+                    NavigationLink {
+                        RamadanFastsView(years: KazaEstimator.ramadans(after: effectivePuberty, until: Date()), missedByYear: $missedByYear)
+                    } label: {
+                        LabeledContent("Ramazan'lara göre gir", value: missedByYear.isEmpty ? "tahmin" : "\(missedByYear.values.reduce(0, +)) gün")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -251,13 +258,14 @@ struct KazaSetupView: View {
                     Button("Kaydet") {
                         var final = counts
                         if !includesVitir { final[.vitir] = nil }
-                        model.setUp(perVakit: final, fasts: fasts)
+                        model.setUp(perVakit: final, fasts: fasts, missedFastsByYear: missedByYear)
                         dismiss()
                     }
                 }
             }
             .onAppear(perform: load)
             .onChange(of: [birth, puberty, start]) { recalculate() }
+            .onChange(of: missedByYear) { recalculate() }
             .onChange(of: customPuberty) {
                 if customPuberty { puberty = effectivePuberty }
                 recalculate()
@@ -285,6 +293,7 @@ struct KazaSetupView: View {
         if model.state.isSetUp {
             counts = model.state.remaining
             fasts = model.state.remainingFasts
+            missedByYear = model.state.missedFastsByYear
             includesVitir = model.state.remaining[.vitir] != nil
         } else {
             recalculate()
@@ -297,7 +306,7 @@ struct KazaSetupView: View {
         var values: [KazaState.Vakit: Int] = [:]
         for vakit in KazaState.Vakit.allCases where includesVitir || vakit != .vitir { values[vakit] = result.perVakit }
         counts = values
-        fasts = result.fasts
+        fasts = missedByYear.isEmpty ? result.fasts : missedByYear.values.reduce(0, +)
     }
 }
 
@@ -318,3 +327,50 @@ private struct CountField: View {
         }
     }
 }
+
+/// Her Ramazan için tutulamayan gün sayısı. Toplam, kaza orucu olarak kaydedilir.
+private struct RamadanFastsView: View {
+    let years: [KazaEstimator.RamadanYear]
+    @Binding var missedByYear: [Int: Int]
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(years.reversed(), id: \.hijriYear) { year in
+                    Stepper(value: binding(year.hijriYear), in: 0...30) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(year.start.formatted(.dateTime.year().locale(Locale(identifier: "tr_TR")))) Ramazanı")
+                            Text("Hicri \(year.hijriYear) · \(missedByYear[year.hijriYear] ?? 0) gün tutulamadı")
+                                .font(IlhamTypography.caption)
+                                .foregroundStyle(IlhamColor.secondaryText)
+                        }
+                    }
+                }
+            } header: {
+                Text("Toplam \(missedByYear.values.reduce(0, +)) gün")
+            } footer: {
+                Text(years.isEmpty
+                     ? "Buluğ tarihinden sonra tamamlanmış bir Ramazan yok."
+                     : "Her Ramazan için tutamadığınız gün sayısını girin. Özel günlerde tutulamayan oruçlar da kaza edilir.")
+            }
+            .listRowBackground(IlhamColor.listRow)
+            if !years.isEmpty {
+                Section {
+                    Button("Hepsini 30 gün yap") {
+                        missedByYear = Dictionary(uniqueKeysWithValues: years.map { ($0.hijriYear, 30) })
+                    }
+                    Button("Listeyi temizle (tahmine dön)", role: .destructive) { missedByYear = [:] }
+                }
+                .listRowBackground(IlhamColor.listRow)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .ilhamScreenBackground()
+        .navigationTitle("Ramazan'lar")
+    }
+
+    private func binding(_ year: Int) -> Binding<Int> {
+        Binding(get: { missedByYear[year] ?? 0 }, set: { missedByYear[year] = $0 })
+    }
+}
+
