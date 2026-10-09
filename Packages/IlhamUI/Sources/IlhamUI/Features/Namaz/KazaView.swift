@@ -197,6 +197,8 @@ struct KazaSetupView: View {
     let model: KazaModel
     @Environment(\.dismiss) private var dismiss
 
+    @State private var birth = Calendar.current.date(byAdding: .year, value: -25, to: Date()) ?? Date()
+    @State private var customPuberty = false
     @State private var puberty = Calendar.current.date(byAdding: .year, value: -10, to: Date()) ?? Date()
     @State private var start = Date()
     @State private var isFemale = false
@@ -209,17 +211,23 @@ struct KazaSetupView: View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker("Buluğ tarihi", selection: $puberty, in: ...Date(), displayedComponents: .date)
-                    DatePicker("Namaza başladığım tarih", selection: $start, in: puberty...Date(), displayedComponents: .date)
-                } footer: {
-                    Text("Buluğ çağının ne zaman başladığını bilmiyorsanız Diyanet'in ilmihaline bakabilir ya da müftülüğe danışabilirsiniz.")
-                }
-                Section {
                     Picker("Cinsiyet", selection: $isFemale) {
                         Text("Erkek").tag(false)
                         Text("Kadın").tag(true)
                     }
                     .pickerStyle(.segmented)
+                    DatePicker("Doğum tarihi", selection: $birth, in: ...Date(), displayedComponents: .date)
+                    Toggle("Buluğ tarihini kendim gireceğim", isOn: $customPuberty)
+                    if customPuberty {
+                        DatePicker("Buluğ tarihi", selection: $puberty, in: pubertyRange, displayedComponents: .date)
+                    } else {
+                        LabeledContent("Buluğ tarihi", value: effectivePuberty.formatted(Date.FormatStyle(locale: Locale(identifier: "tr_TR")).day().month(.wide).year()))
+                    }
+                    DatePicker("Namaza başladığım tarih", selection: $start, in: min(effectivePuberty, Date())...Date(), displayedComponents: .date)
+                } footer: {
+                    Text("Diyanet İslam İlmihali'ne göre ergenlik erkeklerde 12–15, kızlarda 9–15 yaş arasında olur; 15 yaşını bitiren, belirti görülmese de ergen sayılır. Bu yüzden buluğ tarihi doğumdan 15 yıl sonrası alınır. Belirtiler daha erken başladıysa tarihi kendiniz girebilirsiniz.")
+                }
+                Section {
                     if isFemale {
                         Stepper("Ayda ortalama özel gün: \(periodDays)", value: $periodDays, in: 0...15)
                     }
@@ -249,11 +257,24 @@ struct KazaSetupView: View {
                 }
             }
             .onAppear(perform: load)
-            .onChange(of: [puberty, start]) { recalculate() }
+            .onChange(of: [birth, puberty, start]) { recalculate() }
+            .onChange(of: customPuberty) {
+                if customPuberty { puberty = effectivePuberty }
+                recalculate()
+            }
             .onChange(of: isFemale) { recalculate() }
             .onChange(of: periodDays) { recalculate() }
             .onChange(of: includesVitir) { recalculate() }
         }
+    }
+
+    private var pubertyRange: ClosedRange<Date> {
+        KazaEstimator.pubertyRange(birth: birth, isFemale: isFemale, now: Date())
+    }
+
+    private var effectivePuberty: Date {
+        let range = pubertyRange
+        return customPuberty ? min(max(puberty, range.lowerBound), range.upperBound) : KazaEstimator.pubertyDate(birth: birth)
     }
 
     private func binding(_ vakit: KazaState.Vakit) -> Binding<Int> {
@@ -271,7 +292,7 @@ struct KazaSetupView: View {
     }
 
     private func recalculate() {
-        let result = KazaEstimator.estimate(.init(puberty: puberty, start: start, isFemale: isFemale,
+        let result = KazaEstimator.estimate(.init(puberty: effectivePuberty, start: start, isFemale: isFemale,
                                                    periodDaysPerMonth: periodDays, includesVitir: includesVitir))
         var values: [KazaState.Vakit: Int] = [:]
         for vakit in KazaState.Vakit.allCases where includesVitir || vakit != .vitir { values[vakit] = result.perVakit }

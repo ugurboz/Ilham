@@ -75,4 +75,17 @@ struct KazaTests {
         #expect(model.state.remaining[.ogle] == 0)
         #expect(model.state.remainingFasts == 0)
     }
+
+    @Test func pubertyDefaultsToFifteenWithinDiyanetRange() {
+        let birth = at("2000-03-10")
+        #expect(DailyGoalModel.key(for: KazaEstimator.pubertyDate(birth: birth)) == "2015-03-10")
+        let male = KazaEstimator.pubertyRange(birth: birth, isFemale: false, now: at("2026-10-09"))
+        let female = KazaEstimator.pubertyRange(birth: birth, isFemale: true, now: at("2026-10-09"))
+        #expect(DailyGoalModel.key(for: male.lowerBound) == "2012-03-10")
+        #expect(DailyGoalModel.key(for: female.lowerBound) == "2009-03-10")
+        #expect(male.upperBound == KazaEstimator.pubertyDate(birth: birth))
+        // Henüz 15 yaşını bitirmemiş biri için aralık bugünü geçmez.
+        let young = KazaEstimator.pubertyRange(birth: at("2014-01-01"), isFemale: false, now: at("2026-10-09"))
+        #expect(young.upperBound == at("2026-10-09"))
+    }
 }
