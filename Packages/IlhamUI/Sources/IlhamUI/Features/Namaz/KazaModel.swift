@@ -63,8 +63,30 @@ public struct KazaState: VersionedStorable, Equatable {
     public var lastActionAt: Date?
     /// Plan: her vakitte kaç kaza.
     public var perVakitPerDay = 1
+    /// Ramazan'lara göre girilen kaçırılan oruç günleri (hicri yıl → gün). Boşsa oruç sayısı tahmindir.
+    public var missedFastsByYear: [Int: Int] = [:]
 
     public init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case isSetUp, remaining, remainingFasts, prayedByDay, fastedByDay, missedRamadanDays, lastAction, lastActionAt
+        case perVakitPerDay, missedFastsByYear
+    }
+
+    /// Sonradan eklenen alanlar eski dosyalarda yoktur; eksik alan varsayılana düşer, kayıt kaybolmaz.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isSetUp = try c.decodeIfPresent(Bool.self, forKey: .isSetUp) ?? false
+        remaining = try c.decodeIfPresent([Vakit: Int].self, forKey: .remaining) ?? [:]
+        remainingFasts = try c.decodeIfPresent(Int.self, forKey: .remainingFasts) ?? 0
+        prayedByDay = try c.decodeIfPresent([String: [Vakit: Int]].self, forKey: .prayedByDay) ?? [:]
+        fastedByDay = try c.decodeIfPresent([String: Int].self, forKey: .fastedByDay) ?? [:]
+        missedRamadanDays = try c.decodeIfPresent(Set<String>.self, forKey: .missedRamadanDays) ?? []
+        lastAction = try c.decodeIfPresent(Action.self, forKey: .lastAction)
+        lastActionAt = try c.decodeIfPresent(Date.self, forKey: .lastActionAt)
+        perVakitPerDay = try c.decodeIfPresent(Int.self, forKey: .perVakitPerDay) ?? 1
+        missedFastsByYear = try c.decodeIfPresent([Int: Int].self, forKey: .missedFastsByYear) ?? [:]
+    }
 }
 
 /// Kurulumdaki tahmin. Saf ve test edilebilir.
@@ -116,6 +138,27 @@ public enum KazaEstimator {
         return Result(perVakit: max(0, days - periodDays), fasts: ramadans * 30)
     }
 
+    public struct RamadanYear: Hashable, Sendable {
+        /// Hicri yıl (ör. 1440).
+        public let hijriYear: Int
+        /// Ramazan'ın başladığı miladi gün (Ümmü'l-Kurâ takvimine göre; Diyanet ilanıyla ±1 gün farklı olabilir).
+        public let start: Date
+    }
+
+    /// Buluğ tarihinden sonra başlayıp bugüne kadar tamamlanmış Ramazanlar, eskiden yeniye.
+    public static func ramadans(after puberty: Date, until now: Date) -> [RamadanYear] {
+        var hijri = Calendar(identifier: .islamicUmmAlQura)
+        hijri.timeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
+        guard puberty < now else { return [] }
+        let first = hijri.component(.year, from: puberty), last = hijri.component(.year, from: now)
+        return (first...last).compactMap { year in
+            guard let start = hijri.date(from: DateComponents(year: year, month: 9, day: 1)),
+                  let end = hijri.date(from: DateComponents(year: year, month: 10, day: 1)),
+                  start >= puberty, end <= now else { return nil }
+            return RamadanYear(hijriYear: year, start: start)
+        }
+    }
+
     /// Kalan kazaların, her vakitte günde `perDay` kaza ile kaç günde biteceği (en çok kalan vakte göre).
     public static func daysToFinish(remaining: [KazaState.Vakit: Int], perDay: Int) -> Int {
         guard perDay > 0, let most = remaining.values.max(), most > 0 else { return 0 }
@@ -152,10 +195,11 @@ public final class KazaModel {
         return Calendar(identifier: .gregorian).date(byAdding: .day, value: days, to: now())
     }
 
-    public func setUp(perVakit: [KazaState.Vakit: Int], fasts: Int) {
+    public func setUp(perVakit: [KazaState.Vakit: Int], fasts: Int, missedFastsByYear: [Int: Int]? = nil) {
         update { state in
             state.remaining = perVakit.filter { $0.value > 0 }
             state.remainingFasts = max(0, fasts)
+            if let missedFastsByYear { state.missedFastsByYear = missedFastsByYear.filter { $0.value > 0 } }
             state.isSetUp = true
         }
         onSetUp()

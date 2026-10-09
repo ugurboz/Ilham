@@ -88,4 +88,23 @@ struct KazaTests {
         let young = KazaEstimator.pubertyRange(birth: at("2014-01-01"), isFemale: false, now: at("2026-10-09"))
         #expect(young.upperBound == at("2026-10-09"))
     }
+
+    @Test func listsCompletedRamadansAfterPuberty() {
+        // 1440 Ramazanı: 6 Mayıs – 4 Haziran 2019; 1448 Ramazanı (Şubat 2027) henüz gelmedi.
+        let years = KazaEstimator.ramadans(after: at("2019-01-01"), until: at("2026-10-09")).map(\.hijriYear)
+        #expect(years == Array(1440...1447))
+        #expect(KazaEstimator.ramadans(after: at("2019-05-20"), until: at("2026-10-09")).first?.hijriYear == 1441)
+        #expect(KazaEstimator.ramadans(after: at("2026-10-09"), until: at("2026-10-09")).isEmpty)
+    }
+
+    @Test func perYearFastsAreSavedAndOldFilesStillLoad() throws {
+        let model = makeModel(now: at("2026-10-09"))
+        model.setUp(perVakit: [:], fasts: 12, missedFastsByYear: [1445: 7, 1446: 5, 1447: 0])
+        #expect(model.state.missedFastsByYear == [1445: 7, 1446: 5])
+        // Yeni alan eklenmeden önce kaydedilmiş dosya.
+        let legacy = #"{"isSetUp":true,"remaining":["sabah",3],"remainingFasts":4,"prayedByDay":{},"fastedByDay":{},"missedRamadanDays":[],"perVakitPerDay":2}"#
+        let state = try JSONDecoder().decode(KazaState.self, from: Data(legacy.utf8))
+        #expect(state.remaining[.sabah] == 3 && state.perVakitPerDay == 2 && state.missedFastsByYear.isEmpty)
+    }
 }
+
