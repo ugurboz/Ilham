@@ -1,11 +1,12 @@
-"""Tek ilçenin vakit tablosunu üretir: iki kaynaktan çek, doğrula, 0 dk çapraz kontrol, gerekirse eski veriyi taşı."""
+"""Tek ilçenin vakit tablosunu üretir: birincil (veya yedek) kaynağı doğrula, örnek ilçelerde 0 dk çapraz kontrol,
+gerekirse eski veriyi taşı."""
 import json
 import os
 from dataclasses import dataclass, field
 from zoneinfo import ZoneInfo
 from datetime import date, datetime, timedelta, timezone
 
-from fetcher import PRIMARY, SECONDARY, contiguous_from
+from fetcher import contiguous_from
 from validator import diff_days, remaining_days, validate_days
 
 TIMETABLE_SCHEMA_VERSION = 1
@@ -20,6 +21,8 @@ class DistrictResult:
     timetable: dict | None = None
     problems: list = field(default_factory=list)
     rewritten: list = field(default_factory=list)  # yayınlanmış geçmiş verideki değişiklikler
+    checked: bool = False      # örnek kontrol kaynağıyla karşılaştırıldı mı
+    mismatched: bool = False   # karşılaştırmada fark çıktı mı
 
 
 def turkey_today() -> date:
@@ -44,15 +47,17 @@ def load_previous(previous_dir: str | None, api_version: str, district_id: int) 
 
 
 def build_district(district: dict, primary, secondary, config: dict, today: date, generated_at: str,
-                   previous: dict | None) -> DistrictResult:
-    """primary/secondary: kaynaktan normalize gün listesi ya da çekme hatası (Exception)."""
+                   previous: dict | None, source_label: str = "diyanet") -> DistrictResult:
+    """primary: kaynaktan normalize gün listesi ya da çekme hatası (Exception).
+
+    secondary: örnek kontrol kaynağının verisi; bu ilçe örneğe girmediyse `None`. Kontrol kaynağına
+    ulaşılamaması (Exception) ilçeyi düşürmez, yalnızca karşılaştırma yapılmaz.
+    """
     district_id = district["id"]
     result = DistrictResult(district_id, "failed")
 
-    for value in (primary, secondary):
-        if isinstance(value, Exception):
-            result.problems.append(str(value))
-    if result.problems:
+    if isinstance(primary, Exception):
+        result.problems.append(str(primary))
         primary = None
 
     if primary is not None:
@@ -67,10 +72,15 @@ def build_district(district: dict, primary, secondary, config: dict, today: date
         if primary and carried:
             primary = [carried] + primary
         result.problems += validate_days(primary, today, config["minDaysAhead"], config["maxDailyShiftMinutes"])
-        common, diffs = diff_days(primary, secondary)
-        if common < config["minCommonDaysWithSecondary"]:
-            result.problems.append(f"ikincil kaynakla yalnızca {common} ortak gün")
-        result.problems += [f"kaynak uyuşmazlığı {d}" for d in diffs]
+        if isinstance(secondary, list):
+            result.checked = True
+            common, diffs = diff_days(primary, secondary)
+            if common < config["minCommonDaysWithSecondary"]:
+                result.problems.append(f"kontrol kaynağıyla yalnızca {common} ortak gün")
+                result.mismatched = True
+            if diffs:
+                result.mismatched = True
+                result.problems += [f"kaynak uyuşmazlığı {d}" for d in diffs]
 
     if primary is not None and not result.problems:
         if previous:
@@ -84,7 +94,7 @@ def build_district(district: dict, primary, secondary, config: dict, today: date
             "cityId": district["cityId"],
             "cityName": district["city"],
             "countryId": district["countryId"],
-            "source": f"{PRIMARY.name}+{SECONDARY.name}",
+            "source": source_label,
             "generatedAt": generated_at,
             "days": primary,
         }

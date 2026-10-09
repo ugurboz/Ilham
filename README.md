@@ -32,6 +32,10 @@ Diyanet resmi sayfa ─┐                  ┌─ manifest.json   (killSwitch, 
 emushaf (~32 gün) ───┘                  └─ times/<id>.json (gün bazında utcOffsetMinutes ile vakitler)
 ```
 
+- Kaynaklar `data-pipeline/config.json` → `sources` ile seçilir: `primary` (resmi Diyanet sayfası), `fallbacks`
+  (birincil bir ilçede başarısız olursa sırayla denenen API'ler), `check` (her hafta değişen örnek ilçelerde 0 dk
+  karşılaştırma). Yeni API eklemek: `fetcher.py` sonundaki "kaynak kaydı" açıklaması. Derleme durursa veya
+  uyarı çıkarsa (kapsam < `minCoverageDaysAlert` gün, yedek kullanıldı) workflow `veri-uyarisi` etiketli issue açar.
 - Birincil kaynak namazvakitleri.diyanet.gov.tr (resmi sayfa, ilçe başına tek istek); emushaf yansısı ile ortak
   günlerde dakikası dakikasına karşılaştırılır. Yayınlanan tablo bugünden başlayan kesintisiz kısımdır
   (aralık ayında aylık tablo yıllık tabloya bağlanınca ufuk ~1 yıla çıkar).
