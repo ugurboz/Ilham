@@ -11,6 +11,8 @@
 #   bağışlanma, dua (Rabbena duaları), sabır, şükür, tevekkül, zikir, namaz, ahlak (adalet, iyilik, af,
 #   anne-baba, kardeşlik, tevazu), infak, ilim, tefekkür.
 # - Widget'a sığması için meal ≲ 300 karakter (build_verses.py aşanları uyarır). Bilinçli istisna: 1:1-7.
+# - Diyanet meali (2026-10-09): Diyanet'in birlikte çevirdiği ayetler tek referans yapıldı; 42:36-38
+#   birleşik çevirisi (42:36-39) widget için çok uzun olduğundan çıkarıldı.
 # - Elenenler: çok uzun ayetler (2:255, 2:286, 24:35 vb.), savaş/ceza/hukuk bağlamı gerektirenler,
 #   Tanzil tr.yazir mealinde komşu ayetle birleştirilmiş ya da tefsir notu içerenler (script bunları reddeder).
 # - Hedef ~366 kayıt: yılın her günü farklı bir ayet.
@@ -52,8 +54,7 @@
 2:285
 3:8
 3:9
-3:16
-3:17
+3:16-17  # Diyanet 16-17. ayetleri birlikte çevirir
 3:18
 3:26
 3:27
@@ -159,7 +160,7 @@
 14:40-41
 15:9
 15:47
-15:49
+15:49-50  # Diyanet birlikte çevirir
 15:55
 15:56
 15:97-99
@@ -224,7 +225,7 @@
 23:118
 24:22
 24:56
-25:48
+25:48-49  # Diyanet birlikte çevirir
 25:58
 25:62
 25:63
@@ -292,7 +293,7 @@
 40:61
 40:65
 41:30
-41:31
+41:31-32  # Diyanet birlikte çevirir
 41:34
 41:35
 41:46
@@ -301,9 +302,6 @@
 42:19
 42:25
 42:28
-42:36
-42:37
-42:38
 42:40
 42:43
 45:20

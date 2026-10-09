@@ -32,16 +32,15 @@ ARABIC_XML = """<?xml version="1.0" encoding="utf-8" ?>
 </quran>
 """
 
-TRANSLATION_TXT = """1|1|t-1-1
-1|2|t-1-2
-1|3|t-1-3
-2|1|t-2-1
-2|2|t-2-2
+# Diyanet meali biçimi: {sure: [(ilk, son, metin)]}; 1:2-3 birlikte çevrilmiş tek kayıttır.
+def diyanet():
+    return {1: [(1, 1, "t-1-1"), (2, 3, "t-1-2-3")], 2: [(1, 1, "t-2-1"), (2, 2, "t-2-2")]}
 
-# --------------------------------------------------------------------
-#  Name: test
-# --------------------------------------------------------------------
-"""
+
+def test_load_diyanet(tmp_path):
+    path = tmp_path / "q.json"
+    path.write_text(json.dumps({"surahs": [{"number": 1, "verses": [{"from": 1, "to": 2, "text": "x"}]}]}))
+    assert bv.load_diyanet(str(path)) == {1: [(1, 2, "x")]}
 
 METADATA_XML = "<quran><suras>" + "".join(
     f'<sura index="{i}" ayas="{3 if i == 1 else 2}" />' for i in range(1, 115)
@@ -103,21 +102,6 @@ def test_parse_copyright_block():
         bv.parse_copyright_block("<quran/>")
 
 
-def test_parse_translation_skips_comments():
-    verses = bv.parse_translation_txt(TRANSLATION_TXT)
-    assert verses[(1, 3)] == "t-1-3"
-    assert len(verses) == 5
-
-
-def test_parse_translation_keeps_pipes_in_text():
-    assert bv.parse_translation_txt("1|1|a|b")[(1, 1)] == "a|b"
-
-
-def test_parse_translation_rejects_broken_line():
-    with pytest.raises(bv.BuildError):
-        bv.parse_translation_txt("1|x|metin")
-
-
 def test_parse_surah_names():
     names = bv.parse_surah_names(WIKI, counts())
     assert names[1] == "Sure1" and names[114] == "Sure114" and len(names) == 114
@@ -131,15 +115,15 @@ def test_parse_surah_names_checks_ayah_counts():
 # ---------------------------------------------------------------- üretim
 
 def build(refs_text, turkish=None):
-    turkish = turkish or bv.parse_translation_txt(TRANSLATION_TXT)
+    turkish = turkish or diyanet()
     refs = bv.parse_refs(refs_text)
     bv.validate_refs(refs, counts())
     return bv.build_items(refs, bv.parse_tanzil_xml(ARABIC_XML), turkish, bv.parse_surah_names(WIKI, counts()))
 
 
 def test_build_items_joins_ranges_and_sorts():
-    items = build("2:1-2\n1:2")
-    assert [i["id"] for i in items] == ["v-1-2", "v-2-1-2"]
+    items = build("2:1-2\n1:1")
+    assert [i["id"] for i in items] == ["v-1-1", "v-2-1-2"]
     assert items[1]["arabic"] == "a-2-1 a-2-2 & x"
     assert items[1]["turkish"] == "t-2-1 t-2-2"
     assert items[1]["reference"] == "Sure2 2:1-2"
@@ -147,24 +131,23 @@ def test_build_items_joins_ranges_and_sorts():
     assert items[1]["attribution"] == bv.ATTRIBUTION
 
 
+def test_build_items_expands_jointly_translated_verses():
+    items = build("1:3")
+    assert items[0]["id"] == "v-1-2-3"
+    assert items[0]["arabic"] == "a-1-2 a-1-3"
+    assert items[0]["turkish"] == "t-1-2-3"
+    assert items[0]["reference"] == "Sure1 1:2-3"
+
+
+def test_build_items_rejects_duplicates_after_expansion():
+    with pytest.raises(bv.BuildError, match="tekrarlanan"):
+        build("1:2\n1:3")
+
+
 def test_build_items_rejects_empty_text():
-    turkish = bv.parse_translation_txt(TRANSLATION_TXT)
-    turkish[(1, 2)] = "   "
+    turkish = diyanet()
+    turkish[1][0] = (1, 1, "   ")
     with pytest.raises(bv.BuildError, match="boş"):
-        build("1:2", turkish)
-
-
-def test_build_items_rejects_merged_translation():
-    turkish = bv.parse_translation_txt(TRANSLATION_TXT)
-    turkish[(1, 2)] = turkish[(1, 3)]
-    with pytest.raises(bv.BuildError, match="birleştirilmiş"):
-        build("1:3", turkish)
-
-
-def test_build_items_rejects_editorial_marks():
-    turkish = bv.parse_translation_txt(TRANSLATION_TXT)
-    turkish[(1, 1)] = "metin {*} not"
-    with pytest.raises(bv.BuildError, match="tefsir"):
         build("1:1", turkish)
 
 
@@ -177,5 +160,5 @@ def test_render_is_deterministic_and_matches_swift_schema():
 
 
 def test_warnings_flag_long_and_unbalanced():
-    items = [{"id": "x", "turkish": "a" * (bv.SOFT_MAX_TURKISH_CHARS + 1) + ' ( "'}]
+    items = [{"id": "x", "turkish": "a" * (bv.SOFT_MAX_TURKISH_CHARS + 1) + ' ( “'}]
     assert len(bv.warnings_for(items)) == 3
