@@ -62,6 +62,9 @@ Dosyadaki telif bloğu (aynen; şartı gereği burada ve uygulama dağıtımınd
 
 ## 2. Türkçe meal — Elmalılı Muhammed Hamdi Yazır (Tanzil `tr.yazir`)
 
+> **2026-10-09'dan beri kullanılmıyor.** Ayetlerin ve dualardaki ayetlerin meali Diyanet mealine geçti (bkz. 2b). Bu
+> bölüm tarihî kayıttır.
+
 - Kaynak: https://tanzil.net/trans/ → "Turkish — Elmalılı Hamdi Yazır" (`tr.yazir`)
 - İndirme adresi: `https://tanzil.net/trans/?transID=tr.yazir&type=txt-2`
 - Dosya başlığı: `Name: Elmalılı Hamdi Yazır · Translator: Elmalili Hamdi Yazir · ID: tr.yazir ·
@@ -88,6 +91,23 @@ olabilir. Ayrıca Tanzil şartı "yalnızca ticari olmayan kullanım" der; uygul
 kaldığı sürece bu şarta uyulduğu varsayılmıştır. Ücretli özellik/reklam eklenmeden veya mağazaya
 çıkmadan önce bu meal için hukuki görüş alınmalı ya da kaynağı belgelenmiş kamu malı bir metinle
 değiştirilmelidir (`build_verses.py` içinde `TRANSLATION_ID`/`TRANSLATION_URL`).
+
+## 2b. Türkçe meal (tam) — Diyanet İşleri Başkanlığı Kur'an-ı Kerim Meâli
+
+**Durum:** Proje sahibinin beyanına göre kullanım izni vardır (2026-10-09). Günün ayeti (`verses.json`) ve dualardaki
+ayetler (`duas.json`) bu mealden üretilir (`build_verses.py`, `build_duas.py`); Diyanet'in birlikte çevirdiği ayetler tek
+referans olarak gösterilir (ör. Âl-i İmrân 3:16-17).
+
+- Eser: *Kur'an-ı Kerim Meâli*, Diyanet İşleri Başkanlığı Yayınları (Hazırlayanlar: Halil Altuntaş, Muzaffer Şahin),
+  12. baskı, 2011. © Diyanet İşleri Başkanlığı.
+- Veri: `data-pipeline/content/quran_diyanet_tr.json` (114 sure, 6236 ayet; PDF'te birlikte çevrilmiş ayetler tek kayıt,
+  `from`–`to`). Üretici: `build_quran_meal.py`, doğrulama: `check_quran_meal.py`.
+- Metin PDF'ten kelimesi kelimesine alınmıştır; yalnızca satır sonu tirelemesi, satır kırılımı, sayfa üst bilgisi ve
+  dipnot işaretleri temizlenmiş, dizgide satır ortasına kalmış üç heceleme tiresi (`HYPHENATION_FIXES`) düzeltilmiştir.
+  2026-10-09 kontrolü: 5796 kaydın tamamı (boşluk/tire/rakam farkı gözetilmeden) PDF metninde birebir bulunur; 366'sı
+  sayfa geçişinde iki parçaya bölünmüştür.
+- `footnotes` alanı **doğrulanmamıştır** (sure girişi dipnotları 1. ayete bağlanmış, sayfa geçişinde yarım kalanlar var);
+  kullanılmadan önce ayrıca gözden geçirilmelidir.
 
 ## 3. Sure adları — Türkçe Vikipedi
 

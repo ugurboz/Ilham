@@ -1,6 +1,6 @@
 """"Günün Ayeti" veri setini (ContentKit/Resources/verses.json) üretir.
 
-Hiçbir metin elle yazılmaz: Arapça metin ve Türkçe meal Tanzil'den indirilir, sure adları
+Hiçbir metin elle yazılmaz: Arapça metin Tanzil'den indirilir, Türkçe meal Diyanet mealinden (quran_diyanet_tr.json) alınır, sure adları
 Türkçe Vikipedi'nin sabitlenmiş bir revizyonundan alınır ve hepsi Tanzil metaverisine göre doğrulanır.
 Metinler kelimesi kelimesine kopyalanır (yalnızca baş/son boşluk kırpılır); aralıklarda ayetler tek boşlukla birleşir.
 
@@ -29,8 +29,8 @@ OUTPUT_PATH = os.path.join(REPO_ROOT, "Packages", "ContentKit", "Sources", "Cont
 # XML seçildi çünkü besmele ilk ayetin metnine eklenmez, ayrı bir öznitelikte durur.
 ARABIC_URL = ("https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&alef=true&tatweel=true"
               "&quranType=uthmani&outType=xml&agree=true")
-TRANSLATION_ID = "tr.yazir"
-TRANSLATION_URL = f"https://tanzil.net/trans/?transID={TRANSLATION_ID}&type=txt-2"
+# Türkçe meal: Diyanet İşleri Başkanlığı Kur'an-ı Kerim Meâli (build_quran_meal.py çıktısı).
+DIYANET_PATH = os.path.join(HERE, "quran_diyanet_tr.json")
 METADATA_URL = "https://tanzil.net/res/text/metadata/quran-data.xml"
 # Sure adlarının kaynağı sabit revizyona bağlıdır; sayfa değişse de çıktı değişmez.
 SURAH_NAMES_REVISION = 37447386
@@ -38,10 +38,10 @@ SURAH_NAMES_URL = f"https://tr.wikipedia.org/w/index.php?title=Sureler_listesi&a
 
 LIBRARY_VERSION = 1
 ATTRIBUTION = ("Arapça: Tanzil Projesi (tanzil.net), Uthmani v1.1, CC BY 3.0 · "
-               "Meal: Elmalılı Muhammed Hamdi Yazır, Tanzil tr.yazir")
+               "Meal: Diyanet İşleri Başkanlığı, Kur'an-ı Kerim Meâli")
 NOTICE = ("Arapça Kur'an metni Tanzil Project'ten değiştirilmeden alınmıştır (Tanzil Quran Text, Uthmani, "
           "Version 1.1, Copyright (C) 2007-2026 Tanzil Project, License: Creative Commons Attribution 3.0; "
-          "http://tanzil.net/updates/). Türkçe meal: Elmalılı Muhammed Hamdi Yazır (Tanzil tr.yazir). "
+          "http://tanzil.net/updates/). Türkçe meal: Diyanet İşleri Başkanlığı, Kur'an-ı Kerim Meâli. "
           "Ayrıntılar: CONTENT_LICENSES.md")
 # Orta boy widget'a sığması için hedef üst sınır; aşanlar uyarı olarak raporlanır, hata değildir.
 SOFT_MAX_TURKISH_CHARS = 300
@@ -108,17 +108,27 @@ def parse_copyright_block(text: str) -> str:
     return m.group(0)
 
 
-def parse_translation_txt(text: str) -> dict[tuple[int, int], str]:
-    """Tanzil 'txt-2' meal dosyası ('sure|ayet|metin') -> {(sure, ayet): metin}. '#' satırları yorumdur."""
-    verses = {}
-    for lineno, line in enumerate(text.splitlines(), 1):
-        if not line.strip() or line.startswith("#"):
-            continue
-        parts = line.split("|", 2)
-        if len(parts) != 3 or not parts[0].isdigit() or not parts[1].isdigit():
-            raise BuildError(f"meal satırı {lineno} bozuk: {line[:60]!r}")
-        verses[(int(parts[0]), int(parts[1]))] = parts[2]
-    return verses
+def load_diyanet(path: str = DIYANET_PATH) -> dict[int, list[tuple[int, int, str]]]:
+    """quran_diyanet_tr.json -> {sure: [(ilk ayet, son ayet, meal)]}. Diyanet bazı ardışık ayetleri birlikte çevirir;
+    bunlar tek kayıttır ve parçalanmaz."""
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    return {s["number"]: [(v["from"], v["to"], v["text"]) for v in s["verses"]] for s in data["surahs"]}
+
+
+def resolve(ref: VerseRef, turkish: dict[int, list[tuple[int, int, str]]]) -> VerseRef:
+    """Referansı, Diyanet'in birlikte çevirdiği ayetleri bölmeyecek şekilde genişletir (ör. 1:2 -> 1:2-4)."""
+    overlapping = [(a, b) for a, b, _ in turkish.get(ref.sura, []) if a <= ref.end and b >= ref.start]
+    if not overlapping:
+        raise BuildError(f"{ref.label()}: Diyanet mealinde yok")
+    return VerseRef(ref.sura, min(a for a, _ in overlapping), max(b for _, b in overlapping))
+
+
+def diyanet_text(ref: VerseRef, turkish: dict[int, list[tuple[int, int, str]]]) -> str:
+    parts = [t.strip() for a, b, t in turkish[ref.sura] if a >= ref.start and b <= ref.end]
+    if not parts or any(not p for p in parts):
+        raise BuildError(f"{ref.label()}: meal metni boş veya yok")
+    return " ".join(parts)
 
 
 def parse_quran_metadata(text: str) -> dict[int, int]:
@@ -202,34 +212,18 @@ def join_ayahs(ref: VerseRef, source: dict[tuple[int, int], str], what: str) -> 
     return " ".join(parts)
 
 
-# Meal dosyasında tefsir notu işareti (örn. 12:101'deki "{*}").
-_EDITORIAL_MARK = re.compile(r"[{}\[\]*]")
-
-
-def check_translation_fit(ref: VerseRef, turkish: dict[tuple[int, int], str]) -> None:
-    """Mealin bu referans için kullanılabilir olduğunu doğrular.
-
-    Tanzil meallerinde bazı ardışık ayetler tek çeviri olarak birleştirilip her birine aynen yazılmıştır
-    (örn. tr.yazir 44:4-6). Böyle bir ayet tek başına seçilirse referans yanlış metni gösterir.
-    """
-    for a in ref.ayahs():
-        text = turkish.get((ref.sura, a), "").strip()
-        if _EDITORIAL_MARK.search(text):
-            raise BuildError(f"{ref.sura}:{a}: mealde tefsir/editör işareti var")
-        for n in (a - 1, a + 1):
-            if text and turkish.get((ref.sura, n), "").strip() == text:
-                raise BuildError(f"{ref.sura}:{a}: meal {ref.sura}:{n} ile birleştirilmiş (aynı metin)")
-
-
 def build_items(refs, arabic, turkish, surah_names) -> list[dict]:
     items = []
     for ref in sorted(refs, key=lambda r: (r.sura, r.start)):
-        check_translation_fit(ref, turkish)
+        resolved = resolve(ref, turkish)
+        if resolved != ref:
+            print(f"bilgi: {ref.label()} -> {resolved.label()} (Diyanet bu ayetleri birlikte çevirir)", file=sys.stderr)
+        ref = resolved
         items.append({
             "id": ref.id,
             "kind": "verse",
             "arabic": join_ayahs(ref, arabic, "Arapça"),
-            "turkish": join_ayahs(ref, turkish, "Türkçe"),
+            "turkish": diyanet_text(ref, turkish),
             "reference": f"{surah_names[ref.sura]} {ref.label()}",
             "attribution": ATTRIBUTION,
         })
@@ -247,7 +241,7 @@ def warnings_for(items: list[dict]) -> list[str]:
             out.append(f"{item['id']}: meal {len(t)} karakter (> {SOFT_MAX_TURKISH_CHARS})")
         if t.count("(") != t.count(")"):
             out.append(f"{item['id']}: mealde parantez dengesiz")
-        if t.count('"') % 2:
+        if t.count("“") != t.count("”") or t.count('"') % 2:
             out.append(f"{item['id']}: mealde tırnak dengesiz (alıntı başka ayette sürüyor olabilir)")
     return out
 
@@ -266,13 +260,14 @@ def main(argv=None) -> int:
     arabic_raw = fetch(ARABIC_URL, "quran-uthmani.xml", args.refresh)
     parse_copyright_block(arabic_raw)  # telif bloğu yoksa yanlış dosya inmiştir
     arabic = parse_tanzil_xml(arabic_raw)
-    turkish = parse_translation_txt(fetch(TRANSLATION_URL, f"{TRANSLATION_ID}.txt", args.refresh))
+    turkish = load_diyanet()
     counts = parse_quran_metadata(fetch(METADATA_URL, "quran-data.xml", args.refresh))
     names = parse_surah_names(fetch(SURAH_NAMES_URL, f"sureler-{SURAH_NAMES_REVISION}.wiki", args.refresh), counts)
 
     total = sum(counts.values())
-    if len(arabic) != total or len(turkish) != total:
-        raise BuildError(f"ayet sayısı uyuşmuyor: metaveri {total}, Arapça {len(arabic)}, meal {len(turkish)}")
+    covered = sum(b - a + 1 for records in turkish.values() for a, b, _ in records)
+    if len(arabic) != total or covered != total:
+        raise BuildError(f"ayet sayısı uyuşmuyor: metaveri {total}, Arapça {len(arabic)}, meal {covered}")
 
     with open(REFS_PATH, encoding="utf-8") as f:
         refs = parse_refs(f.read())
