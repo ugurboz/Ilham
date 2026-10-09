@@ -1,0 +1,191 @@
+import PrayerTimesKit
+import SwiftUI
+
+/// Ramazan'da ana ekrandaki kart: orucun kaçıncı günü, iftara ya da sahura kalan süre, günün imsak ve iftar saati.
+/// İlk sahurun gecesinden (1 Ramazan'dan önceki akşam) son iftara kadar görünür.
+struct RamadanCard: View {
+    let status: Ramadan.Status
+    let imsakiye: [DayTimes]
+    let isImsakiyeComplete: Bool
+    let now: Date
+
+    @ScaledMetric(relativeTo: .title) private var countdownSize: CGFloat = 34
+
+    var body: some View {
+        IlhamCard(padding: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Label("Ramazan'ın \(status.fastDay). günü", systemImage: "moon.stars.fill")
+                        .font(.system(.headline, design: .serif))
+                        .foregroundStyle(IlhamColor.accent)
+                    Spacer()
+                    NavigationLink {
+                        ImsakiyeView(days: imsakiye, isComplete: isImsakiyeComplete, todayISO: status.date)
+                    } label: {
+                        Text("İmsakiye")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(minHeight: 44)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(status.phase == .fasting ? "İftara kalan" : "Sahura (imsaka) kalan")
+                        .font(IlhamTypography.caption)
+                        .foregroundStyle(IlhamColor.secondaryText)
+                    Text(timerInterval: min(now, status.target)...status.target, countsDown: true)
+                        .font(IlhamTypography.hero(size: countdownSize))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .accessibilityLabel(status.phase == .fasting ? "İftara kalan süre" : "Sahura kalan süre")
+                        .accessibilityValue(Text(status.target, style: .relative))
+                }
+
+                if let progress {
+                    ProgressView(value: progress)
+                        .tint(IlhamColor.accent)
+                        .accessibilityHidden(true)
+                }
+
+                HStack(spacing: 8) {
+                    TimeChip(title: "Sahur (imsak)", time: status.imsakTime, isActive: status.phase == .sahur)
+                    TimeChip(title: "İftar (akşam)", time: status.iftarTime, isActive: status.phase == .fasting)
+                }
+            }
+        }
+    }
+
+    private var progress: Double? {
+        guard let start = status.start, status.target > start else { return nil }
+        return min(1, max(0, now.timeIntervalSince(start) / status.target.timeIntervalSince(start)))
+    }
+}
+
+private struct TimeChip: View {
+    let title: String
+    let time: String
+    let isActive: Bool
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(title)
+                .font(.caption2.weight(.semibold))
+            Text(time)
+                .font(.title3.weight(.semibold).monospacedDigit())
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, minHeight: 52)
+        .foregroundStyle(isActive ? IlhamColor.onAccent : .primary)
+        .background(isActive ? IlhamColor.accent : IlhamColor.surfaceHighlight,
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Ramazan yaklaşırken (tabloda Ramazan günleri varken) ana ekranda tek satır: imsakiyeye geçiş.
+struct UpcomingRamadanRow: View {
+    let imsakiye: [DayTimes]
+    let isImsakiyeComplete: Bool
+    let todayISO: String?
+
+    var body: some View {
+        NavigationLink {
+            ImsakiyeView(days: imsakiye, isComplete: isImsakiyeComplete, todayISO: todayISO)
+        } label: {
+            HStack {
+                Label(title, systemImage: "moon.stars")
+                    .font(IlhamTypography.caption.weight(.semibold))
+                Spacer()
+                Text("İmsakiye")
+                    .font(IlhamTypography.caption)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+            }
+            .foregroundStyle(IlhamColor.accent)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var title: String {
+        guard let first = imsakiye.first, let todayISO, let days = Self.daysBetween(todayISO, first.date), days > 0 else {
+            return "Ramazan imsakiyesi"
+        }
+        return days == 1 ? "Ramazan yarın başlıyor" : "Ramazan'a \(days) gün"
+    }
+
+    static func daysBetween(_ from: String, _ to: String) -> Int? {
+        let tz = TimeZone(secondsFromGMT: 0) ?? .current
+        guard let start = PrayerSchedule.makeDate(day: from, time: "00:00", timeZone: tz),
+              let end = PrayerSchedule.makeDate(day: to, time: "00:00", timeZone: tz) else { return nil }
+        return Int((end.timeIntervalSince(start) / 86_400).rounded())
+    }
+}
+
+/// Ramazan imsakiyesi: gün gün sahur (imsak) ve iftar (akşam) saatleri.
+struct ImsakiyeView: View {
+    let days: [DayTimes]
+    let isComplete: Bool
+    let todayISO: String?
+
+    var body: some View {
+        List {
+            if !isComplete {
+                Section {
+                    Label("Diyanet'in vakit tablosu geldikçe imsakiye tamamlanır.", systemImage: "info.circle")
+                        .font(IlhamTypography.caption)
+                        .foregroundStyle(IlhamColor.secondaryText)
+                }
+                .listRowBackground(IlhamColor.listRow)
+            }
+            Section {
+                ForEach(days, id: \.date) { day in
+                    ImsakiyeRow(day: day, isToday: day.date == todayISO)
+                }
+            } header: {
+                HStack {
+                    Text("Gün")
+                    Spacer()
+                    Text("Sahur").frame(width: 64, alignment: .trailing)
+                    Text("İftar").frame(width: 64, alignment: .trailing)
+                }
+            }
+            .listRowBackground(IlhamColor.listRow)
+        }
+        .scrollContentBackground(.hidden)
+        .ilhamScreenBackground()
+        .navigationTitle("İmsakiye")
+    }
+}
+
+private struct ImsakiyeRow: View {
+    let day: DayTimes
+    let isToday: Bool
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(day.hijriDate?.day ?? 0). gün")
+                    .font(.body.weight(isToday ? .bold : .regular))
+                Text(Self.dateText(day))
+                    .font(IlhamTypography.caption)
+                    .foregroundStyle(IlhamColor.secondaryText)
+            }
+            Spacer()
+            Text(day.imsak).frame(width: 64, alignment: .trailing)
+            Text(day.aksam).frame(width: 64, alignment: .trailing)
+        }
+        .font(.body.monospacedDigit().weight(isToday ? .bold : .regular))
+        .foregroundStyle(isToday ? IlhamColor.accent : .primary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Ramazan'ın \(day.hijriDate?.day ?? 0). günü, \(Self.dateText(day))")
+        .accessibilityValue("Sahur \(day.imsak), iftar \(day.aksam)\(isToday ? ", bugün" : "")")
+    }
+
+    static func dateText(_ day: DayTimes) -> String {
+        guard let date = PrayerSchedule.makeDate(day: day.date, time: "12:00", timeZone: day.timeZone) else { return day.date }
+        return date.formatted(Date.FormatStyle(locale: TimesSnapshot.locale, timeZone: day.timeZone)
+            .day().month(.wide).weekday(.abbreviated))
+    }
+}
