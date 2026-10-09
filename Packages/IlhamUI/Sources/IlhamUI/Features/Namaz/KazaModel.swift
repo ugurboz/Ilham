@@ -77,6 +77,23 @@ public enum KazaEstimator {
         public var fasts: Int
     }
 
+    /// Diyanet İslam İlmihali: ergenlik erkeklerde 12–15, kızlarda 9–15 yaş arasında olur; 15 yaşını bitiren, belirti
+    /// görülmese de ergen sayılır. Varsayılan buluğ tarihi bu yüzden doğumdan 15 yıl sonrasıdır.
+    public static let defaultPubertyAge = 15
+
+    public static func minimumPubertyAge(isFemale: Bool) -> Int { isFemale ? 9 : 12 }
+
+    public static func pubertyDate(birth: Date, age: Int = defaultPubertyAge) -> Date {
+        Calendar(identifier: .gregorian).date(byAdding: .year, value: age, to: birth) ?? birth
+    }
+
+    /// Kullanıcının girebileceği buluğ tarihi aralığı (bugünden ileri gitmez).
+    public static func pubertyRange(birth: Date, isFemale: Bool, now: Date) -> ClosedRange<Date> {
+        let upper = min(pubertyDate(birth: birth), now)
+        let lower = min(pubertyDate(birth: birth, age: minimumPubertyAge(isFemale: isFemale)), upper)
+        return lower...upper
+    }
+
     public static func estimate(_ input: Input) -> Result {
         let days = max(0, Int((input.start.timeIntervalSince(input.puberty) / 86_400).rounded()))
         // Kadınlar hayız günlerinin namazını kaza etmez (ayda ortalama gün × ay sayısı).
