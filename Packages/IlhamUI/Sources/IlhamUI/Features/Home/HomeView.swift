@@ -125,7 +125,8 @@ struct HomeView: View {
                 item: verse,
                 isFavorite: model.favorites.isFavorite(verse.id),
                 onToggleFavorite: { model.favorites.toggle(verse.id) },
-                collections: model.collections
+                collections: model.collections,
+                readMark: model.dailyGoal.readMark(for: .verse)
             )
         }
     }
