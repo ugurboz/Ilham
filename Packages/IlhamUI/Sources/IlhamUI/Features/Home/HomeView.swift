@@ -107,6 +107,7 @@ struct HomeView: View {
             } else {
                 noData
             }
+            ramadan(schedule: schedule, now: now)
             let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
             if !religious.isEmpty {
                 ReligiousDayCard(summary: religious, contentItems: model.contentItems)
@@ -128,6 +129,19 @@ struct HomeView: View {
                 collections: model.collections,
                 readMark: model.dailyGoal.readMark(for: .verse)
             )
+        }
+    }
+
+    /// Ramazan'da sahur/iftar kartı; Ramazan tabloda görünmeye başlayınca imsakiye satırı.
+    @ViewBuilder
+    private func ramadan(schedule: PrayerSchedule, now: Date) -> some View {
+        let todayISO = schedule.dayTimes(at: now)?.date
+        let imsakiye = Ramadan.imsakiye(in: schedule.days, from: todayISO)
+        let isComplete = Ramadan.isComplete(imsakiye, in: schedule.days)
+        if let status = Ramadan.status(in: schedule, at: now) {
+            RamadanCard(status: status, imsakiye: imsakiye, isImsakiyeComplete: isComplete, now: now)
+        } else if !imsakiye.isEmpty {
+            UpcomingRamadanRow(imsakiye: imsakiye, isImsakiyeComplete: isComplete, todayISO: todayISO)
         }
     }
 
