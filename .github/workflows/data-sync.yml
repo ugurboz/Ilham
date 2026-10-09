@@ -119,10 +119,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FAILED: ${{ failure() }}
+          JOB_STATUS: ${{ job.status }}
         run: |
           {
-            if [ "$FAILED" = "true" ]; then echo "**Derleme durdu; yayındaki son doğrulanmış veri korunuyor.**"; echo; fi
+            if [ "$JOB_STATUS" = "failure" ]; then echo "**Derleme durdu; yayındaki son doğrulanmış veri korunuyor.**"; echo; fi
             [ -f alerts.md ] && { echo "### Uyarılar"; cat alerts.md; echo; }
             [ -f report.md ] && cat report.md
             echo; echo "Çalıştırma: $RUN_URL"
