@@ -10,6 +10,8 @@ public protocol VersionedStorable: Codable, Sendable {
 ///
 /// - Yazma: geçici dosyaya yazılıp tek adımda yerine konur (`.atomic`), yarım dosya oluşmaz.
 /// - Okuma: dosya yoksa, bozuksa veya şema sürümü farklıysa `nil` döner; çağıran bundle verisine düşer.
+///   Dosya var ama okunamıyorsa, çağıran boş durumla devam edip üstüne yazmadan önce bir yedeği
+///   (`<ad>.unreadable.json`) alınır; kullanıcı verisi sessizce kaybolmaz.
 public struct AppGroupStore: Sendable {
     private struct Envelope<Value: Codable>: Codable {
         let schemaVersion: Int
@@ -35,22 +37,31 @@ public struct AppGroupStore: Sendable {
     }
 
     public func load<Value: VersionedStorable>(_ type: Value.Type, from fileName: String) -> Value? {
-        guard
-            let data = try? Data(contentsOf: url(for: fileName)),
-            let envelope = try? Self.decoder.decode(Envelope<Value>.self, from: data),
-            envelope.schemaVersion == Value.currentSchemaVersion
-        else { return nil }
-        return envelope.value
+        loadEntry(type, from: fileName)?.value
     }
 
     /// Değer ve kaydedildiği an (ör. "en son ne zaman doğrulandı" kontrolleri için).
     public func loadEntry<Value: VersionedStorable>(_ type: Value.Type, from fileName: String) -> (value: Value, savedAt: Date)? {
+        guard let data = try? Data(contentsOf: url(for: fileName)) else { return nil }
         guard
-            let data = try? Data(contentsOf: url(for: fileName)),
             let envelope = try? Self.decoder.decode(Envelope<Value>.self, from: data),
             envelope.schemaVersion == Value.currentSchemaVersion
-        else { return nil }
+        else {
+            preserveUnreadable(data, fileName: fileName)
+            return nil
+        }
         return (envelope.value, envelope.savedAt)
+    }
+
+    /// Okunamayan dosyanın yedeği. İlk okunamayan sürüm korunur (sonraki boş kayıtlar yedeği ezmez).
+    public func unreadableBackupURL(for fileName: String) -> URL {
+        url(for: (fileName as NSString).deletingPathExtension + ".unreadable.json")
+    }
+
+    private func preserveUnreadable(_ data: Data, fileName: String) {
+        let backup = unreadableBackupURL(for: fileName)
+        guard !FileManager.default.fileExists(atPath: backup.path) else { return }
+        try? data.write(to: backup, options: [.atomic])
     }
 
     public func remove(_ fileName: String) throws {
