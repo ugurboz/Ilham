@@ -40,7 +40,7 @@ struct QiblaView: View {
     }
 
     private func compass(bearing: Double) -> some View {
-        let heading = model.heading ?? 0
+        let heading = model.heading == nil ? 0 : model.continuousHeading
         return ZStack {
             Circle()
                 .fill(IlhamColor.surface)
@@ -102,6 +102,11 @@ struct QiblaView: View {
             } else {
                 Text("Bu cihazda pusula yok")
                     .font(.system(.title3, design: .serif).weight(.semibold))
+            }
+            if model.heading != nil && !model.isTrueNorth {
+                Text("Gerçek kuzey henüz alınamadı; manyetik kuzey kullanılıyor (birkaç derece sapabilir).")
+                    .font(IlhamTypography.caption)
+                    .foregroundStyle(IlhamColor.warning)
             }
             Text("Kıble kuzeyden saat yönünde \(Int(bearing.rounded()))° (\(Qibla.compassName(bearing)))")
                 .font(IlhamTypography.caption)
