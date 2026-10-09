@@ -92,3 +92,45 @@ struct NamazGuideTests {
         #expect(AbdestStep.all.filter(\.isFarz).map(\.title) == ["Yüz", "Kollar", "Baş", "Ayaklar"])
     }
 }
+
+struct NamazGuideVariantTests {
+    private func unit(_ guides: [PrayerGuide], _ id: String, _ index: Int = 0) throws -> PrayerUnit {
+        try #require(guides.first { $0.id == id }).units[index]
+    }
+
+    @Test func womenWordingFollowsIlmihal() throws {
+        let farz = try unit(NamazGuide.all, "sabah", 1)
+        let men = farz.steps(isFemale: false), women = farz.steps(isFemale: true)
+        #expect(men.count == women.count)
+        #expect(men[0].body.contains("İkamet") && !women[0].body.contains("İkamet"))
+        #expect(women[0].body.contains("omuz hizasına") && women[0].body.contains("göğüs üstüne"))
+        #expect(women.first { $0.title == "Rükû" }?.body.contains("dizler biraz bükük") == true)
+        #expect(women.first { $0.title == "Birinci secde" }?.body.contains("karın uyluklara") == true)
+        #expect(women.first { $0.title == "Son oturuş" }?.body.contains("sol kalça") == true)
+    }
+
+    @Test func womenPosesDifferWhereIlmihalSays() {
+        for pose in [PrayerPose.tekbir, .kiyam, .ruku, .secde] {
+            #expect(pose.vector(isFemale: true) != pose.vector)
+        }
+        #expect(PrayerPose.celse.vector(isFemale: true) == PrayerPose.celse.vector)
+    }
+
+    @Test func cenazeIsStandingWithFourTekbirs() throws {
+        let steps = try unit(NamazGuide.others, "cenaze").steps
+        #expect(!steps.contains { [.ruku, .secde, .celse].contains($0.pose) })
+        #expect(steps.filter { $0.title.hasSuffix("tekbir") }.count == 4)
+        #expect(steps.suffix(2).map(\.pose) == [.selamSagAyakta, .selamSolAyakta])
+        #expect(steps[1].reads.first?.recitation.okunus.contains("ve celle senâük") == true)
+    }
+
+    @Test func sehivGivesRightSelamBeforeTwoProstrations() throws {
+        let steps = try unit(NamazGuide.others, "sehiv").steps
+        #expect(steps.map(\.pose) == [.celse, .selamSag, .secde, .celse, .secde, .celse, .selamSag, .selamSol])
+        #expect(steps[0].reads.map(\.recitation.name) == ["Ettehiyyâtü"])
+    }
+
+    @Test func teyemmumMarksNiyetAndBothMesh() {
+        #expect(TeyemmumGuide.steps.filter(\.isFarz).map(\.title) == ["Niyet", "Yüz", "Kollar"])
+    }
+}

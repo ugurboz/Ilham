@@ -12,6 +12,11 @@ struct NamazOgrenView: View {
                 } label: {
                     GuideRow(title: "Abdest", subtitle: "Abdestin alınışı ve farzları", systemImage: "drop")
                 }
+                NavigationLink {
+                    CleansingStepsView(title: "Teyemmüm", steps: TeyemmumGuide.steps, footer: TeyemmumGuide.footer)
+                } label: {
+                    GuideRow(title: "Teyemmüm", subtitle: "Su bulunmadığında", systemImage: "hand.raised")
+                }
             } header: {
                 Text("Temizlik")
             }
@@ -26,8 +31,21 @@ struct NamazOgrenView: View {
                 }
             } header: {
                 Text("Namazlar")
+            }
+            Section {
+                ForEach(NamazGuide.others) { guide in
+                    Button {
+                        selected = guide
+                    } label: {
+                        GuideRow(title: guide.title, subtitle: guide.id == "cenaze" ? "Ayakta, dört tekbir" : "Yanılınca namazın sonunda",
+                                 systemImage: guide.id == "cenaze" ? "person.3" : "arrow.uturn.down")
+                    }
+                    .foregroundStyle(.primary)
+                }
+            } header: {
+                Text("Diğer")
             } footer: {
-                Text("Kılınışlar Diyanet İşleri Başkanlığı İslam İlmihali'ne (Hanefî) göredir. Kadınlar için bazı duruşlar farklıdır.")
+                Text("Kılınışlar Diyanet İşleri Başkanlığı İslam İlmihali'ne (Hanefî) göredir. Rehberde kadın ve erkek duruşları ayrı gösterilir.")
             }
         }
         .listRowBackground(IlhamColor.listRow)
@@ -40,7 +58,7 @@ struct NamazOgrenView: View {
     /// Ekran görüntüsü için: `-IlhamGuide sabah` (yalnızca DEBUG).
     private static var initialGuide: PrayerGuide? {
         #if DEBUG
-        if let id = UserDefaults.standard.string(forKey: "IlhamGuide") { return NamazGuide.all.first { $0.id == id } }
+        if let id = UserDefaults.standard.string(forKey: "IlhamGuide") { return (NamazGuide.all + NamazGuide.others).first { $0.id == id } }
         #endif
         return nil
     }
@@ -74,10 +92,11 @@ struct PrayerGuideView: View {
     let guide: PrayerGuide
     @State private var unitIndex = 0
     @State private var stepIndex = 0
+    @AppStorage("namazGuideFemale") private var isFemale = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var unit: PrayerUnit { guide.units[min(unitIndex, guide.units.count - 1)] }
-    private var steps: [GuideStep] { unit.steps }
+    private var steps: [GuideStep] { unit.steps(isFemale: isFemale) }
     private var step: GuideStep { steps[min(stepIndex, steps.count - 1)] }
 
     var body: some View {
@@ -139,12 +158,22 @@ struct PrayerGuideView: View {
         }
         .ilhamScreenBackground()
         .navigationTitle(guide.title)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Picker("Duruşlar", selection: $isFemale) {
+                    Text("Erkek").tag(false)
+                    Text("Kadın").tag(true)
+                }
+                .pickerStyle(.menu)
+            }
+        }
         .onChange(of: unitIndex) { stepIndex = 0 }
         .sensoryFeedback(.selection, trigger: stepIndex)
     }
 
     private var figureCard: some View {
-        PrayerFigure(pose: step.pose)
+        PrayerFigure(pose: step.pose, isFemale: isFemale)
+            .id(isFemale)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.75), value: step.pose)
             .frame(maxWidth: .infinity)
             .frame(height: 230)
@@ -218,9 +247,24 @@ private struct ReadRow: View {
 /// Abdestin alınışı, adım adım.
 struct AbdestView: View {
     var body: some View {
+        CleansingStepsView(
+            title: "Abdest",
+            steps: AbdestStep.all,
+            footer: "Hanefî mezhebine göre abdestin farzları dörttür (Mâide 5/6): yüzü yıkamak, kolları dirseklerle beraber yıkamak, başın dörtte birini mesh etmek, ayakları topuklarla beraber yıkamak. Kaynak: Diyanet İslam İlmihali."
+        )
+    }
+}
+
+/// Abdest ve teyemmüm gibi temizlik adımlarının listesi; farz olanlar işaretlenir.
+struct CleansingStepsView: View {
+    let title: String
+    let steps: [AbdestStep]
+    let footer: String
+
+    var body: some View {
         ScrollView {
             VStack(spacing: 10) {
-                ForEach(Array(AbdestStep.all.enumerated()), id: \.offset) { index, step in
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     IlhamCard(padding: 14) {
                         HStack(alignment: .top, spacing: 12) {
                             ZStack {
@@ -247,7 +291,7 @@ struct AbdestView: View {
                         }
                     }
                 }
-                Text("Hanefî mezhebine göre abdestin farzları dörttür (Mâide 5/6): yüzü yıkamak, kolları dirseklerle beraber yıkamak, başın dörtte birini mesh etmek, ayakları topuklarla beraber yıkamak. Kaynak: Diyanet İslam İlmihali.")
+                Text(footer)
                     .font(IlhamTypography.caption)
                     .foregroundStyle(IlhamColor.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -256,7 +300,7 @@ struct AbdestView: View {
             .padding()
         }
         .ilhamScreenBackground()
-        .navigationTitle("Abdest")
+        .navigationTitle(title)
     }
 }
 

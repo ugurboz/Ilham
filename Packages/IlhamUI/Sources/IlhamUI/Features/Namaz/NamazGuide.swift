@@ -19,6 +19,17 @@ struct Recitation: Hashable, Sendable {
         okunus: "Sübhânekellâhümme ve bi hamdik ve tebârakesmük ve teâlâ ceddük ve lâ ilâhe ğayrük.",
         anlam: "Allah'ım! Sen eksik sıfatlardan pak ve uzaksın. Seni daima böyle tenzih eder ve överim. Senin adın mübarektir. Varlığın her şeyden üstündür. Senden başka ilah yoktur."
     )
+    /// Cenaze namazında "ve celle senâük" de okunur (İslam İlmihali).
+    static let subhanekeCenaze = Recitation(
+        name: "Sübhâneke (cenaze)",
+        okunus: "Sübhânekellâhümme ve bi hamdik ve tebârakesmük ve teâlâ ceddük ve celle senâük ve lâ ilâhe ğayrük.",
+        anlam: "Allah'ım! Sen eksik sıfatlardan pak ve uzaksın. Seni daima böyle tenzih eder ve överim. Senin adın mübarektir. Varlığın her şeyden üstündür. Senin şanın yücedir. Senden başka ilah yoktur."
+    )
+    static let cenazeDuasi = Recitation(
+        name: "Cenaze duası",
+        okunus: "Allâhümmeğfir lihayyinâ ve meyyitinâ ve şâhidinâ ve ğaibinâ ve zekerinâ ve ünsânâ ve sağîrinâ ve kebîrinâ. Allâhümme men ahyeytehû minnâ fe ehyihi ale'l-İslami ve men teveffeytehû minnâ fe teveffehû ale'l-imân.",
+        anlam: "Ya Rab! Dirimizi, ölümüzü, burada bulunanlarımızı, bulunmayanlarımızı, erkeğimizi, kadınımızı, küçüğümüzü ve büyüğümüzü bağışla. Ya Rab! Bizden meydana gelecek yeni nesilleri İslam dini üzerine yarat! Bizden eceli gelip öldüreceklerini de iman üzere öldür."
+    )
     static let euzuBesmele = Recitation(
         name: "Eûzü – Besmele",
         okunus: "Eûzü billâhi mine'ş-şeytâni'r-racîm. Bismillâhi'r-Rahmâni'r-Rahîm.",
@@ -97,7 +108,7 @@ struct GuideStep: Hashable, Sendable {
 
 /// Bir namazın tek bölümü (ör. öğlenin ilk sünneti).
 struct PrayerUnit: Hashable, Sendable {
-    enum Kind: Hashable, Sendable { case sunnah, farz, vitir, bayram }
+    enum Kind: Hashable, Sendable { case sunnah, farz, vitir, bayram, cenaze, sehiv }
 
     let title: String
     let rekats: Int
@@ -111,6 +122,7 @@ struct PrayerUnit: Hashable, Sendable {
 
     var subtitle: String { "\(rekats) rekat" }
     var steps: [GuideStep] { NamazGuide.steps(for: self) }
+    func steps(isFemale: Bool) -> [GuideStep] { NamazGuide.steps(for: self, isFemale: isFemale) }
 }
 
 struct PrayerGuide: Identifiable, Hashable, Sendable {
@@ -154,35 +166,71 @@ enum NamazGuide {
             PrayerUnit(title: "Farz", rekats: 2, kind: .farz, followsImam: true, niyet: "Niyet ettim Allah rızası için bugünkü cuma namazının farzını kılmaya, uydum imama",
                        note: "Hutbe bitince ikamet getirilir ve farz imamla cemaatle kılınır."),
             PrayerUnit(title: "Son sünnet", rekats: 4, kind: .sunnah, niyet: "Niyet ettim Allah rızası için cumanın son sünnetini kılmaya"),
-        ], note: "Cuma namazı öğle namazının yerine geçer. İlk sünnetten sonra hatip minbere çıkar, camide ikinci ezan okunur ve hutbe okunur. Zuhr-i âhir kılmak zorunlu değildir; dileyen kılabilir."),
+        ], note: "Cuma namazı öğle namazının yerine geçer. İlk sünnetten sonra hatip minbere çıkar, camide ikinci ezan okunur ve hutbe okunur. Zuhr-i âhir kılmak zorunlu değildir; dileyen kılabilir. Kadınlara cuma namazı farz değildir; camiye gidip kılarlarsa namazları sahih olur ve öğle namazının yerine geçer."),
         PrayerGuide(id: "bayram", title: "Bayram", units: [
             PrayerUnit(title: "Vacip", rekats: 2, kind: .bayram, followsImam: true, niyet: "Niyet ettim Allah rızası için Ramazan Bayramı namazını kılmaya, uydum imama",
                        note: "Bayram namazında ezan okunmaz, ikamet getirilmez."),
         ], note: "Bayram namazı vaciptir ve cemaatle kılınır. Kurban Bayramı'nda “Niyet ettim Allah rızası için Kurban Bayramı namazını kılmaya, uydum imama” diye niyet edilir; gerisi aynıdır. Hutbe namazdan sonra okunur."),
     ]
 
+    /// Beş vakit dışındaki namaz ve secdeler.
+    static let others: [PrayerGuide] = [
+        PrayerGuide(id: "sehiv", title: "Sehiv secdesi", units: [
+            PrayerUnit(title: "Sehiv", rekats: 1, kind: .sehiv, niyet: ""),
+        ], note: "Namazda farzlardan veya vaciplerden biri unutularak geciktirilir ya da vaciplerden biri terk edilirse namazın sonunda sehiv secdesi yapılır."),
+        PrayerGuide(id: "cenaze", title: "Cenaze namazı", units: [
+            PrayerUnit(title: "Cenaze", rekats: 1, kind: .cenaze,
+                       niyet: "Niyet ettim Allah rızası için hazır olan cenaze namazını kılmaya, şu erkek için duaya, uydum imama"),
+        ], note: "Cenaze namazı ayakta kılınır; rükû ve secde yoktur. Niyette ölü kadınsa “şu kadın için duaya”, erkek çocuğuysa “şu erkek çocuğu için duaya”, kız çocuğuysa “şu kız çocuğu için duaya” denir. Bilmeyen “imamın namazını kılacağı şu cenaze namazını kılmaya, ölü için duaya, uydum imama” diye niyet eder."),
+    ]
+
     private static let ikamet = "İkamet getirilir (erkekler için)."
 
-    static func steps(for unit: PrayerUnit) -> [GuideStep] {
+    /// Kadınlarda farklı yapılan kısımlar (Diyanet İslam İlmihali, namazın sünnetleri).
+    fileprivate struct Wording {
+        let isFemale: Bool
+        var raiseHands: String { isFemale ? "Eller, parmak uçları omuz hizasına gelecek şekilde kaldırılıp" : "Eller kulak hizasına kaldırılıp" }
+        var bindHands: String { isFemale ? "sağ el sol elin üzerinde olacak şekilde göğüs üstüne konur" : "göbek altında bağlanır" }
+        var standingFirst: String { isFemale ? "Eller göğüs üstünde, gözler secde yerinde." : "Eller göbek altında bağlı, gözler secde yerinde." }
+        var ruku: String {
+            isFemale ? "“Allâhu ekber” diyerek rükûa varılır; parmaklar açılmadan eller dizlerin üzerine konur, dizler biraz bükük, sırt biraz meyilli olur."
+                : "“Allâhu ekber” diyerek rükûa varılır; eller dizlere konur, sırt düz tutulur."
+        }
+        var secde: String {
+            isFemale ? "“Allâhu ekber” diyerek secdeye varılır: yere önce dizler, sonra eller, daha sonra alın ve burun konur. Kollar yanlara, karın uyluklara yapıştırılarak yere doğru alçalınır."
+                : "“Allâhu ekber” diyerek secdeye varılır: yere önce dizler, sonra eller, daha sonra alın ve burun konur."
+        }
+        var sit: String { isFemale ? "“Allâhu ekber” diyerek ayaklar sağ tarafa yatık çıkarılıp sol kalça üzerine oturulur." : "“Allâhu ekber” diyerek oturulur." }
+    }
+
+    static func steps(for unit: PrayerUnit, isFemale: Bool = false) -> [GuideStep] {
+        let words = Wording(isFemale: isFemale)
+        switch unit.kind {
+        case .cenaze: return cenazeSteps(unit: unit, words: words)
+        case .sehiv: return sehivSteps(words: words)
+        default: break
+        }
         var steps: [GuideStep] = []
         for rekat in 1...unit.rekats {
             let label = "\(rekat). rekat"
             let isLast = rekat == unit.rekats
 
             if rekat == 1 {
-                let prefix = unit.note.map { $0 + " " } ?? ""
+                // Ezan ve ikamet kadınlara mekruhtur; ikamet notu yalnızca erkeklere gösterilir.
+                let note = isFemale && unit.note == ikamet ? nil : unit.note
+                let prefix = note.map { $0 + " " } ?? ""
                 steps.append(GuideStep(title: "Niyet ve iftitah tekbiri", rekat: label, pose: .tekbir,
-                                       body: prefix + "“\(unit.niyet)” diye niyet edilir. Eller kulak hizasına kaldırılıp “Allâhu ekber” denir ve göbek altında bağlanır.",
+                                       body: prefix + "“\(unit.niyet)” diye niyet edilir. \(words.raiseHands) “Allâhu ekber” denir ve \(words.bindHands).",
                                        reads: [GuideRead(recitation: .tekbir)]))
             }
 
             if unit.kind == .bayram {
-                steps += bayramStanding(rekat: rekat, label: label)
+                steps += bayramStanding(rekat: rekat, label: label, words: words)
             } else {
-                steps.append(standing(unit: unit, rekat: rekat, label: label))
+                steps.append(standing(unit: unit, rekat: rekat, label: label, words: words))
                 if unit.kind == .vitir && isLast {
                     steps.append(GuideStep(title: "Kunut tekbiri", rekat: label, pose: .tekbir,
-                                           body: "Sure bitince eller kulak hizasına kaldırılıp “Allâhu ekber” denir ve tekrar bağlanır.",
+                                           body: "Sure bitince \(words.raiseHands.prefix(1).lowercased() + words.raiseHands.dropFirst()) “Allâhu ekber” denir ve eller tekrar bağlanır.",
                                            reads: [GuideRead(recitation: .tekbir)]))
                     steps.append(GuideStep(title: "Kunut duaları", rekat: label, pose: .kiyam,
                                            body: "Eller bağlı iken Kunut duaları okunur. Bilmeyen, “Rabbenâ âtinâ…” duasını ya da üç kez “Allâhümmağfirlî” okur veya üç kez “Yâ Rabbi” der.",
@@ -191,15 +239,15 @@ enum NamazGuide {
             }
 
             let rukuBody = unit.kind == .bayram && rekat == 2
-                ? "Dördüncü “Allâhu ekber” ile eller kaldırılmadan rükûa varılır; eller dizlere konur, sırt düz tutulur."
-                : "“Allâhu ekber” diyerek rükûa varılır; eller dizlere konur, sırt düz tutulur."
+                ? "Dördüncü “Allâhu ekber” ile eller kaldırılmadan rükûa varılır" + words.ruku.drop { $0 != ";" }
+                : words.ruku
             steps.append(GuideStep(title: "Rükû", rekat: label, pose: .ruku, body: rukuBody,
                                    reads: [GuideRead(recitation: .ruku, note: "3 kez")]))
             steps.append(GuideStep(title: "Rükûdan doğrulma", rekat: label, pose: .kavme,
                                    body: "“Semiallâhü limen hamideh” diyerek doğrulunur, ayakta “Rabbenâ leke'l-hamd” denir.",
                                    reads: [GuideRead(recitation: .semiallahu, note: "doğrulurken"), GuideRead(recitation: .rabbenaLekelHamd, note: "ayakta")]))
             steps.append(GuideStep(title: "Birinci secde", rekat: label, pose: .secde,
-                                   body: "“Allâhu ekber” diyerek secdeye varılır: yere önce dizler, sonra eller, daha sonra alın ve burun konur.",
+                                   body: words.secde,
                                    reads: [GuideRead(recitation: .secde, note: "3 kez")]))
             steps.append(GuideStep(title: "İki secde arası", rekat: label, pose: .celse,
                                    body: "“Allâhu ekber” diyerek secdeden kalkılıp oturulur; “Sübhânallah” diyecek kadar beklenir."))
@@ -209,7 +257,7 @@ enum NamazGuide {
 
             if isLast {
                 steps.append(GuideStep(title: "Son oturuş", rekat: label, pose: .celse,
-                                       body: "“Allâhu ekber” diyerek oturulur. Sırasıyla okunur:",
+                                       body: "\(words.sit) Sırasıyla okunur:",
                                        reads: [.init(recitation: .ettehiyyatu), .init(recitation: .salli), .init(recitation: .barik),
                                                .init(recitation: .rabbenaAtina), .init(recitation: .rabbenagfirli)]))
                 steps.append(GuideStep(title: "Sağa selam", rekat: label, pose: .selamSag,
@@ -226,7 +274,7 @@ enum NamazGuide {
                 steps.append(last)
             } else if rekat == 2 {
                 var reads = [GuideRead(recitation: .ettehiyyatu)]
-                var body = "“Allâhu ekber” diyerek oturulur."
+                var body = words.sit
                 if unit.isGayriMuekked {
                     reads += [GuideRead(recitation: .salli), GuideRead(recitation: .barik)]
                     body += " Bu oturuşta Ettehiyyâtü, Allâhümme Salli ve Bârik okunur."
@@ -240,11 +288,11 @@ enum NamazGuide {
         return steps
     }
 
-    private static func standing(unit: PrayerUnit, rekat: Int, label: String) -> GuideStep {
+    private static func standing(unit: PrayerUnit, rekat: Int, label: String, words: Wording) -> GuideStep {
         let opensWithSubhaneke = rekat == 1 || (rekat == 3 && unit.isGayriMuekked)
         let readsSure = unit.kind != .farz || rekat <= 2
         var reads: [GuideRead] = []
-        var body = rekat == 1 ? "Eller göbek altında bağlı, gözler secde yerinde." : "“Allâhu ekber” diyerek ayağa kalkılır ve eller bağlanır."
+        var body = rekat == 1 ? words.standingFirst : "“Allâhu ekber” diyerek ayağa kalkılır ve eller bağlanır."
 
         if unit.followsImam {
             if opensWithSubhaneke { reads.append(GuideRead(recitation: .subhaneke)) }
@@ -268,11 +316,11 @@ enum NamazGuide {
     }
 
     /// Bayram namazında kıyam ve zevaid tekbirleri (birinci rekatta kıraatten önce, ikincide sonra üçer tekbir).
-    private static func bayramStanding(rekat: Int, label: String) -> [GuideStep] {
+    private static func bayramStanding(rekat: Int, label: String, words: Wording) -> [GuideStep] {
         var steps: [GuideStep] = []
         func zevaid(_ number: Int) -> GuideStep {
             GuideStep(title: "\(number). zevaid tekbiri", rekat: label, pose: .tekbir,
-                      body: "İmam yüksek sesle, cemaat gizlice “Allâhu ekber” der; eller kulak hizasına kaldırılır.",
+                      body: "İmam yüksek sesle, cemaat gizlice “Allâhu ekber” der; \(words.isFemale ? "eller, parmak uçları omuz hizasına gelecek şekilde" : "eller kulak hizasına") kaldırılır.",
                       reads: [GuideRead(recitation: .tekbir)])
         }
         let release = GuideStep(title: "Eller salıverilir", rekat: label, pose: .standing,
@@ -292,6 +340,72 @@ enum NamazGuide {
         }
         return steps
     }
+}
+
+extension NamazGuide {
+    /// Cenaze namazı: ayakta dört tekbir, rükû ve secde yok, selam ayakta verilir.
+    fileprivate static func cenazeSteps(unit: PrayerUnit, words: Wording) -> [GuideStep] {
+        let label = "Ayakta"
+        return [
+            GuideStep(title: "Niyet ve birinci tekbir", rekat: label, pose: .tekbir,
+                      body: "Cenaze cemaatin önüne konur, imam ölünün göğsü hizasında durur. “\(unit.niyet)” diye niyet edilir. İmam yüksek sesle, cemaat gizlice “Allâhu ekber” der; \(words.raiseHands.prefix(1).lowercased() + words.raiseHands.dropFirst()) \(words.bindHands).",
+                      reads: [GuideRead(recitation: .tekbir)]),
+            GuideStep(title: "Sübhâneke", rekat: label, pose: .kiyam,
+                      body: "İmam ve cemaat gizlice Sübhâneke'yi okur. Diğer namazlarda okunmayan “ve celle senâük” cümlesi de okunur.",
+                      reads: [GuideRead(recitation: .subhanekeCenaze)]),
+            GuideStep(title: "İkinci tekbir", rekat: label, pose: .kiyam,
+                      body: "Eller kaldırılmadan “Allâhu ekber” denir. İmam ve cemaat gizlice Allâhümme Salli ve Bârik'i okur.",
+                      reads: [GuideRead(recitation: .tekbir, note: "eller kaldırılmaz"), GuideRead(recitation: .salli), GuideRead(recitation: .barik)]),
+            GuideStep(title: "Üçüncü tekbir", rekat: label, pose: .kiyam,
+                      body: "Eller kaldırılmadan “Allâhu ekber” denir ve cenaze duası okunur. Ardından ölünün durumuna göre (erkek, kadın, çocuk) ilgili dua okunur. Cenaze duasını bilmeyen Kunut dualarını, onu da bilmeyen “Rabbenâ âtinâ…” ayetini okur.",
+                      reads: [GuideRead(recitation: .tekbir, note: "eller kaldırılmaz"), GuideRead(recitation: .cenazeDuasi)]),
+            GuideStep(title: "Dördüncü tekbir", rekat: label, pose: .kiyam,
+                      body: "Eller kaldırılmadan tekrar “Allâhu ekber” denir; bir şey okunmaz.",
+                      reads: [GuideRead(recitation: .tekbir, note: "eller kaldırılmaz")]),
+            GuideStep(title: "Sağa selam", rekat: label, pose: .selamSagAyakta,
+                      body: "Baş sağa çevrilerek “Esselâmü aleyküm ve rahmetullâh” denir.", reads: [GuideRead(recitation: .selam)]),
+            GuideStep(title: "Sola selam", rekat: label, pose: .selamSolAyakta,
+                      body: "Sonra baş sola çevrilerek “Esselâmü aleyküm ve rahmetullâh” denir. Cenaze namazı tamamlanır.",
+                      reads: [GuideRead(recitation: .selam)]),
+        ]
+    }
+
+    /// Sehiv secdesi: son oturuşta yalnız Ettehiyyâtü, sağa selam, iki secde, oturuş dualarıyla iki tarafa selam.
+    fileprivate static func sehivSteps(words: Wording) -> [GuideStep] {
+        let label = "Namazın sonunda"
+        return [
+            GuideStep(title: "Son oturuş", rekat: label, pose: .celse,
+                      body: "Namazın son oturuşunda yalnız Ettehiyyâtü okunur.", reads: [GuideRead(recitation: .ettehiyyatu)]),
+            GuideStep(title: "Sağa selam", rekat: label, pose: .selamSag,
+                      body: "Yalnız sağ tarafa selam verilir.", reads: [GuideRead(recitation: .selam)]),
+            GuideStep(title: "Birinci secde", rekat: label, pose: .secde,
+                      body: "“Allâhu ekber” diyerek secdeye varılır.", reads: [GuideRead(recitation: .secde, note: "3 kez")]),
+            GuideStep(title: "İki secde arası", rekat: label, pose: .celse, body: "“Allâhu ekber” denilerek kalkılıp oturulur."),
+            GuideStep(title: "İkinci secde", rekat: label, pose: .secde,
+                      body: "Tekrar “Allâhu ekber” diyerek ikinci defa secdeye varılır.", reads: [GuideRead(recitation: .secde, note: "3 kez")]),
+            GuideStep(title: "Oturuş", rekat: label, pose: .celse,
+                      body: "\(words.sit) Sırasıyla okunur:",
+                      reads: [.init(recitation: .ettehiyyatu), .init(recitation: .salli), .init(recitation: .barik), .init(recitation: .rabbenaAtina)]),
+            GuideStep(title: "Sağa selam", rekat: label, pose: .selamSag,
+                      body: "Baş sağa çevrilerek “Esselâmü aleyküm ve rahmetullâh” denir.", reads: [GuideRead(recitation: .selam)]),
+            GuideStep(title: "Sola selam", rekat: label, pose: .selamSol,
+                      body: "Sonra sola selam verilir. Sehiv secdesi tamamlanır.", reads: [GuideRead(recitation: .selam)]),
+        ]
+    }
+}
+
+/// Teyemmümün yapılışı (Diyanet İslam İlmihali). Farzları ikidir: niyet ve iki vuruşla yüzü ve kolları mesh.
+enum TeyemmumGuide {
+    static let steps: [AbdestStep] = [
+        AbdestStep(title: "Hazırlık", body: "Kollar dirseklerin yukarısına kadar sıvanır.", systemImage: "figure.stand"),
+        AbdestStep(title: "Niyet", body: "Ne için teyemmüm edilecekse ona niyet edilir; besmele ile başlanır.", systemImage: "heart", isFarz: true),
+        AbdestStep(title: "Birinci vuruş", body: "Parmaklar açık hâlde eller temiz bir toprağa veya toprak cinsinden bir şeyin üzerine konur. Eller önce ileri sürülür, sonra geri çekilerek kaldırılır; yan yana getirilip birbirine hafifçe vurularak silkelenir.", systemImage: "hand.raised"),
+        AbdestStep(title: "Yüz", body: "Ellerin içiyle yüzün tamamı bir kere mesh edilir.", systemImage: "face.smiling", isFarz: true),
+        AbdestStep(title: "İkinci vuruş", body: "Eller ikinci defa toprağa vurulur.", systemImage: "hand.raised"),
+        AbdestStep(title: "Kollar", body: "Sol elin içiyle sağ kol, sağ elin içiyle sol kol dirseklerle beraber bir kere mesh edilir.", systemImage: "hand.raised.fingers.spread", isFarz: true),
+    ]
+
+    static let footer = "Su bulunamadığında veya kullanılamadığında abdest ve gusül yerine teyemmüm edilir; ikisi için yapılışı aynıdır. Teyemmümün farzları ikidir: niyet etmek ve elleri temiz toprağa vurup birinci vuruşta yüzü, ikinci vuruşta kolları mesh etmek. Kaynak: Diyanet İslam İlmihali."
 }
 
 /// Abdestin alınışı (Diyanet İslam İlmihali).

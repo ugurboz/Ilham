@@ -16,9 +16,29 @@ enum PrayerPose: String, CaseIterable, Sendable {
     case celse
     case selamSag
     case selamSol
+    /// Cenaze namazında selam ayakta verilir.
+    case selamSagAyakta
+    case selamSolAyakta
 
     /// Eklem açıları (derece). Gövde yukarı yönden, uzuvlar aşağı yönden ölçülür; negatif açı ileri (kıbleye) doğrudur.
     /// Kol ve baldır açıları üstteki parçaya göredir. Değerler iki eklemli ters kinematikle hesaplandı.
+    /// Kadınların farklı duruşları (Diyanet İslam İlmihali, namazın sünnetleri): tekbirde parmak uçları omuz hizasında,
+    /// kıyamda eller göğüs üstünde, rükûda dizler bükük ve sırt biraz meyilli, secdede kollar yanlara ve karın uyluklara yakın.
+    func vector(isFemale: Bool) -> PoseVector {
+        guard isFemale else { return vector }
+        switch self {
+        case .tekbir: return PoseVector(x: 140, y: 148, torso: 0, upper: -40, fore: -157, reach: 0.57, thigh: 0, shin: 0, neck: 0, turn: 0)
+        case .kiyam: return PoseVector(x: 140, y: 148, torso: 0, upper: 20, fore: -135.5, reach: 0.78, thigh: 0, shin: 0, neck: 8, turn: 0)
+        case .ruku: return PoseVector(x: 128, y: 151.5, torso: 70, upper: -39.6, fore: 0, reach: 1, thigh: -15, shin: 30, neck: 0, turn: 0)
+        case .secde: return PoseVector(x: 112, y: 205, torso: 100, upper: -96.6, fore: -93.4, reach: 0.6, thigh: -30, shin: 120, neck: 50, turn: 0)
+        case .selamSagAyakta, .selamSolAyakta:
+            var value = PrayerPose.kiyam.vector(isFemale: true)
+            value.values[9] = self == .selamSagAyakta ? 1 : -1
+            return value
+        default: return vector
+        }
+    }
+
     var vector: PoseVector {
         switch self {
         case .standing, .kavme: PoseVector(x: 140, y: 148, torso: 0, upper: 0, fore: 0, reach: 1, thigh: 0, shin: 0, neck: 0, turn: 0)
@@ -29,6 +49,8 @@ enum PrayerPose: String, CaseIterable, Sendable {
         case .celse: PoseVector(x: 116, y: 228, torso: 0, upper: -7.9, fore: -39.6, reach: 1, thigh: -67.4, shin: 157.4, neck: 6, turn: 0)
         case .selamSag: PoseVector(x: 116, y: 228, torso: 0, upper: -7.9, fore: -39.6, reach: 1, thigh: -67.4, shin: 157.4, neck: 0, turn: 1)
         case .selamSol: PoseVector(x: 116, y: 228, torso: 0, upper: -7.9, fore: -39.6, reach: 1, thigh: -67.4, shin: 157.4, neck: 0, turn: -1)
+        case .selamSagAyakta: PoseVector(x: 140, y: 148, torso: 0, upper: 12, fore: -84.7, reach: 0.68, thigh: 0, shin: 0, neck: 0, turn: 1)
+        case .selamSolAyakta: PoseVector(x: 140, y: 148, torso: 0, upper: 12, fore: -84.7, reach: 0.68, thigh: 0, shin: 0, neck: 0, turn: -1)
         }
     }
 }
@@ -61,11 +83,15 @@ struct PoseVector: VectorArithmetic, Sendable {
     var magnitudeSquared: Double { (0..<10).reduce(0) { $0 + self[$1] * self[$1] } }
 }
 
-/// Cübbeli, takkeli, yüzsüz hoca silueti. Uygulama paletiyle çizilir; kollar beyaz ayrım çizgisiyle öne çıkar.
+/// Cübbeli, takkeli, yüzsüz hoca silueti (kadın için başörtülü). Uygulama paletiyle çizilir; kollar beyaz ayrım çizgisiyle öne çıkar.
 struct PrayerFigure: View, Animatable {
     var pose: PoseVector
+    let isFemale: Bool
 
-    init(pose: PrayerPose) { self.pose = pose.vector }
+    init(pose: PrayerPose, isFemale: Bool = false) {
+        self.pose = pose.vector(isFemale: isFemale)
+        self.isFemale = isFemale
+    }
 
     nonisolated var animatableData: PoseVector {
         get { pose }
@@ -148,15 +174,30 @@ struct PrayerFigure: View, Animatable {
         context.stroke(line(hip, add(hip, td, 46)), with: robe, style: round(38))
         context.stroke(line(shoulderTop, neckTop), with: robe, style: round(12))
 
-        // Baş ve takke.
+        // Baş: erkekte takke, kadında omuzlara inen başörtüsü.
         let headRadius = 14.0
-        context.fill(Path(ellipseIn: CGRect(x: head.x - headRadius, y: head.y - headRadius, width: headRadius * 2, height: headRadius * 2)), with: robe)
         let capAngle = atan2(headDirection.y, headDirection.x)
-        var cap = Path()
-        cap.addArc(center: head, radius: headRadius + 0.6, startAngle: .radians(capAngle - 1.35), endAngle: .radians(capAngle + 1.35), clockwise: false)
-        cap.closeSubpath()
-        context.fill(cap, with: .color(.white))
-        context.stroke(cap, with: robe, lineWidth: 1.2)
+        if isFemale {
+            let scarf = GraphicsContext.Shading.color(IlhamColor.heroGradientEnd)
+            context.stroke(line(head, shoulderTop), with: scarf, style: round(30))
+            context.fill(Path(ellipseIn: CGRect(x: head.x - headRadius - 2, y: head.y - headRadius - 2, width: (headRadius + 2) * 2, height: (headRadius + 2) * 2)), with: scarf)
+            // Yüz açıklığını belirten ince beyaz yay, başın kıbleye bakan tarafında (yüz çizilmez).
+            let facing = atan2(headDirection.x, -headDirection.y) // başın "ileri" yönünün açısı
+            let opening = (0...12).map { index -> CGPoint in
+                let angle = facing - 0.9 + 1.8 * Double(index) / 12
+                return CGPoint(x: head.x + (headRadius - 1.5) * cos(angle), y: head.y + (headRadius - 1.5) * sin(angle))
+            }
+            var openingPath = Path()
+            openingPath.addLines(opening)
+            context.stroke(openingPath, with: .color(.white.opacity(0.9)), style: round(1.6))
+        } else {
+            context.fill(Path(ellipseIn: CGRect(x: head.x - headRadius, y: head.y - headRadius, width: headRadius * 2, height: headRadius * 2)), with: robe)
+            var cap = Path()
+            cap.addArc(center: head, radius: headRadius + 0.6, startAngle: .radians(capAngle - 1.35), endAngle: .radians(capAngle + 1.35), clockwise: false)
+            cap.closeSubpath()
+            context.fill(cap, with: .color(.white))
+            context.stroke(cap, with: robe, lineWidth: 1.2)
+        }
 
         // Selam: başın çevrildiği yönü gösteren yay.
         if abs(turn) > 0.05 {
