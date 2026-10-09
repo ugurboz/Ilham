@@ -139,7 +139,8 @@ jobs:
       - name: Apply latest config from default branch
         run: |
           git fetch --depth=1 origin "${{ github.event.repository.default_branch }}"
-          git show FETCH_HEAD:data-pipeline/config.json > latest-config.json
+          # Ana dalda henüz veri hattı yoksa (ilk yayın) bu dalın ayarı kullanılır.
+          git show FETCH_HEAD:data-pipeline/config.json > latest-config.json 2>/dev/null || cp data-pipeline/config.json latest-config.json
           python data-pipeline/builder_all.py --out out --previous out --manifest-only --config latest-config.json
 
       # Build başarısızsa buraya gelinmez; yayındaki son doğrulanmış veri olduğu gibi kalır.
