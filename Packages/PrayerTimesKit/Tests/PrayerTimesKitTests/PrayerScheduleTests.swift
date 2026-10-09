@@ -105,3 +105,29 @@ private func istanbul(_ string: String) -> Date {
     #expect(captions == ["İmsak 05:40", "Güneş doğuşu 07:03", "Öğle ezanı 12:58", "İkindi ezanı 16:06",
                          "Akşam ezanı 18:42", "Yatsı ezanı 20:00"])
 }
+
+@Test func currentStartIsEstimatedBeforeImsakWhenYesterdayIsMissing() throws {
+    let day = DayTimes(date: "2026-10-09", imsak: "05:37", gunes: "07:02", ogle: "12:57", ikindi: "16:07", aksam: "18:41", yatsi: "20:00")
+    let schedule = PrayerSchedule(timetable: DistrictTimetable(districtId: 9541, districtName: "İSTANBUL", cityId: 539,
+        cityName: "İSTANBUL", countryId: 2, source: "test", generatedAt: Date(timeIntervalSince1970: 0), days: [day]))
+    let night = try #require(PrayerSchedule.makeDate(day: "2026-10-09", time: "02:44", timeZone: PrayerSchedule.turkeyTimeZone))
+    let start = try #require(schedule.currentStart(at: night))
+    #expect(start.isEstimated)
+    #expect(start.date == PrayerSchedule.makeDate(day: "2026-10-08", time: "20:00", timeZone: PrayerSchedule.turkeyTimeZone))
+    let noon = try #require(PrayerSchedule.makeDate(day: "2026-10-09", time: "13:00", timeZone: PrayerSchedule.turkeyTimeZone))
+    #expect(schedule.currentStart(at: noon)?.isEstimated == false)
+}
+
+@Test func downloadedTableKeepsYesterdayFromCache() {
+    func table(_ dates: [String]) -> DistrictTimetable {
+        DistrictTimetable(districtId: 9541, districtName: "İSTANBUL", cityId: 539, cityName: "İSTANBUL", countryId: 2,
+                          source: "test", generatedAt: Date(timeIntervalSince1970: 0), days: dates.map {
+            DayTimes(date: $0, imsak: "05:37", gunes: "07:02", ogle: "12:57", ikindi: "16:07", aksam: "18:41", yatsi: "20:00")
+        })
+    }
+    let merged = PrayerDataRepository.keepingYesterday(table(["2026-10-09", "2026-10-10"]),
+                                                       from: table(["2026-10-07", "2026-10-08", "2026-10-09"]))
+    #expect(merged.days.map(\.date) == ["2026-10-08", "2026-10-09", "2026-10-10"])
+    let noCache = PrayerDataRepository.keepingYesterday(table(["2026-10-09"]), from: nil)
+    #expect(noCache.days.map(\.date) == ["2026-10-09"])
+}

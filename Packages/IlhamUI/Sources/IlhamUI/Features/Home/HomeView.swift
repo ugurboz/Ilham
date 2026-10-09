@@ -96,6 +96,7 @@ struct HomeView: View {
                 HeroPrayerCard(
                     next: next,
                     current: snapshot.current,
+                    currentStart: schedule.currentStart(at: now)?.date,
                     timeText: snapshot.timeText(for: next),
                     currentTimeText: snapshot.current.map(snapshot.timeText(for:)),
                     now: now

@@ -27,6 +27,8 @@ struct CalligraphyHeader: View {
 struct HeroPrayerCard: View {
     let next: PrayerMoment
     let current: PrayerMoment?
+    /// İçinde bulunulan vaktin başlangıcı; tabloda yoksa tahmin (bkz. `PrayerSchedule.currentStart`).
+    let currentStart: Date?
     let timeText: String
     let currentTimeText: String?
     let now: Date
@@ -63,6 +65,11 @@ struct HeroPrayerCard: View {
                 Text("Şu an \(name) vakti · \(currentTimeText)'den beri")
                     .font(IlhamTypography.caption)
                     .opacity(0.85)
+            } else if currentStart != nil, next.prayer == .imsak {
+                // Dünün yatsısı tabloda yok; başlangıç tahmin olduğundan saat yazılmaz.
+                Text("Şu an yatsı vakti")
+                    .font(IlhamTypography.caption)
+                    .opacity(0.85)
             }
         }
         .foregroundStyle(.white)
@@ -80,9 +87,9 @@ struct HeroPrayerCard: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// Önceki vakitten sıradakine geçen sürenin oranı; önceki vakit bilinmiyorsa gösterilmez.
+    /// Önceki vakitten sıradakine geçen sürenin oranı; başlangıç bilinmiyorsa gösterilmez.
     private var progress: Double? {
-        guard let start = current?.date, next.date > start else { return nil }
+        guard let start = currentStart ?? current?.date, next.date > start else { return nil }
         return min(1, max(0, now.timeIntervalSince(start) / next.date.timeIntervalSince(start)))
     }
 }

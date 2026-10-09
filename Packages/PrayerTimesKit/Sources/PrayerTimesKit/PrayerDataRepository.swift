@@ -189,7 +189,7 @@ public actor PrayerDataRepository {
         }
         // İndirme sürerken başka süreç (uygulama ↔ widget) ilçeyi değiştirdiyse eski ilçenin tablosu yazılmaz.
         guard selection.districtId == districtId else { return .unchanged }
-        try store.save(timetable, to: DistrictTimetable.fileName)
+        try store.save(Self.keepingYesterday(timetable, from: cachedTimetable), to: DistrictTimetable.fileName)
         try store.save(manifest, to: DataManifest.fileName)
         reloadWidgets()
         return .updated
@@ -315,6 +315,22 @@ public actor PrayerDataRepository {
         decoder.dateDecodingStrategy = .iso8601
         return decoder
     }()
+
+    /// Yeni tablo bugünden başlıyorsa, aynı ilçenin önbellekteki tablosunda bulunan bir önceki gün başa eklenir:
+    /// gece yarısından imsaka kadar "şu anki vakit" dünün yatsısıdır (vakit kartındaki ilerleme bununla çizilir).
+    static func keepingYesterday(_ new: DistrictTimetable, from cached: DistrictTimetable?) -> DistrictTimetable {
+        guard let cached, cached.districtId == new.districtId, let first = new.days.first,
+              let firstDate = PrayerSchedule.makeDate(day: first.date, time: "12:00", timeZone: first.timeZone)
+        else { return new }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = first.timeZone
+        let parts = calendar.dateComponents([.year, .month, .day], from: firstDate.addingTimeInterval(-86_400))
+        let yesterday = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        guard let carried = cached.days.first(where: { $0.date == yesterday }) else { return new }
+        return DistrictTimetable(districtId: new.districtId, districtName: new.districtName, cityId: new.cityId,
+                                 cityName: new.cityName, countryId: new.countryId, source: new.source,
+                                 generatedAt: new.generatedAt, days: [carried] + new.days)
+    }
 
     static func sha256(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
