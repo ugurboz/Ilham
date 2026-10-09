@@ -97,7 +97,8 @@ private struct TodayContentView: View {
                                 item: item,
                                 isFavorite: model.favorites.isFavorite(item.id),
                                 onToggleFavorite: { model.favorites.toggle(item.id) },
-                                collections: model.collections
+                                collections: model.collections,
+                                readMark: model.dailyGoal.readMark(for: item.kind)
                             )
                         }
                     }
@@ -110,10 +111,17 @@ private struct TodayContentView: View {
 
 /// Günün ayeti/hadisi kartı: başlık, metin gövdesi, favori ve paylaş.
 struct ContentCard: View {
+    struct ReadMark {
+        let isDone: Bool
+        let toggle: () -> Void
+    }
+
     let item: ContentItem
     let isFavorite: Bool
     let onToggleFavorite: () -> Void
     var collections: CollectionsModel?
+    /// Yalnızca günün kartlarında: günlük hedefe "okudum" işareti.
+    var readMark: ReadMark?
 
     var body: some View {
         IlhamCard(padding: 20) {
@@ -128,6 +136,9 @@ struct ContentCard: View {
                 }
                 ContentTextBlock(item: item)
                 HStack {
+                    if let readMark {
+                        ReadMarkButton(isDone: readMark.isDone, action: readMark.toggle)
+                    }
                     Spacer()
                     ContentShareButton(item: item)
                 }
