@@ -27,6 +27,9 @@ public struct DataManifest: VersionedStorable, Equatable {
     public let catalogSha256: String
     /// "times/{id}.json"
     public let timetablePathTemplate: String
+    /// Tüm Türkiye için dini günler dosyası; eski manifest'lerde yoktur.
+    public let religiousDaysPath: String?
+    public let religiousDaysSha256: String?
 
     public init(
         schemaVersion: Int = Self.currentSchemaVersion,
@@ -36,7 +39,9 @@ public struct DataManifest: VersionedStorable, Equatable {
         defaultDistrictId: Int,
         catalogPath: String = "districts.json",
         catalogSha256: String,
-        timetablePathTemplate: String = "times/{id}.json"
+        timetablePathTemplate: String = "times/{id}.json",
+        religiousDaysPath: String? = nil,
+        religiousDaysSha256: String? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.dataVersion = dataVersion
@@ -46,6 +51,8 @@ public struct DataManifest: VersionedStorable, Equatable {
         self.catalogPath = catalogPath
         self.catalogSha256 = catalogSha256
         self.timetablePathTemplate = timetablePathTemplate
+        self.religiousDaysPath = religiousDaysPath
+        self.religiousDaysSha256 = religiousDaysSha256
     }
 
     /// Bu manifest'in kill-switch'iyle, ama `other`'ın veri sürümüyle bir kopya.
@@ -53,7 +60,8 @@ public struct DataManifest: VersionedStorable, Equatable {
         DataManifest(
             schemaVersion: schemaVersion, dataVersion: other.dataVersion, generatedAt: other.generatedAt,
             killSwitch: killSwitch, defaultDistrictId: defaultDistrictId, catalogPath: other.catalogPath,
-            catalogSha256: other.catalogSha256, timetablePathTemplate: other.timetablePathTemplate
+            catalogSha256: other.catalogSha256, timetablePathTemplate: other.timetablePathTemplate,
+            religiousDaysPath: religiousDaysPath, religiousDaysSha256: religiousDaysSha256
         )
     }
 
@@ -62,7 +70,8 @@ public struct DataManifest: VersionedStorable, Equatable {
         DataManifest(
             schemaVersion: schemaVersion, dataVersion: "", generatedAt: generatedAt, killSwitch: killSwitch,
             defaultDistrictId: defaultDistrictId, catalogPath: catalogPath, catalogSha256: catalogSha256,
-            timetablePathTemplate: timetablePathTemplate
+            timetablePathTemplate: timetablePathTemplate, religiousDaysPath: religiousDaysPath,
+            religiousDaysSha256: religiousDaysSha256
         )
     }
 

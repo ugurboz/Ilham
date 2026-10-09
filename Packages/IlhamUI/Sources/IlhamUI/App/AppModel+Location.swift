@@ -76,6 +76,27 @@ extension AppModel {
         }
     }
 
+    /// İlçe konumdan seçildiyse ("konuma bağlı"), uygulama her öne geldiğinde konum sessizce yeniden okunur;
+    /// kullanıcı başka bir ilçeye/şehre geçtiyse seçim değişir. İzin penceresi açılmaz, hata gösterilmez;
+    /// konum veya internet yoksa mevcut ilçe kalır. Listeden elle seçim takibi bitirir (origin `.manual`).
+    func followLocationIfNeeded() async {
+        guard selection.origin == .location, locationResolver.isAuthorized, !locationState.isInProgress,
+              !isFollowingLocation else { return }
+        if let last = lastLocationCheck, now().timeIntervalSince(last) < Self.locationCheckInterval { return }
+        isFollowingLocation = true
+        defer { isFollowingLocation = false }
+        lastLocationCheck = now()
+        guard let catalog = try? await repository.catalog(),
+              let district = try? await locationResolver.resolve(in: catalog),
+              district.id != selection.districtId,
+              selection.origin == .location // bu sırada elle seçim yapıldıysa dokunma
+        else { return }
+        _ = await requestDistrict(district, origin: .location)
+    }
+
+    /// Art arda öne gelişlerde konumu tekrar tekrar sormamak için.
+    static let locationCheckInterval: TimeInterval = 5 * 60
+
     nonisolated static func failure(for error: LocationResolveError) -> LocationFailure {
         switch error {
         case .permissionDenied: .permissionDenied

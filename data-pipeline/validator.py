@@ -92,7 +92,7 @@ def _hijri_error(prev: dict | None, day: dict) -> str | None:
     return None if same_month or next_month else f"hicri tarih sırası bozuk ({prev['hijri']} -> {value})"
 
 
-def diff_days(a: list, b: list) -> tuple:
+def diff_days(a: list, b: list, include_hijri: bool = True) -> tuple:
     """Ortak tarihlerde vakit/ofset farkları. 0 dk kuralı: herhangi bir fark = uyuşmazlık.
 
     Dönüş: (ortak gün sayısı, fark listesi)
@@ -105,7 +105,7 @@ def diff_days(a: list, b: list) -> tuple:
         if other is None:
             continue
         common += 1
-        keys = ["utcOffsetMinutes", *PRAYERS] + (["hijri"] if "hijri" in day and "hijri" in other else [])
+        keys = ["utcOffsetMinutes", *PRAYERS] + (["hijri"] if include_hijri and "hijri" in day and "hijri" in other else [])
         for key in keys:
             if day.get(key) != other.get(key):
                 diffs.append(f"{day['date']} {key}: {day.get(key)} != {other.get(key)}")

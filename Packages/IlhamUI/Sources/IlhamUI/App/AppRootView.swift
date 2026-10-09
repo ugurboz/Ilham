@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Uygulamanın kök görünümü: dört sekme + ilk açılış tanıtımı.
+/// Uygulamanın kök görünümü: dört sekme (Bugün, İçerik, Zikir, Ayarlar) + ilk açılış tanıtımı.
 ///
 /// `model.start()` ilk görünümde, `model.sceneBecameActive()` sahne öne geldiğinde otomatik çağrılır;
 /// app target'ın ayrıca çağırması gerekmez (ikisi de tekrar çağrıya dayanıklıdır).
@@ -9,25 +9,32 @@ public struct AppRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = Self.initialTab
 
+    public enum Tab: Int, Hashable {
+        case today, content, zikirmatik, settings
+    }
+
     public init(model: AppModel) {
         self.model = model
+        IlhamFonts.registerIfNeeded()
     }
 
     public var body: some View {
         TabView(selection: $selectedTab) {
-            TimesView(model: model)
-                .tabItem { Label("Vakitler", systemImage: "clock") }
-                .tag(0)
+            HomeView(model: model)
+                .tabItem { Label("Bugün", systemImage: "house") }
+                .tag(Tab.today)
             DailyContentView(model: model)
-                .tabItem { Label("Günün İçeriği", systemImage: "book") }
-                .tag(1)
+                .tabItem { Label("İçerik", systemImage: "book") }
+                .tag(Tab.content)
             ZikirmatikView(model: model.zikirmatik)
-                .tabItem { Label("Zikirmatik", systemImage: "circle.dotted") }
-                .tag(2)
+                .tabItem { Label("Zikir", systemImage: "circle.dotted") }
+                .tag(Tab.zikirmatik)
             SettingsView(model: model)
                 .tabItem { Label("Ayarlar", systemImage: "gearshape") }
-                .tag(3)
+                .tag(Tab.settings)
         }
+        // Koyu palet değişince dinamik renkler yeniden çözülsün diye ağaç yeniden kurulur (seçili sekme korunur).
+        .id(model.darkPalette)
         .tint(IlhamColor.accent)
         .preferredColorScheme(model.theme.colorScheme)
         .task { await model.start() }
@@ -44,11 +51,11 @@ public struct AppRootView: View {
 
 extension AppRootView {
     /// Ekran görüntüsü/test için: `-IlhamInitialTab 2` başlatma argümanı (yalnızca DEBUG).
-    static var initialTab: Int {
+    static var initialTab: Tab {
         #if DEBUG
-        return UserDefaults.standard.integer(forKey: "IlhamInitialTab")
+        return Tab(rawValue: UserDefaults.standard.integer(forKey: "IlhamInitialTab")) ?? .today
         #else
-        return 0
+        return .today
         #endif
     }
 }

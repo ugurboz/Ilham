@@ -16,10 +16,14 @@ public final class AppModel {
     public let repository: PrayerDataRepository
     public let zikirmatik: ZikirmatikModel
     public let favorites: FavoritesModel
+    public let dailyGoal: DailyGoalModel
+    public let collections: CollectionsModel
 
     @ObservationIgnored let notificationScheduling: any NotificationScheduling
     @ObservationIgnored let now: @Sendable () -> Date
     @ObservationIgnored private var locationResolverStorage: (any LocationResolving)?
+    @ObservationIgnored var lastLocationCheck: Date?
+    @ObservationIgnored var isFollowingLocation = false
     @ObservationIgnored private var refreshTask: Task<Bool, Never>?
     /// Devam eden yenilemenin `force` ile başlatılıp başlatılmadığı.
     @ObservationIgnored private var refreshTaskIsForced = false
@@ -56,6 +60,8 @@ public final class AppModel {
     public internal(set) var contentDisplayPreference: ContentDisplayPreference
     /// Görünüm tercihi (Sistem / Açık / Koyu).
     public internal(set) var theme: AppTheme
+    /// Koyu görünümün rengi (Lacivert / Antrasit).
+    public internal(set) var darkPalette: DarkPalette
 
     var store: AppGroupStore { repository.store }
 
@@ -82,12 +88,20 @@ public final class AppModel {
         let store = repository.store
         zikirmatik = ZikirmatikModel(store: store)
         favorites = FavoritesModel(store: store, now: now)
-        notificationPreferences = store.load(NotificationPreferences.self, from: NotificationPreferences.fileName) ?? .default
+        dailyGoal = DailyGoalModel(store: store, now: now)
+        collections = CollectionsModel(store: store)
+        notificationPreferences = NotificationPreferences.load(from: store)
         contentDisplayPreference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
-        theme = store.load(AppearanceState.self, from: AppearanceState.fileName)?.theme ?? .system
+        let appearance = store.load(AppearanceState.self, from: AppearanceState.fileName)
+        theme = appearance?.theme ?? .system
+        let palette = appearance?.darkPalette ?? .navy
+        darkPalette = palette
+        DarkPalette.current = palette
         let onboarding = store.load(OnboardingState.self, from: OnboardingState.fileName)
         isOnboardingPresented = !(onboarding?.completed ?? false)
         reloadLocalState()
+        // Hedef tamamlanınca bugünkü akşam hatırlatması kaldırılsın.
+        dailyGoal.onChange = { [weak self] in Task { await self?.rescheduleNotifications() } }
     }
 
     // MARK: - Yaşam döngüsü
@@ -101,6 +115,7 @@ public final class AppModel {
         notificationAuthorization = await notificationScheduling.authorizationStatus()
         await rescheduleNotifications()
         await refresh()
+        await followLocationIfNeeded()
     }
 
     /// Uygulama öne geldiğinde: gün değişmiş, izin değişmiş olabilir; gerekiyorsa ağdan yenile.
@@ -110,6 +125,7 @@ public final class AppModel {
         notificationAuthorization = await notificationScheduling.authorizationStatus()
         await rescheduleNotifications()
         if shouldRefreshOnActivation { await refresh() }
+        await followLocationIfNeeded()
     }
 
     /// `BGAppRefreshTask` için: yenile + bildirimleri yeniden kur. Başarıyı döner.

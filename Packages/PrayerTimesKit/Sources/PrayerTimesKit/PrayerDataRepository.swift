@@ -51,7 +51,17 @@ public enum PrayerDisplayState: Sendable {
 ///
 /// Okuma fonksiyonları `nonisolated`dır: widget ve UI ağ beklemeden, eşzamanlı olarak yerel önbelleği okur.
 public actor PrayerDataRepository {
-    public static let defaultBaseURL = URL(string: "https://ugurboz.github.io/Ilham/v1/")!
+    /// Veri adresi. App/widget Info.plist'inde `IlhamDataBaseURL` varsa o kullanılır (ör. kendi alan adına veya
+    /// başka bir CDN'e geçişte kod değişmeden); yoksa GitHub Pages yayını.
+    public static let defaultBaseURL: URL = {
+        if let value = Bundle.main.object(forInfoDictionaryKey: "IlhamDataBaseURL") as? String,
+           let url = URL(string: value.hasSuffix("/") ? value : value + "/"), url.scheme == "https" {
+            return url
+        }
+        return fallbackBaseURL
+    }()
+
+    static let fallbackBaseURL = URL(string: "https://ugurboz.github.io/Ilham/v1/")!
     /// Bundle'daki İstanbul seed verisinin adı (ilk açılış, internet yokken).
     static let seedResource = "seed-9541"
 
@@ -164,6 +174,9 @@ public actor PrayerDataRepository {
             return .maintenance(message: manifest.killSwitch.message)
         }
 
+        // Dini günler ilçeden bağımsızdır; indirilemezse önbellekteki (ya da tablodan hesaplanan) kullanılır.
+        try? await updateReligiousDays(manifest: manifest)
+
         let districtId = selection.districtId
         let killSwitchChanged = previousManifest?.killSwitch != manifest.killSwitch
         let isCurrent = cachedTimetable?.districtId == districtId && previousManifest?.dataVersion == manifest.dataVersion
@@ -186,7 +199,7 @@ public actor PrayerDataRepository {
         }
         // İndirme sürerken başka süreç (uygulama ↔ widget) ilçeyi değiştirdiyse eski ilçenin tablosu yazılmaz.
         guard selection.districtId == districtId else { return .unchanged }
-        try store.save(timetable, to: DistrictTimetable.fileName)
+        try store.save(Self.keepingYesterday(timetable, from: cachedTimetable), to: DistrictTimetable.fileName)
         try store.save(manifest, to: DataManifest.fileName)
         reloadWidgets()
         return .updated
@@ -237,6 +250,25 @@ public actor PrayerDataRepository {
         let catalog = try Self.decoder.decode(DistrictCatalog.self, from: data)
         try store.save(CachedCatalog(sha256: manifest.catalogSha256, catalog: catalog), to: CachedCatalog.fileName)
         return catalog
+    }
+
+    /// Önbellekteki dini günler (veri hattının yayınladığı, kontrol edilmiş liste). Hiç indirilmediyse `nil`;
+    /// çağıran vakit tablosundaki hicri tarihten hesaplamaya düşer.
+    public nonisolated var cachedReligiousDays: [ReligiousDayOccurrence]? {
+        store.load(CachedReligiousDays.self, from: CachedReligiousDays.fileName)?.occurrences
+    }
+
+    private func updateReligiousDays(manifest: DataManifest) async throws {
+        guard let path = manifest.religiousDaysPath, let sha = manifest.religiousDaysSha256 else { return }
+        if store.load(CachedReligiousDays.self, from: CachedReligiousDays.fileName)?.sha256 == sha { return }
+        let data = try await client.get(url(path))
+        guard Self.sha256(data) == sha else { throw PrayerDataError.integrityCheckFailed }
+        let document = try Self.decoder.decode(ReligiousDaysDocument.self, from: data)
+        guard document.schemaVersion == ReligiousDaysDocument.currentSchemaVersion else {
+            throw PrayerDataError.unsupportedSchema(document.schemaVersion)
+        }
+        let entries = document.days.map { CachedReligiousDays.Entry(date: $0.date, day: $0.day) }
+        try store.save(CachedReligiousDays(sha256: sha, days: entries), to: CachedReligiousDays.fileName)
     }
 
     private func downloadTimetable(districtId: Int, manifest: DataManifest) async throws -> DistrictTimetable {
@@ -293,6 +325,22 @@ public actor PrayerDataRepository {
         decoder.dateDecodingStrategy = .iso8601
         return decoder
     }()
+
+    /// Yeni tablo bugünden başlıyorsa, aynı ilçenin önbellekteki tablosunda bulunan bir önceki gün başa eklenir:
+    /// gece yarısından imsaka kadar "şu anki vakit" dünün yatsısıdır (vakit kartındaki ilerleme bununla çizilir).
+    static func keepingYesterday(_ new: DistrictTimetable, from cached: DistrictTimetable?) -> DistrictTimetable {
+        guard let cached, cached.districtId == new.districtId, let first = new.days.first,
+              let firstDate = PrayerSchedule.makeDate(day: first.date, time: "12:00", timeZone: first.timeZone)
+        else { return new }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = first.timeZone
+        let parts = calendar.dateComponents([.year, .month, .day], from: firstDate.addingTimeInterval(-86_400))
+        let yesterday = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        guard let carried = cached.days.first(where: { $0.date == yesterday }) else { return new }
+        return DistrictTimetable(districtId: new.districtId, districtName: new.districtName, cityId: new.cityId,
+                                 cityName: new.cityName, countryId: new.countryId, source: new.source,
+                                 generatedAt: new.generatedAt, days: [carried] + new.days)
+    }
 
     static func sha256(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()

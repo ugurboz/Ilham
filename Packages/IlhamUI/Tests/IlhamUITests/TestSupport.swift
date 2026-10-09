@@ -125,11 +125,14 @@ actor FakeNotifications: NotificationScheduling {
 @MainActor
 final class FakeLocation: LocationResolving {
     var result: Result<DistrictCatalog.District, any Error>
+    var isAuthorized = true
+    private(set) var resolveCount = 0
 
     init(_ result: Result<DistrictCatalog.District, any Error>) { self.result = result }
 
     func resolve(in catalog: DistrictCatalog) async throws -> DistrictCatalog.District {
-        try result.get()
+        resolveCount += 1
+        return try result.get()
     }
 }
 

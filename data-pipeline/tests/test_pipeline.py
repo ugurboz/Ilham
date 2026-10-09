@@ -3,6 +3,8 @@ import os
 import sys
 from datetime import date, timedelta
 
+import json
+
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -244,3 +246,99 @@ def test_hijri_difference_with_check_source_is_a_mismatch():
     a, b = with_hijri(make_days(10)), with_hijri(make_days(10))
     b[3]["hijri"] = "1448-05-03"
     assert diff_days(a, b)[1]
+
+
+def test_mirror_hijri_formats_and_unreadable_is_skipped():
+    base = {"MiladiTarihKisa": "09.10.2026", "GreenwichOrtalamaZamani": 3.0, "Imsak": "05:37", "Gunes": "07:02",
+            "Ogle": "12:57", "Ikindi": "16:07", "Aksam": "18:41", "Yatsi": "20:00"}
+    assert normalize_days([dict(base, HicriTarihKisa="28.4.1448")])[0]["hijri"] == "1448-04-28"
+    assert normalize_days([dict(base, HicriTarihKisa="28 Rebiulahir 1448")])[0]["hijri"] == "1448-04-28"
+    assert "hijri" not in normalize_days([dict(base, HicriTarihKisa="bozuk")])[0]
+
+
+def test_yesterday_is_carried_from_previous_publication():
+    previous = {"days": make_days(5, start=TODAY - timedelta(days=2))}
+    r = build_district(DISTRICT, make_days(), make_days(30), CONFIG, TODAY, "2026-10-07T00:00:00Z", previous)
+    assert r.status == "fresh"
+    assert r.timetable["days"][0]["date"] == (TODAY - timedelta(days=1)).isoformat()
+    assert r.timetable["days"][1]["date"] == TODAY.isoformat()
+    # Önceki yayın yoksa tablo bugünden başlar.
+    r = build_district(DISTRICT, make_days(), make_days(30), CONFIG, TODAY, "2026-10-07T00:00:00Z", None)
+    assert r.timetable["days"][0]["date"] == TODAY.isoformat()
+# ---------------------------------------------------------------- kaynak yapılandırması
+
+def test_district_without_check_sample_is_published():
+    r = build_district(DISTRICT, make_days(), None, CONFIG, TODAY, "2026-10-07T00:00:00Z", None, "diyanet")
+    assert r.status == "fresh" and not r.checked
+    assert r.timetable["source"] == "diyanet"
+
+
+def test_unreachable_check_source_does_not_fail_district():
+    r = build_district(DISTRICT, make_days(), Exception("emushaf 429"), CONFIG, TODAY, "2026-10-07T00:00:00Z", None)
+    assert r.status == "fresh" and not r.checked
+
+
+def test_check_mismatch_marks_district():
+    secondary = make_days(30)
+    secondary[2]["imsak"] = "05:41"
+    r = build_district(DISTRICT, make_days(), secondary, CONFIG, TODAY, "2026-10-07T00:00:00Z", None)
+    assert r.checked and r.mismatched and r.status == "failed"
+
+
+def test_check_sample_is_stable_weekly_and_includes_default():
+    import builder_all
+    districts = [{"id": i} for i in range(1, 501)]
+    a = builder_all.check_sample(districts, 40, 7, TODAY)
+    assert a == builder_all.check_sample(districts, 40, 7, TODAY)
+    assert 7 in a and len(a) in (40, 41)
+    assert builder_all.check_sample(districts, None, 7, TODAY) == {d["id"] for d in districts}
+
+
+def test_sources_are_registered_and_unknown_is_rejected():
+    import fetcher
+    assert {"diyanet", "emushaf", "mtopal"} <= set(fetcher.SOURCES)
+    with pytest.raises(fetcher.SourceError, match="bilinmeyen kaynak"):
+        fetcher.get_source("yok")
+
+
+def test_full_build_falls_back_to_next_source(tmp_path, monkeypatch):
+    import builder_all
+    import fetcher
+
+    class Fake:
+        def __init__(self, name, failing=()):
+            self.name, self.failing, self.calls = name, set(failing), []
+
+        def times(self, session, district_id):
+            self.calls.append(district_id)
+            if district_id in self.failing:
+                raise SourceError(f"{self.name} çöktü")
+            return make_days(40, start=builder_all.turkey_today())
+
+    districts = [dict(DISTRICT, id=i) for i in (9541, 2, 3)]
+    primary, backup, check = Fake("p", failing={2}), Fake("b"), Fake("c")
+    monkeypatch.setattr(fetcher, "SOURCES", {s.name: s for s in (primary, backup, check)})
+    monkeypatch.setattr(builder_all, "fetch_catalog", lambda *a: {"countries": [], "districts": list(districts)})
+    config = {"apiVersion": "v1", "defaultDistrictId": 9541, "killSwitch": {"enabled": False, "message": None},
+              "sources": {"catalog": "p", "primary": "p", "fallbacks": ["b"],
+                          "check": {"source": "c", "sampleSize": 1, "maxMismatchRatio": 0.1}},
+              "minDaysAhead": 28, "minCoverageDaysAlert": 15, "minCommonDaysWithSecondary": 7,
+              "maxDailyShiftMinutes": 30, "maxFailedDistrictRatio": 0.5, "maxRewrittenDistrictRatio": 0.5}
+    report = tmp_path / "report.md"
+    assert builder_all.full_build(config, str(tmp_path / "out"), None, str(report), None) == 0
+    assert backup.calls == [2]                     # yalnızca birincilde düşen ilçe yedekten istendi
+    assert check.calls == [9541]                   # örnek: varsayılan ilçe hep kontrol edilir
+    published = json.loads((tmp_path / "out" / "v1" / "times" / "2.json").read_text())
+    assert published["source"] == "b"
+    assert "yedekten alındı" in (tmp_path / "alerts.md").read_text()
+
+
+def test_catalog_falls_back_to_bundled_seed(monkeypatch):
+    import builder_all
+
+    def blocked(*a):
+        raise SourceError("emushaf /ulkeler: 403 Client Error: Forbidden")
+    monkeypatch.setattr(builder_all, "fetch_catalog_from_source", blocked)
+    catalog = builder_all.fetch_catalog(None, {"countries": [{"id": 2, "isoCode": "TR"}]}, None)
+    assert any(d["id"] == 9541 for d in catalog["districts"])
+    assert len(catalog["districts"]) > 800 and catalog["countries"][0]["id"] == 2
