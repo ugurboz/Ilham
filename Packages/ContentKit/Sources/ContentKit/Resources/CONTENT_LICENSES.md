@@ -101,6 +101,12 @@ değiştirilmelidir (`build_verses.py` içinde `TRANSLATION_ID`/`TRANSLATION_URL
 - Kaynak: https://tanzil.net/res/text/metadata/quran-data.xml (`copyright="(C) 2008-2009 Tanzil.info" license="cc-by"`)
 - Kullanım: sure başına ayet sayısı (referans doğrulaması). Uygulamaya gömülmez.
 
+## 4b. Dualar (`duas.json`)
+
+Kur'an duaları ayetlerle aynı kaynaktan (Tanzil Uthmani metni ve tr.yazir meali, aynı atıf) `build_duas.py` ile
+alınır; Peygamber'in (S) duaları `hadiths.json`'daki Buhârî kayıtlarıdır (bkz. 5. bölüm). Liste:
+`data-pipeline/content/dua_refs.txt`.
+
 ## 5. Hadisler (Sahîh-i Buhârî)
 
 > **Güncel durum (2026-10-09):** Türkçe hadis metinleri artık Mehmed Sofuoğlu'nun *Sahîh-i Buhârî ve Tercemesi*

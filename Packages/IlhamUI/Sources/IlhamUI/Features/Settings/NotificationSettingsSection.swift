@@ -34,6 +34,13 @@ struct NotificationSettingsSection: View {
                 Label("Kandil ve bayram bildirimleri", systemImage: "moon.stars")
             }
             .disabled(model.notificationAuthorization == .denied)
+            Toggle(isOn: Binding(
+                get: { model.notificationPreferences.remindsDailyGoal },
+                set: { value in Task { await model.setDailyGoalReminder(value) } }
+            )) {
+                Label("Günlük hedef hatırlatması (21:00)", systemImage: "flame")
+            }
+            .disabled(model.notificationAuthorization == .denied)
         } header: {
             Text("Bildirimler")
         } footer: {
