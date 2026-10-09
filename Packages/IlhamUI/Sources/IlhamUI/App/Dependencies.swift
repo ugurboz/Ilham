@@ -32,6 +32,8 @@ extension NotificationScheduler: NotificationScheduling {
 /// Konumdan ilçe bulan katman. Varsayılanı `LocationDistrictResolver`; testlerde sahtesi verilir.
 @MainActor
 public protocol LocationResolving: AnyObject {
+    /// Konum izni zaten verilmiş mi (arka plan kontrolü izin penceresi açmaz).
+    var isAuthorized: Bool { get }
     func resolve(in catalog: DistrictCatalog) async throws -> DistrictCatalog.District
 }
 

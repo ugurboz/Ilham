@@ -20,6 +20,8 @@ public final class AppModel {
     @ObservationIgnored let notificationScheduling: any NotificationScheduling
     @ObservationIgnored let now: @Sendable () -> Date
     @ObservationIgnored private var locationResolverStorage: (any LocationResolving)?
+    @ObservationIgnored var lastLocationCheck: Date?
+    @ObservationIgnored var isFollowingLocation = false
     @ObservationIgnored private var refreshTask: Task<Bool, Never>?
     /// Devam eden yenilemenin `force` ile başlatılıp başlatılmadığı.
     @ObservationIgnored private var refreshTaskIsForced = false
@@ -107,6 +109,7 @@ public final class AppModel {
         notificationAuthorization = await notificationScheduling.authorizationStatus()
         await rescheduleNotifications()
         await refresh()
+        await followLocationIfNeeded()
     }
 
     /// Uygulama öne geldiğinde: gün değişmiş, izin değişmiş olabilir; gerekiyorsa ağdan yenile.
@@ -116,6 +119,7 @@ public final class AppModel {
         notificationAuthorization = await notificationScheduling.authorizationStatus()
         await rescheduleNotifications()
         if shouldRefreshOnActivation { await refresh() }
+        await followLocationIfNeeded()
     }
 
     /// `BGAppRefreshTask` için: yenile + bildirimleri yeniden kur. Başarıyı döner.

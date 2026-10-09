@@ -60,7 +60,7 @@ struct DistrictPickerView: View {
             }
         case .loaded:
             if picker.isSearching {
-                searchResults(picker.results)
+                searchResults(cities: picker.cityResults, districts: picker.results)
             } else {
                 cityList
             }
@@ -119,21 +119,32 @@ struct DistrictPickerView: View {
         .listRowBackground(IlhamColor.listRow)
     }
 
-    /// Sonuçlar bir kez hesaplanıp verilir (arama tüm kataloğu tarar).
-    private func searchResults(_ results: [DistrictCatalog.District]) -> some View {
-        List(results) { district in
-            DistrictRow(
-                picker: picker,
-                district: district,
-                title: district.searchTitle,
-                subtitle: picker.countrySubtitle(for: district),
-                onSelected: { dismiss() }
-            )
-            .listRowBackground(IlhamColor.listRow)
+    /// Sonuçlar bir kez hesaplanıp verilir (arama tüm kataloğu tarar): önce iller, sonra ilçeler.
+    private func searchResults(cities: [CityGroup], districts: [DistrictCatalog.District]) -> some View {
+        List {
+            if !cities.isEmpty {
+                Section("İller") {
+                    ForEach(cities) { city in cityRow(city) }
+                }
+            }
+            if !districts.isEmpty {
+                Section("İlçeler") {
+                    ForEach(districts) { district in
+                        DistrictRow(
+                            picker: picker,
+                            district: district,
+                            title: district.searchTitle,
+                            subtitle: picker.countrySubtitle(for: district),
+                            onSelected: { dismiss() }
+                        )
+                        .listRowBackground(IlhamColor.listRow)
+                    }
+                }
+            }
         }
         .ilhamListBackground()
         .overlay {
-            if results.isEmpty {
+            if cities.isEmpty && districts.isEmpty {
                 ContentUnavailableView.search(text: picker.query)
             }
         }

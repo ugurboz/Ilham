@@ -60,6 +60,12 @@ def build_district(district: dict, primary, secondary, config: dict, today: date
         # Derleme gece yarısını aşabilir: kaynak sayfası bugün ya da yarından başlayabilir.
         start = today if any(d["date"] == today.isoformat() for d in primary) else today + timedelta(days=1)
         primary = contiguous_from(primary, start.isoformat())
+        # Gece yarısından imsaka kadar "şu anki vakit" dünün yatsısıdır; kaynak sayfası bugünden başladığı için
+        # dün, önceki yayından (doğrulanmış) alınıp başa eklenir. Uygulama ilerleme çubuğunu bununla çizer.
+        yesterday = (start - timedelta(days=1)).isoformat()
+        carried = next((d for d in (previous or {}).get("days", []) if d.get("date") == yesterday), None)
+        if primary and carried:
+            primary = [carried] + primary
         result.problems += validate_days(primary, today, config["minDaysAhead"], config["maxDailyShiftMinutes"])
         common, diffs = diff_days(primary, secondary)
         if common < config["minCommonDaysWithSecondary"]:

@@ -252,3 +252,14 @@ def test_mirror_hijri_formats_and_unreadable_is_skipped():
     assert normalize_days([dict(base, HicriTarihKisa="28.4.1448")])[0]["hijri"] == "1448-04-28"
     assert normalize_days([dict(base, HicriTarihKisa="28 Rebiulahir 1448")])[0]["hijri"] == "1448-04-28"
     assert "hijri" not in normalize_days([dict(base, HicriTarihKisa="bozuk")])[0]
+
+
+def test_yesterday_is_carried_from_previous_publication():
+    previous = {"days": make_days(5, start=TODAY - timedelta(days=2))}
+    r = build_district(DISTRICT, make_days(), make_days(30), CONFIG, TODAY, "2026-10-07T00:00:00Z", previous)
+    assert r.status == "fresh"
+    assert r.timetable["days"][0]["date"] == (TODAY - timedelta(days=1)).isoformat()
+    assert r.timetable["days"][1]["date"] == TODAY.isoformat()
+    # Önceki yayın yoksa tablo bugünden başlar.
+    r = build_district(DISTRICT, make_days(), make_days(30), CONFIG, TODAY, "2026-10-07T00:00:00Z", None)
+    assert r.timetable["days"][0]["date"] == TODAY.isoformat()
