@@ -65,9 +65,28 @@ final class DistrictPickerModel {
     }
 
     /// Üst düzey arama sonuçları: il veya ilçe adı, tüm ülkelerde (boş sorguda boş).
+    /// Aramada önce iller gelir (ile dokununca ilçeleri açılır); adı aranan kelimeyle başlayanlar önde.
+    var cityResults: [CityGroup] {
+        let needle = TurkishText.normalized(query)
+        guard !needle.isEmpty else { return [] }
+        return cities
+            .filter { TurkishText.normalized($0.name).contains(needle) }
+            .sorted { lhs, rhs in
+                let lhsPrefix = TurkishText.normalized(lhs.name).hasPrefix(needle)
+                let rhsPrefix = TurkishText.normalized(rhs.name).hasPrefix(needle)
+                return lhsPrefix != rhsPrefix ? lhsPrefix : TurkishText.precedes(lhs.name, rhs.name)
+            }
+    }
+
+    /// Ardından ilçeler: il bölümünde listelenen illerin ilçeleri ile dokununca açılır, burada tekrarlanmaz;
+    /// başka ülkelerdeki iller (il listesi seçili ülkeyi gösterir) ve adı eşleşen ilçeler burada kalır.
     var results: [DistrictCatalog.District] {
         guard let catalog, isSearching else { return [] }
-        return catalog.browseSearch(query, limit: Self.searchLimit)
+        let listedCities = Set(cityResults.map(\.id))
+        return Array(catalog.browseSearch(query, limit: catalog.districts.count)
+            .filter { !listedCities.contains($0.cityId) || TurkishText.normalized($0.displayName)
+                .contains(TurkishText.normalized(query)) && !$0.isCityCenter }
+            .prefix(Self.searchLimit))
     }
 
     var countryName: String {

@@ -10,12 +10,19 @@ public enum IlhamTypography {
     public static let bodyEmphasis = Font.body.weight(.semibold)
     public static let caption = Font.footnote
     public static let overline = Font.caption.weight(.semibold)
-    public static let arabic = Font.system(.title2, design: .serif)
+    /// Ayetlerin Arapçası: gömülü Amiri (yüklenemezse sistem yazı tipi), Dynamic Type ile ölçeklenir.
+    public static let arabic = Font.custom(IlhamFonts.arabicName, size: 26, relativeTo: .title2)
+    /// Okuma metinleri (meal, hadis): sistemin serif ailesi.
+    public static let reading = Font.system(.title3, design: .serif)
+    /// Ana ekrandaki hat (Aref Ruqaa).
+    public static func calligraphy(size: CGFloat) -> Font {
+        .custom(IlhamFonts.calligraphyName, fixedSize: size)
+    }
     public static let prayerTime = Font.title3.monospacedDigit().weight(.medium)
 
     /// Kahraman sayı (geri sayım, zikir sayacı). `size` bir `@ScaledMetric` değeri olmalı.
     public static func hero(size: CGFloat) -> Font {
-        .system(size: size, weight: .semibold, design: .rounded).monospacedDigit()
+        .system(size: size, weight: .semibold, design: .serif).monospacedDigit()
     }
 }
 

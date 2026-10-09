@@ -18,7 +18,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ['data-pipeline/config.json']
+    paths: ['data-pipeline/config.json', 'data-pipeline/religious-days-overrides.json']
   pull_request:
     paths: ['data-pipeline/**', '.github/workflows/data-sync.yml']
 
@@ -74,6 +74,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
 
@@ -111,11 +112,35 @@ jobs:
         if: always()
         run: '[ -f report.md ] && cat report.md >> "$GITHUB_STEP_SUMMARY" || true'
 
+      # Derleme durursa ya da uyarı varsa (kapsam kısaldı, yedek kaynak kullanıldı) issue açılır;
+      # açık bir veri issue'su varsa yenisi açılmaz, ona yorum eklenir.
+      - name: Open issue on failure or alerts
+        if: always() && (failure() || hashFiles('alerts.md') != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            if [ "$JOB_STATUS" = "failure" ]; then echo "**Derleme durdu; yayındaki son doğrulanmış veri korunuyor.**"; echo; fi
+            [ -f alerts.md ] && { echo "### Uyarılar"; cat alerts.md; echo; }
+            [ -f report.md ] && cat report.md
+            echo; echo "Çalıştırma: $RUN_URL"
+          } > issue.md
+          gh label create veri-uyarisi --color d93f0b --description "Otomatik veri hattı uyarısı" 2>/dev/null || true
+          existing=$(gh issue list --label veri-uyarisi --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file issue.md
+          else
+            gh issue create --title "Veri hattı uyarısı" --label veri-uyarisi --body-file issue.md
+          fi
+
       # Derleme saatler sürebilir; bu sırada kill-switch değiştiyse eski config ile ezilmesin.
       - name: Apply latest config from default branch
         run: |
           git fetch --depth=1 origin "${{ github.event.repository.default_branch }}"
-          git show FETCH_HEAD:data-pipeline/config.json > latest-config.json
+          # Ana dalda henüz veri hattı yoksa (ilk yayın) bu dalın ayarı kullanılır.
+          git show FETCH_HEAD:data-pipeline/config.json > latest-config.json 2>/dev/null || cp data-pipeline/config.json latest-config.json
           python data-pipeline/builder_all.py --out out --previous out --manifest-only --config latest-config.json
 
       # Build başarısızsa buraya gelinmez; yayındaki son doğrulanmış veri olduğu gibi kalır.

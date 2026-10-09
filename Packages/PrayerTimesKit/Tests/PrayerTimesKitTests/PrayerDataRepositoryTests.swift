@@ -312,3 +312,49 @@ private func catalog() throws -> DistrictCatalog {
     let arnavutkoy = PlaceNames(isoCountryCode: "TR", administrativeArea: "İstanbul", subAdministrativeArea: "Arnavutköy")
     #expect(catalog.match(arnavutkoy)?.name == "ARNAVUTKOY")
 }
+
+// MARK: - Dini günler
+
+private let religiousDaysData = json("""
+{"schemaVersion":1,"generatedAt":"2026-10-07T01:00:00Z","source":"diyanet","days":[
+ {"date":"2027-02-08","day":"ramazanBaslangici"},{"date":"2027-03-05","day":"kadirGecesi"},
+ {"date":"2027-04-01","day":"gelecekteEklenecekBirGun"}]}
+""")
+
+private func manifestWithReligiousDays(sha: String) -> Data {
+    json("""
+    {"schemaVersion":1,"dataVersion":"v1","generatedAt":"2026-10-07T01:00:00Z",
+     "killSwitch":{"enabled":false,"message":null},"defaultDistrictId":9541,"catalogPath":"districts.json",
+     "catalogSha256":"x","timetablePathTemplate":"times/{id}.json",
+     "religiousDaysPath":"religious-days.json","religiousDaysSha256":"\(sha)"}
+    """)
+}
+
+@Test func religiousDaysAreDownloadedVerifiedAndCached() async throws {
+    let sha = PrayerDataRepository.sha256(religiousDaysData)
+    let client = FakeClient(["manifest.json": manifestWithReligiousDays(sha: sha), "9541.json": timetable(),
+                             "religious-days.json": religiousDaysData])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    _ = try await repo.refresh()
+    // Tanınmayan gün türü atlanır (eski uygulama sürümleri yeni türlere takılmaz).
+    #expect(repo.cachedReligiousDays == [ReligiousDayOccurrence(date: "2027-02-08", day: .ramazanBaslangici),
+                                         ReligiousDayOccurrence(date: "2027-03-05", day: .kadirGecesi)])
+    _ = try await repo.refresh()
+    #expect(client.requested.filter { $0 == "religious-days.json" }.count == 1) // özet aynı: yeniden indirilmez
+}
+
+@Test func corruptReligiousDaysAreRejectedWithoutBreakingRefresh() async throws {
+    let client = FakeClient(["manifest.json": manifestWithReligiousDays(sha: "yanlis"), "9541.json": timetable(),
+                             "religious-days.json": religiousDaysData])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    #expect(try await repo.refresh() == .updated)
+    #expect(repo.cachedReligiousDays == nil)
+}
+
+@Test func oldManifestWithoutReligiousDaysStillWorks() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let repo = PrayerDataRepository(store: makeStore(), client: client)
+    #expect(try await repo.refresh() == .updated)
+    #expect(repo.cachedReligiousDays == nil)
+    #expect(!client.requested.contains("religious-days.json"))
+}

@@ -1,21 +1,25 @@
 import ContentKit
 import SwiftUI
 
-/// Favori ayet ve hadisler: en son eklenen başta, kaydırarak silme ve paylaşma.
+/// Koleksiyonlar ve favori ayet/hadisler: en son eklenen başta, kaydırarak silme ve paylaşma.
 struct FavoritesListView: View {
     let items: [ContentItem]
     let favorites: FavoritesModel
+    var collections: CollectionsModel?
 
     var body: some View {
         let rows = favorites.favorites(in: items)
-        if rows.isEmpty {
-            ContentUnavailableView(
-                "Henüz favori yok",
-                systemImage: "heart",
-                description: Text("Bugün veya Keşfet sekmesindeki kalbe dokunarak ayet ve hadisleri buraya ekleyebilirsiniz.")
-            )
-        } else {
-            List {
+        List {
+            if let collections {
+                CollectionsSection(items: items, collections: collections)
+            }
+            Section("Favoriler") {
+                if rows.isEmpty {
+                    Text("Bugün veya Keşfet sekmesindeki kalbe dokunarak ayet ve hadisleri buraya ekleyebilirsiniz.")
+                        .font(IlhamTypography.caption)
+                        .foregroundStyle(IlhamColor.secondaryText)
+                        .listRowBackground(IlhamColor.listRow)
+                }
                 ForEach(rows) { favorite in
                     FavoriteRow(favorite: favorite)
                         .listRowBackground(IlhamColor.listRow)
@@ -24,8 +28,8 @@ struct FavoritesListView: View {
                     favorites.remove(atOffsets: offsets, in: rows)
                 }
             }
-            .scrollContentBackground(.hidden)
         }
+        .scrollContentBackground(.hidden)
     }
 }
 

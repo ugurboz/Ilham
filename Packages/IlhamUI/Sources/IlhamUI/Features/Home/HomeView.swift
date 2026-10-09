@@ -1,8 +1,10 @@
+import ContentKit
 import PrayerTimesKit
 import SwiftUI
 
-/// Vakitler sekmesi.
-struct TimesView: View {
+/// "Bugün" sekmesi (ana ekran): hat, ilçe ve tarihler, sıradaki vakit, günün vakitleri, özel gün ve günün ayeti.
+/// Sade tutulur; günün hadisi ve diğer içerik "İçerik" sekmesindedir.
+struct HomeView: View {
     let model: AppModel
     @State private var isPickerPresented = false
 
@@ -11,18 +13,22 @@ struct TimesView: View {
             ScrollView {
                 // Dakikada bir yeniden çizim: vakit geçişi ve gün dönümü için yeterli; saniyeleri Text(timerInterval:) sayar.
                 TimelineView(.everyMinute) { context in
-                    VStack(spacing: 16) {
+                    VStack(spacing: 18) {
+                        CalligraphyHeader()
                         header(now: context.date)
                         banners
                         content(now: context.date)
                         LegalFooter()
                     }
-                    .padding()
+                    .padding(.horizontal)
+                    .padding(.bottom)
                 }
             }
             .ilhamScreenBackground()
             .refreshable { await model.refresh() }
-            .navigationTitle("Vakitler")
+            #if os(iOS)
+            .toolbar(.hidden, for: .navigationBar)
+            #endif
             .sheet(isPresented: $isPickerPresented) {
                 DistrictPickerView(model: model)
             }
@@ -34,28 +40,33 @@ struct TimesView: View {
             Button {
                 isPickerPresented = true
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Image(systemName: "location.fill")
                         .font(.subheadline)
                         .foregroundStyle(IlhamColor.accent)
                     Text(model.districtName)
-                        .font(IlhamTypography.sectionTitle)
+                        .font(.system(.title, design: .serif).weight(.semibold))
                         .foregroundStyle(.primary)
-                    if let city = model.cityName {
-                        Text(city).font(IlhamTypography.body).foregroundStyle(IlhamColor.secondaryText)
-                    }
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(IlhamColor.secondaryText)
                 }
+                .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("İlçe: \(model.districtName)")
             .accessibilityHint("İlçeyi değiştirmek için dokunun")
 
-            Text(dateText(now: now))
+            let dates = dateTexts(now: now)
+            Text(dates.gregorian)
                 .font(IlhamTypography.caption)
                 .foregroundStyle(IlhamColor.secondaryText)
+            if let hijri = dates.hijri {
+                Text(hijri)
+                    .font(IlhamTypography.caption.weight(.semibold))
+                    .foregroundStyle(IlhamColor.accent)
+                    .accessibilityLabel("Hicri tarih: \(hijri)")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -82,17 +93,23 @@ struct TimesView: View {
         case let .ready(_, schedule, _):
             let snapshot = TimesSnapshot(schedule: schedule, now: now)
             if let next = snapshot.next {
-                NextPrayerCard(
+                HeroPrayerCard(
                     next: next,
+                    current: snapshot.current,
+                    currentStart: schedule.currentStart(at: now)?.date,
                     timeText: snapshot.timeText(for: next),
-                    current: snapshot.current?.prayer,
+                    currentTimeText: snapshot.current.map(snapshot.timeText(for:)),
                     now: now
                 )
                 if !snapshot.rows.isEmpty {
-                    PrayerTimesList(rows: snapshot.rows)
+                    PrayerStrip(rows: snapshot.rows, next: snapshot.nextToday)
                 }
             } else {
                 noData
+            }
+            let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
+            if !religious.isEmpty {
+                ReligiousDayCard(summary: religious, contentItems: model.contentItems)
             }
         case let .maintenance(message):
             StatusBanner(
@@ -103,6 +120,14 @@ struct TimesView: View {
         case .noData:
             noData
         }
+        if let verse = model.dailySelection(on: now).verse {
+            ContentCard(
+                item: verse,
+                isFavorite: model.favorites.isFavorite(verse.id),
+                onToggleFavorite: { model.favorites.toggle(verse.id) },
+                collections: model.collections
+            )
+        }
     }
 
     private var noData: some View {
@@ -111,16 +136,17 @@ struct TimesView: View {
         }
     }
 
-    private func dateText(now: Date) -> String {
+    private func dateTexts(now: Date) -> (gregorian: String, hijri: String?) {
         if case let .ready(_, schedule, _) = model.displayState {
-            return TimesSnapshot(schedule: schedule, now: now).dateText(for: now)
+            let snapshot = TimesSnapshot(schedule: schedule, now: now)
+            return (snapshot.gregorianDateText(for: now), snapshot.today?.hijriDate?.formatted)
         }
-        return now.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: TimesSnapshot.locale))
+        return (now.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: TimesSnapshot.locale)), nil)
     }
 }
 
-#Preview("Vakitler") {
+#Preview("Bugün") {
     let model = PreviewSupport.makeModel()
-    return TimesView(model: model)
+    return HomeView(model: model)
         .task { await model.start() }
 }

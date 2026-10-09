@@ -42,7 +42,11 @@ struct SettingsView: View {
         } header: {
             Text("Konum")
         } footer: {
-            Text("Konumunuz yalnızca ilçenizi bulmak için bir kez kullanılır; saklanmaz ve sunucuya gönderilmez.")
+            Text(model.selection.origin == .location
+                ? "İlçe konumunuza göre seçildi; uygulamayı her açtığınızda konumunuz kontrol edilir, başka bir yerdeyseniz "
+                    + "ilçe kendiliğinden değişir. Listeden ilçe seçerseniz otomatik değişim durur. Konum saklanmaz ve "
+                    + "sunucuya gönderilmez."
+                : "Konumunuz yalnızca ilçenizi bulmak için kullanılır; saklanmaz ve sunucuya gönderilmez.")
         }
     }
 

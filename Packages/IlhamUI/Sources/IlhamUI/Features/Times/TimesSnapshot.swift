@@ -16,6 +16,8 @@ struct TimesSnapshot {
     let next: PrayerMoment?
     let rows: [Row]
     let timeZone: TimeZone
+    /// Sıradaki vakit bugünün listesindeyse o vakit (yatsıdan sonra sıradaki yarının imsakıdır: `nil`).
+    let nextToday: Prayer?
 
     init(schedule: PrayerSchedule, now: Date) {
         let today = schedule.dayTimes(at: now)
@@ -32,6 +34,9 @@ struct TimesSnapshot {
         let startOfToday = calendar.startOfDay(for: now)
         let currentToday = current.flatMap { $0.date >= startOfToday ? $0.prayer : nil }
 
+        let next = self.next
+        nextToday = next.flatMap { calendar.isDate($0.date, inSameDayAs: now) ? $0.prayer : nil }
+
         rows = today.map { day in
             Prayer.allCases.map { Row(prayer: $0, time: day.time(for: $0), isCurrent: $0 == currentToday) }
         } ?? []
@@ -44,8 +49,15 @@ struct TimesSnapshot {
         return moment.date.formatted(style)
     }
 
-    /// "7 Ekim 2026 Çarşamba" gibi tam tarih.
+    /// "7 Ekim 2026 Çarşamba · 26 Rebîülâhir 1448"; hicri tarih veride yoksa yalnızca miladi.
     func dateText(for now: Date) -> String {
+        let gregorian = gregorianDateText(for: now)
+        guard let hijri = today?.hijriDate else { return gregorian }
+        return "\(gregorian) · \(hijri.formatted)"
+    }
+
+    /// "7 Ekim 2026 Çarşamba"
+    func gregorianDateText(for now: Date) -> String {
         now.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: Self.locale, timeZone: timeZone))
     }
 

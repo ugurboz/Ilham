@@ -85,16 +85,20 @@ private func makePicker(
 @Test func searchMatchesCityAndDistrictNames() async {
     let model = makePicker()
     await model.load()
-    model.query = "istanbul" // il adı: tüm İstanbul ilçeleri, merkez başta
-    #expect(model.results.first?.id == 9541)
-    #expect(Set(model.results.map(\.id)) == [9541, 9551, 9540, 9542, 9543])
+    model.query = "istanbul" // il adı: önce il, ilçeleri ile dokununca açılır (burada tekrarlanmaz)
+    #expect(model.cityResults.map(\.id) == [539])
+    #expect(model.results.isEmpty)
+    model.query = "kad" // ilçe adı: il bölümü boş, ilçe sonuçta
+    #expect(model.cityResults.isEmpty)
+    #expect(model.results.map(\.id) == [9551])
     model.query = "çankaya" // ilçe adı
     #expect(model.results.map(\.searchTitle) == ["Çankaya, Ankara"])
-    model.query = "berlin"
+    model.query = "berlin" // başka ülkedeki il: il listesinde yok, ilçeleri sonuçta
+    #expect(model.cityResults.isEmpty)
     #expect(model.results.map(\.id) == [11_002, 11_003])
     #expect(model.results.first.flatMap(model.countrySubtitle(for:)) == "Almanya")
     model.query = "  "
-    #expect(model.results.isEmpty)
+    #expect(model.results.isEmpty && model.cityResults.isEmpty)
 }
 
 @MainActor

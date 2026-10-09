@@ -1,3 +1,4 @@
+import CoreKit
 import PrayerTimesKit
 import SwiftUI
 import WidgetKit
@@ -86,6 +87,7 @@ struct NextPrayerWidgetView: View {
 }
 
 private struct SmallView: View {
+    @Environment(\.colorScheme) private var colorScheme
     let district: String?
     let next: PrayerMoment
     let now: Date
@@ -94,13 +96,14 @@ private struct SmallView: View {
         VStack(alignment: .leading, spacing: 4) {
             Label(district ?? "İlham", systemImage: "location.fill")
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WidgetPalette.secondary(colorScheme))
                 .lineLimit(1)
             Spacer(minLength: 0)
             Text(next.prayer.displayName)
                 .font(.headline)
+                .foregroundStyle(WidgetPalette.accent(colorScheme))
             Text(timerInterval: now...next.date, countsDown: true)
-                .font(.system(.title, design: .rounded, weight: .semibold))
+                .font(.system(.title, design: .serif, weight: .semibold))
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
@@ -124,6 +127,14 @@ private struct MediumView: View {
             SmallView(district: district, next: next, now: now)
             if let today {
                 VStack(alignment: .leading, spacing: 2) {
+                    if let hijri = today.hijriDate {
+                        Text(hijri.formatted)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(WidgetPalette.accent(colorScheme))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .padding(.bottom, 2)
+                    }
                     ForEach(Prayer.allCases, id: \.self) { prayer in
                         HStack {
                             Text(prayer.displayName)
@@ -203,49 +214,52 @@ private struct MessageView: View {
     }
 }
 
-/// Widget renkleri: açıkta uygulamanın yeşil vurgusu, koyuda uygulamanın lacivert/altın paleti.
+/// Widget renkleri: uygulamanın paleti. Açıkta krem zemin ve deniz yeşili; koyuda uygulamada seçilen palet
+/// (Lacivert / Antrasit, App Group'taki `ilham.darkPalette`) ve altın vurgu.
 enum WidgetPalette {
-    static let gold = Color(red: 0xD4 / 255, green: 0xB0 / 255, blue: 0x6A / 255)
-    static let navyTop = Color(red: 0x0E / 255, green: 0x1A / 255, blue: 0x2B / 255)
-    static let navyBottom = Color(red: 0x13 / 255, green: 0x23 / 255, blue: 0x3A / 255)
-    static let slateText = Color(red: 0xA9 / 255, green: 0xB4 / 255, blue: 0xC2 / 255)
-    static let nearWhite = Color(red: 0xF5 / 255, green: 0xF1 / 255, blue: 0xE6 / 255)
+    static let gold = rgb(0xD4B06A)
+    static let green = rgb(0x1F7A6D)
+    static let nearWhite = rgb(0xF5F1E6)
+
+    static var isCharcoal: Bool {
+        UserDefaults(suiteName: AppGroup.identifier)?.string(forKey: "ilham.darkPalette") == "charcoal"
+    }
 
     static func accent(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? gold : .accentColor
+        scheme == .dark ? gold : green
     }
 
     static func secondary(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? slateText : .secondary
+        guard scheme == .dark else { return .secondary }
+        return isCharcoal ? rgb(0xA3A7AF) : rgb(0xA9B4C2)
     }
 
     static func arabic(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? nearWhite : .primary
     }
+
+    static func background(_ scheme: ColorScheme) -> [Color] {
+        guard scheme == .dark else { return [rgb(0xF6F4EF), rgb(0xEFEBE2)] }
+        return isCharcoal ? [rgb(0x17181B), rgb(0x1F2024)] : [rgb(0x0E1A2B), rgb(0x14263F)]
+    }
+
+    static func rgb(_ hex: UInt32) -> Color {
+        Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
 }
 
-/// Widget zemini: açıkta vurgu renginden hafif degrade, koyuda lacivert degrade ve hafif altın parıltı.
+/// Widget zemini: uygulamanın ekran zemini ve köşede hafif vurgu parıltısı (koyuda altın, açıkta yeşil).
 struct WidgetBackground: View {
     @Environment(\.colorScheme) private var colorScheme
-    var lightOpacities: (top: Double, bottom: Double) = (0.18, 0.04)
-    var startPoint: UnitPoint = .topLeading
 
     var body: some View {
-        if colorScheme == .dark {
-            ZStack {
-                LinearGradient(colors: [WidgetPalette.navyTop, WidgetPalette.navyBottom], startPoint: .top, endPoint: .bottom)
-                RadialGradient(
-                    colors: [WidgetPalette.gold.opacity(0.12), .clear],
-                    center: .topTrailing,
-                    startRadius: 0,
-                    endRadius: 220
-                )
-            }
-        } else {
-            LinearGradient(
-                colors: [Color.accentColor.opacity(lightOpacities.top), Color.accentColor.opacity(lightOpacities.bottom)],
-                startPoint: startPoint,
-                endPoint: startPoint == .top ? .bottom : .bottomTrailing
+        ZStack {
+            LinearGradient(colors: WidgetPalette.background(colorScheme), startPoint: .top, endPoint: .bottom)
+            RadialGradient(
+                colors: [WidgetPalette.accent(colorScheme).opacity(colorScheme == .dark ? 0.14 : 0.10), .clear],
+                center: .topTrailing,
+                startRadius: 0,
+                endRadius: 220
             )
         }
     }

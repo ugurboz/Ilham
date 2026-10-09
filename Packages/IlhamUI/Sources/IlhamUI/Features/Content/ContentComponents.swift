@@ -68,12 +68,13 @@ struct FavoriteButton: View {
     }
 }
 
-/// Paylaş düğmesi (Türkçe metin ve kaynak).
+/// Paylaş düğmesi: hazır görsel (motifli kart) ve metin (Türkçe metin ve kaynak).
 struct ContentShareButton: View {
     let item: ContentItem
 
     var body: some View {
-        ShareLink(item: item.shareText) {
+        ShareLink(item: ShareCardImage(item: item), message: Text(item.shareText),
+                  preview: SharePreview(item.reference, image: Image(systemName: "text.quote"))) {
             Image(systemName: "square.and.arrow.up")
                 .font(.title3)
                 .frame(minWidth: 44, minHeight: 44)

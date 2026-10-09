@@ -1,0 +1,56 @@
+# "Dualar" bölümü — build_duas.py girdisi.
+#
+# Biçim: "[kategori-kimliği] Kategori adı" satırı yeni kategori başlatır; altında satır başına bir dua:
+#   - Kur'an: "sure:ayet" veya "sure:ayet-ayet" (Arapça ve meal Tanzil'den, ayetlerle aynı kaynak ve kontroller)
+#   - Hadis: "hadis:<içerik kimliği>" (veri setindeki Buhârî kaydı, ör. hadis:h-bukhari-7394)
+# '#' sonrası yorumdur. Burada metin yazılmaz.
+#
+# Seçim ilkesi (2026-10-09): savaş bağlamındaki dualar (2:250, 3:147) ve duası uzun bir anlatımın sonunda
+# gelen ayetler (66:8, 46:15, 60:4) alınmadı.
+# Seçim ilkesi: Kur'an'da açıkça dua olan, "Rabbenâ…/Rabbi…" ile başlayan ya da Allah'a yöneltilmiş
+# kısa ayetler; Buhârî'den Peygamber'in (S) okuduğu dualar. Uzun ve bağlam gerektirenler alınmadı.
+
+[bagislanma] Bağışlanma ve Tövbe
+7:23        # Âdem ve Havvâ'nın duası
+3:16
+3:193
+23:109
+23:118
+28:16
+59:10
+
+[hidayet] Hidayet ve Sebat
+1:6-7
+3:8
+18:10
+7:126
+
+[aile] Anne-Baba ve Aile
+17:24
+14:40
+14:41
+25:74
+27:19
+
+[ilim] İlim ve Hikmet
+20:114
+20:25-28
+26:83
+
+[sikinti] Sıkıntı ve Sabır
+21:83
+21:87
+28:24
+2:286
+
+[dunya-ahiret] Dünya ve Âhiret
+2:201
+3:194
+7:47
+23:29
+17:80
+2:127-128
+
+[peygamber] Peygamber'imizin (S) Duaları
+hadis:h-bukhari-7394   # uyurken ve uyanırken
+hadis:h-bukhari-4967   # Subhâneke Rabbenâ ve bi-hamdik

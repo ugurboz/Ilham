@@ -10,7 +10,7 @@ struct DailyContentWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "DailyContentWidget", provider: DailyContentProvider()) { entry in
             DailyContentWidgetView(entry: entry)
-                .containerBackground(for: .widget) { WidgetBackground(lightOpacities: (0.14, 0.03), startPoint: .top) }
+                .containerBackground(for: .widget) { WidgetBackground() }
         }
         .configurationDisplayName("Günün Ayeti")
         .description("Her gün yeni bir ayet ve meali.")
@@ -90,7 +90,7 @@ struct DailyContentWidgetView: View {
                 }
                 if family == .systemLarge, let arabic = item.arabic {
                     Text(arabic)
-                        .font(.title3)
+                        .font(.system(.title3, design: .serif))
                         .foregroundStyle(WidgetPalette.arabic(colorScheme))
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -98,7 +98,7 @@ struct DailyContentWidgetView: View {
                         .minimumScaleFactor(0.6)
                 }
                 Text(item.turkish)
-                    .font(family == .accessoryRectangular ? .caption : .callout)
+                    .font(family == .accessoryRectangular ? .caption : .system(.callout, design: .serif))
                     .minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
                 HStack(alignment: .firstTextBaseline) {
