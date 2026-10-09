@@ -9,6 +9,7 @@ struct DailyContentView: View {
 
     let model: AppModel
     @State private var tab = Self.initialTab
+    @State private var query = ""
 
     var body: some View {
         NavigationStack {
@@ -22,22 +23,27 @@ struct DailyContentView: View {
                 .padding([.horizontal, .top])
                 .padding(.bottom, 8)
 
-                switch tab {
-                case .today:
-                    TodayContentView(model: model)
-                case .browse:
-                    ContentBrowserView(
-                        items: model.contentItems,
-                        todayIDs: model.dailySelection(on: Date()).cards.map(\.id),
-                        favorites: model.favorites
-                    )
-                case .favorites:
-                    FavoritesListView(items: model.contentItems, favorites: model.favorites, collections: model.collections)
+                if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    ContentSearchResults(query: query, model: model)
+                } else {
+                    switch tab {
+                    case .today:
+                        TodayContentView(model: model)
+                    case .browse:
+                        ContentBrowserView(
+                            items: model.contentItems,
+                            todayIDs: model.dailySelection(on: Date()).cards.map(\.id),
+                            favorites: model.favorites
+                        )
+                    case .favorites:
+                        FavoritesListView(items: model.contentItems, favorites: model.favorites, collections: model.collections)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ilhamScreenBackground()
-            .navigationTitle("Günün İçeriği")
+            .navigationTitle("İçerik")
+            .searchable(text: $query, prompt: "Ayet ve hadislerde ara")
         }
     }
 }
@@ -131,4 +137,53 @@ struct ContentCard: View {
 
 #Preview("Boş") {
     DailyContentView(model: PreviewSupport.makeModel(contentItems: []))
+}
+
+/// Arama sonuçları: ayetlerde Arapça ve Türkçe yan yana; dokununca tam kart.
+private struct ContentSearchResults: View {
+    let query: String
+    let model: AppModel
+
+    var body: some View {
+        let results = ContentSearch.search(query, in: model.contentItems)
+        List(results) { item in
+            NavigationLink {
+                ScrollView {
+                    ContentCard(item: item, isFavorite: model.favorites.isFavorite(item.id),
+                                onToggleFavorite: { model.favorites.toggle(item.id) }, collections: model.collections)
+                        .padding()
+                }
+                .ilhamScreenBackground()
+                .navigationTitle(item.reference)
+            } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        KindChip(kind: item.kind)
+                        Spacer()
+                        Text(item.reference)
+                            .font(IlhamTypography.caption)
+                            .foregroundStyle(IlhamColor.secondaryText)
+                    }
+                    if item.kind == .verse, let arabic = item.arabic {
+                        Text(arabic)
+                            .font(.custom(IlhamFonts.arabicName, size: 20, relativeTo: .body))
+                            .lineLimit(2)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .environment(\.layoutDirection, .rightToLeft)
+                    }
+                    Text(item.turkish)
+                        .font(IlhamTypography.body)
+                        .lineLimit(3)
+                }
+                .padding(.vertical, 4)
+            }
+            .listRowBackground(IlhamColor.listRow)
+        }
+        .scrollContentBackground(.hidden)
+        .overlay {
+            if results.isEmpty {
+                ContentUnavailableView.search(text: query)
+            }
+        }
+    }
 }
