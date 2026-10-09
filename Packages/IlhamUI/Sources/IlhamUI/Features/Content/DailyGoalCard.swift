@@ -137,14 +137,17 @@ extension DailyGoalModel {
     }
 }
 
-private struct PrayerChip: View {
+struct PrayerChip: View {
+    /// Kılınan namazın adı: imsak vaktinde kılınan namaz "Sabah"tır.
+    static func title(for prayer: Prayer) -> String { prayer == .imsak ? "Sabah" : prayer.displayName }
+
     let prayer: Prayer
     let isDone: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(prayer.displayName)
+            Text(Self.title(for: prayer))
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -154,7 +157,7 @@ private struct PrayerChip: View {
                             in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(prayer.displayName) kılındı")
+        .accessibilityLabel("\(Self.title(for: prayer)) namazı kılındı")
         .accessibilityAddTraits(isDone ? .isSelected : [])
     }
 }

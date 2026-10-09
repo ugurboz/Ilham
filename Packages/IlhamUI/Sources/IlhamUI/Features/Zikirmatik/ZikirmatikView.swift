@@ -11,8 +11,8 @@ struct ZikirmatikView: View {
     @State private var isResetConfirmationPresented = false
     @State private var customTargetText = ""
 
+    // Namaz sekmesinden itilerek açılır; kendi NavigationStack'i yoktur.
     var body: some View {
-        NavigationStack {
             VStack(spacing: 24) {
                 targetPicker
                 CounterButton(state: model.state) { model.increment() }
@@ -49,7 +49,6 @@ struct ZikirmatikView: View {
             .sensoryFeedback(trigger: model.state) { old, new in
                 Self.feedback(from: old, to: new)
             }
-        }
     }
 
     static func feedback(from old: ZikirState, to new: ZikirState) -> SensoryFeedback? {
@@ -153,6 +152,6 @@ private struct CounterPressStyle: ButtonStyle {
 }
 
 #Preview("Zikirmatik") {
-    ZikirmatikView(model: PreviewSupport.makeModel().zikirmatik)
+    NavigationStack { ZikirmatikView(model: PreviewSupport.makeModel().zikirmatik) }
 }
 // swiftlint:enable empty_count
