@@ -5,7 +5,7 @@ import SwiftUI
 /// Kaza takibi ve namaz öğrenme bölümleri sonraki adımlarda eklenecek.
 struct NamazView: View {
     enum Tool: String, Hashable {
-        case tesbihat, zikirmatik, kible
+        case kaza, tesbihat, zikirmatik, kible
     }
 
     let model: AppModel
@@ -18,6 +18,10 @@ struct NamazView: View {
                     TimelineView(.everyMinute) { context in
                         TodayPrayersCard(goal: model.dailyGoal, day: todayTimes(at: context.date))
                     }
+                    NavigationLink(value: Tool.kaza) {
+                        KazaSummaryCard(kaza: model.kaza)
+                    }
+                    .buttonStyle(.plain)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                         NavigationLink(value: Tool.tesbihat) {
                             ToolTile(title: "Tesbihat", subtitle: "Namaz sonrası 33'ler", systemImage: "circle.grid.cross")
@@ -37,6 +41,7 @@ struct NamazView: View {
             .navigationTitle("Namaz")
             .navigationDestination(for: Tool.self) { tool in
                 switch tool {
+                case .kaza: KazaView(model: model.kaza)
                 case .tesbihat: TesbihatView()
                 case .zikirmatik: ZikirmatikView(model: model.zikirmatik)
                 case .kible: QiblaView()
@@ -94,6 +99,43 @@ private struct TodayPrayersCard: View {
                 Text("Kıldığınız vakte dokunun. Bu kayıt yalnızca sizin içindir.")
                     .font(IlhamTypography.caption)
                     .foregroundStyle(IlhamColor.secondaryText)
+            }
+        }
+    }
+}
+
+private struct KazaSummaryCard: View {
+    let kaza: KazaModel
+
+    var body: some View {
+        IlhamCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("Kaza namazları")
+                        .font(.system(.headline, design: .serif))
+                        .foregroundStyle(.primary)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(IlhamColor.secondaryText)
+                }
+                if kaza.state.isSetUp {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(kaza.totalRemaining.formatted(.number.locale(Locale(identifier: "tr_TR"))))
+                            .font(IlhamTypography.hero(size: 30))
+                            .foregroundStyle(.primary)
+                        Text("vakit kaldı")
+                            .font(.subheadline)
+                            .foregroundStyle(IlhamColor.secondaryText)
+                    }
+                    Text("Bugün \(kaza.todayTotal) kaza kıldınız")
+                        .font(IlhamTypography.caption)
+                        .foregroundStyle(kaza.todayTotal > 0 ? IlhamColor.accent : IlhamColor.secondaryText)
+                } else {
+                    Text("Kılamadığınız namaz ve oruçları hesaplayın, kıldıkça düşün.")
+                        .font(IlhamTypography.caption)
+                        .foregroundStyle(IlhamColor.secondaryText)
+                }
             }
         }
     }

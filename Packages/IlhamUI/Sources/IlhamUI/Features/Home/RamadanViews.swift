@@ -8,6 +8,9 @@ struct RamadanCard: View {
     let imsakiye: [DayTimes]
     let isImsakiyeComplete: Bool
     let now: Date
+    /// İftardan sonra (sıradaki sahur yarının orucu için) "bugünkü orucu tutamadım" seçeneği gösterilir.
+    var todayISO: String?
+    var kaza: KazaModel?
 
     @ScaledMetric(relativeTo: .title) private var countdownSize: CGFloat = 34
 
@@ -49,6 +52,27 @@ struct RamadanCard: View {
                 HStack(spacing: 8) {
                     TimeChip(title: "Sahur (imsak)", time: status.imsakTime, isActive: status.phase == .sahur)
                     TimeChip(title: "İftar (akşam)", time: status.iftarTime, isActive: status.phase == .fasting)
+                }
+                if let kaza, let todayISO, status.phase == .sahur, status.date > todayISO {
+                    Divider()
+                    if kaza.isTodayRamadanMissed {
+                        HStack {
+                            Label("Bugünkü oruç kazaya eklendi", systemImage: "checkmark.circle")
+                                .font(IlhamTypography.caption)
+                                .foregroundStyle(IlhamColor.secondaryText)
+                            Spacer()
+                            Button("Geri al") { kaza.undo() }
+                                .font(IlhamTypography.caption.weight(.semibold))
+                        }
+                    } else {
+                        Button {
+                            kaza.missedRamadanFast()
+                        } label: {
+                            Label("Bugünkü orucu tutamadım (kazaya ekle)", systemImage: "plus.circle")
+                                .font(IlhamTypography.caption.weight(.semibold))
+                                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                        }
+                    }
                 }
             }
         }

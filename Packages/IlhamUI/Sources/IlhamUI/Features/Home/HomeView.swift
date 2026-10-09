@@ -139,7 +139,8 @@ struct HomeView: View {
         let imsakiye = Ramadan.imsakiye(in: schedule.days, from: todayISO)
         let isComplete = Ramadan.isComplete(imsakiye, in: schedule.days)
         if let status = Ramadan.status(in: schedule, at: now) {
-            RamadanCard(status: status, imsakiye: imsakiye, isImsakiyeComplete: isComplete, now: now)
+            RamadanCard(status: status, imsakiye: imsakiye, isImsakiyeComplete: isComplete, now: now,
+                        todayISO: todayISO, kaza: model.kaza)
         } else if !imsakiye.isEmpty {
             UpcomingRamadanRow(imsakiye: imsakiye, isImsakiyeComplete: isComplete, todayISO: todayISO)
         }
