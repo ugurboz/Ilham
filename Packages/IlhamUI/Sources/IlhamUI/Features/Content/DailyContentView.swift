@@ -74,6 +74,7 @@ private struct TodayContentView: View {
                 let selection = model.dailySelection(on: context.date)
                 ScrollView {
                     VStack(spacing: 16) {
+                        DailyGoalCard(goal: model.dailyGoal)
                         if let note = selection.fallbackNote {
                             Label(note, systemImage: "info.circle")
                                 .font(IlhamTypography.caption)

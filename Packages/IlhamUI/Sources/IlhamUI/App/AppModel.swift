@@ -16,6 +16,7 @@ public final class AppModel {
     public let repository: PrayerDataRepository
     public let zikirmatik: ZikirmatikModel
     public let favorites: FavoritesModel
+    public let dailyGoal: DailyGoalModel
 
     @ObservationIgnored let notificationScheduling: any NotificationScheduling
     @ObservationIgnored let now: @Sendable () -> Date
@@ -86,6 +87,7 @@ public final class AppModel {
         let store = repository.store
         zikirmatik = ZikirmatikModel(store: store)
         favorites = FavoritesModel(store: store, now: now)
+        dailyGoal = DailyGoalModel(store: store, now: now)
         notificationPreferences = NotificationPreferences.load(from: store)
         contentDisplayPreference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
         let appearance = store.load(AppearanceState.self, from: AppearanceState.fileName)
@@ -96,6 +98,8 @@ public final class AppModel {
         let onboarding = store.load(OnboardingState.self, from: OnboardingState.fileName)
         isOnboardingPresented = !(onboarding?.completed ?? false)
         reloadLocalState()
+        // Hedef tamamlanınca bugünkü akşam hatırlatması kaldırılsın.
+        dailyGoal.onChange = { [weak self] in Task { await self?.rescheduleNotifications() } }
     }
 
     // MARK: - Yaşam döngüsü
