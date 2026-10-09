@@ -64,3 +64,15 @@ import Testing
         #expect(picker.pick(from: verses, on: nextDay) != today)
     }
 }
+
+@Test func bundledDuasAreComplete() throws {
+    let duas = try DuaLibrary.bundled()
+    #expect(duas.categories.count >= 5)
+    for category in duas.categories {
+        #expect(!category.items.isEmpty, "\(category.id) boş")
+        for item in category.items {
+            #expect(!item.turkish.isEmpty && !item.reference.isEmpty)
+            if item.kind == .verse { #expect(item.arabic?.isEmpty == false, "\(item.id) Arapçasız") }
+        }
+    }
+}

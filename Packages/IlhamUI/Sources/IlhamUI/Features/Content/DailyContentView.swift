@@ -1,10 +1,11 @@
 import ContentKit
 import SwiftUI
 
-/// Günün İçeriği sekmesi: "Bugün" (günün ayeti ve hadisi), "Keşfet" (tüm içerik, kart kart) ve "Favoriler".
+/// İçerik sekmesi: "Bugün" (seri, günün ayeti ve hadisi), "Keşfet" (tüm içerik, kart kart), "Dualar" ve
+/// "Kaydettiklerim" (koleksiyonlar ve favoriler); üstte ayet ve hadislerde arama.
 struct DailyContentView: View {
     enum Tab: Hashable {
-        case today, browse, favorites
+        case today, browse, duas, favorites
     }
 
     let model: AppModel
@@ -17,6 +18,7 @@ struct DailyContentView: View {
                 Picker("Görünüm", selection: $tab) {
                     Text("Bugün").tag(Tab.today)
                     Text("Keşfet").tag(Tab.browse)
+                    Text("Dualar").tag(Tab.duas)
                     Text("Kaydettiklerim").tag(Tab.favorites)
                 }
                 .pickerStyle(.segmented)
@@ -35,6 +37,8 @@ struct DailyContentView: View {
                             todayIDs: model.dailySelection(on: Date()).cards.map(\.id),
                             favorites: model.favorites
                         )
+                    case .duas:
+                        DuasView(model: model)
                     case .favorites:
                         FavoritesListView(items: model.contentItems, favorites: model.favorites, collections: model.collections)
                     }
@@ -54,7 +58,8 @@ extension DailyContentView {
         #if DEBUG
         switch UserDefaults.standard.integer(forKey: "IlhamContentTab") {
         case 1: return .browse
-        case 2: return .favorites
+        case 2: return .duas
+        case 3: return .favorites
         default: return .today
         }
         #else
@@ -144,8 +149,16 @@ private struct ContentSearchResults: View {
     let query: String
     let model: AppModel
 
+    private static let duaItems = (try? DuaLibrary.bundled())?.categories.flatMap(\.items) ?? []
+
+    /// Günün içeriği + dualar (aynı kayıt bir kez).
+    static func corpus(_ items: [ContentItem]) -> [ContentItem] {
+        let ids = Set(items.map(\.id))
+        return items + duaItems.filter { !ids.contains($0.id) }
+    }
+
     var body: some View {
-        let results = ContentSearch.search(query, in: model.contentItems)
+        let results = ContentSearch.search(query, in: Self.corpus(model.contentItems))
         List(results) { item in
             NavigationLink {
                 ScrollView {
