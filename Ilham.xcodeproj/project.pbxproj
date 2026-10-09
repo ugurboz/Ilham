@@ -290,7 +290,7 @@
 				INFOPLIST_FILE = "Config/Ilham-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bulunduğunuz ilçenin namaz vakitlerini göstermek için konumunuz bir kez kullanılır; saklanmaz ve paylaşılmaz.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bulunduğunuz ilçenin namaz vakitlerini ve kıble yönünü göstermek için konumunuz kullanılır; saklanmaz ve paylaşılmaz.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -343,7 +343,7 @@
 				INFOPLIST_FILE = "Config/Ilham-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bulunduğunuz ilçenin namaz vakitlerini göstermek için konumunuz bir kez kullanılır; saklanmaz ve paylaşılmaz.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bulunduğunuz ilçenin namaz vakitlerini ve kıble yönünü göstermek için konumunuz kullanılır; saklanmaz ve paylaşılmaz.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

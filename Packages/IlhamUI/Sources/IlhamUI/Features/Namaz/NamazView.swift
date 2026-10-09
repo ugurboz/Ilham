@@ -1,0 +1,131 @@
+import PrayerTimesKit
+import SwiftUI
+
+/// "Namaz" sekmesi: bugünün namazlarını işaretleme ve namazla ilgili araçlar (tesbihat, zikirmatik, kıble).
+/// Kaza takibi ve namaz öğrenme bölümleri sonraki adımlarda eklenecek.
+struct NamazView: View {
+    enum Tool: String, Hashable {
+        case tesbihat, zikirmatik, kible
+    }
+
+    let model: AppModel
+    @State private var path = Self.initialPath
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(spacing: 16) {
+                    TimelineView(.everyMinute) { context in
+                        TodayPrayersCard(goal: model.dailyGoal, day: todayTimes(at: context.date))
+                    }
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        NavigationLink(value: Tool.tesbihat) {
+                            ToolTile(title: "Tesbihat", subtitle: "Namaz sonrası 33'ler", systemImage: "circle.grid.cross")
+                        }
+                        NavigationLink(value: Tool.zikirmatik) {
+                            ToolTile(title: "Zikirmatik", subtitle: "Hedefli sayaç", systemImage: "circle.dotted")
+                        }
+                        NavigationLink(value: Tool.kible) {
+                            ToolTile(title: "Kıble", subtitle: "Pusula", systemImage: "location.north.circle")
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding()
+            }
+            .ilhamScreenBackground()
+            .navigationTitle("Namaz")
+            .navigationDestination(for: Tool.self) { tool in
+                switch tool {
+                case .tesbihat: TesbihatView()
+                case .zikirmatik: ZikirmatikView(model: model.zikirmatik)
+                case .kible: QiblaView()
+                }
+            }
+        }
+    }
+
+    /// Ekran görüntüsü/test için: `-IlhamNamazTool kible` başlatma argümanı (yalnızca DEBUG).
+    static var initialPath: [Tool] {
+        #if DEBUG
+        if let raw = UserDefaults.standard.string(forKey: "IlhamNamazTool"), let tool = Tool(rawValue: raw) { return [tool] }
+        #endif
+        return []
+    }
+
+    private func todayTimes(at date: Date) -> DayTimes? {
+        if case let .ready(_, schedule, _) = model.displayState {
+            return schedule.dayTimes(at: date)
+        }
+        return nil
+    }
+}
+
+/// Bugün kılınan farz namazları işaretleme kartı (seri kartındaki işaretlerle aynı kayıt).
+private struct TodayPrayersCard: View {
+    let goal: DailyGoalModel
+    let day: DayTimes?
+
+    private static let prayers = Prayer.allCases.filter { $0 != .gunes }
+
+    var body: some View {
+        IlhamCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Bugünün namazları")
+                        .font(.system(.headline, design: .serif))
+                    Spacer()
+                    Text("\(goal.today.prayers.count)/5")
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(IlhamColor.accent)
+                }
+                HStack(spacing: 6) {
+                    ForEach(Self.prayers, id: \.self) { prayer in
+                        VStack(spacing: 4) {
+                            PrayerChip(prayer: prayer, isDone: goal.isDone(prayer)) { goal.toggle(prayer) }
+                            if let time = day?.time(for: prayer) {
+                                Text(time)
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(IlhamColor.secondaryText)
+                            }
+                        }
+                    }
+                }
+                Text("Kıldığınız vakte dokunun. Bu kayıt yalnızca sizin içindir.")
+                    .font(IlhamTypography.caption)
+                    .foregroundStyle(IlhamColor.secondaryText)
+            }
+        }
+    }
+}
+
+private struct ToolTile: View {
+    let title: String
+    let subtitle: String
+    let systemImage: String
+
+    var body: some View {
+        IlhamCard(padding: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                Image(systemName: systemImage)
+                    .font(.title2)
+                    .foregroundStyle(IlhamColor.accent)
+                    .frame(height: 30)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    Text(subtitle)
+                        .font(IlhamTypography.caption)
+                        .foregroundStyle(IlhamColor.secondaryText)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
+        }
+    }
+}
+
+#Preview("Namaz") {
+    NamazView(model: PreviewSupport.makeModel())
+}
