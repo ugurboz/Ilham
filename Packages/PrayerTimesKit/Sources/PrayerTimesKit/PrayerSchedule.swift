@@ -49,6 +49,16 @@ public struct PrayerSchedule: Sendable {
         moments.last { $0.date <= now }
     }
 
+    /// İçinde bulunulan vaktin başlangıcı; tabloda yoksa (gece yarısından imsaka kadar dünün yatsısı, tablo bugünden
+    /// başlıyorsa) tablodaki ilk günün yatsısının bir gün öncesiyle tahmin edilir (günden güne fark 1-2 dakika).
+    /// - Returns: an ve tahmin olup olmadığı.
+    public func currentStart(at now: Date) -> (date: Date, isEstimated: Bool)? {
+        if let current = current(at: now) { return (current.date, false) }
+        guard let first = days.first, let yatsi = Self.makeDate(day: first, prayer: .yatsi) else { return nil }
+        let estimate = yatsi.addingTimeInterval(-86_400)
+        return estimate <= now ? (estimate, true) : nil
+    }
+
     /// Sıradaki vakit.
     public func next(after now: Date) -> PrayerMoment? {
         moments.first { $0.date > now }

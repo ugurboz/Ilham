@@ -69,3 +69,22 @@ public struct ContentLibrary: Codable, Sendable {
 public enum ContentLibraryError: Error, Equatable {
     case missingResource(String)
 }
+
+/// "Dualar" bölümü (`Resources/duas.json`, `data-pipeline/content/build_duas.py` ile üretilir; elle düzenlenmez).
+public struct DuaLibrary: Codable, Sendable {
+    public struct Category: Codable, Sendable, Identifiable {
+        public let id: String
+        public let title: String
+        public let items: [ContentItem]
+    }
+
+    public let version: Int
+    public let categories: [Category]
+
+    public static func bundled() throws -> DuaLibrary {
+        guard let url = Bundle.module.url(forResource: "duas", withExtension: "json") else {
+            throw ContentLibraryError.missingResource("duas.json")
+        }
+        return try JSONDecoder().decode(DuaLibrary.self, from: Data(contentsOf: url))
+    }
+}

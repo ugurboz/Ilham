@@ -55,20 +55,25 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
     public var includesContent: Bool
     /// Kandil, bayram ve Ramazan gibi dini günlerde sabah bildirim gönderilsin mi.
     public var notifiesReligiousDays: Bool
+    /// Günlük hedef tamamlanmadıysa akşam nazik hatırlatma.
+    public var remindsDailyGoal: Bool
 
-    public init(settings: [Prayer: PrayerNotificationSetting], includesContent: Bool = true, notifiesReligiousDays: Bool = true) {
+    public init(settings: [Prayer: PrayerNotificationSetting], includesContent: Bool = true, notifiesReligiousDays: Bool = true,
+                remindsDailyGoal: Bool = true) {
         self.settings = Dictionary(uniqueKeysWithValues: settings.map { ($0.key.rawValue, $0.value) })
         self.includesContent = includesContent
         self.notifiesReligiousDays = notifiesReligiousDays
+        self.remindsDailyGoal = remindsDailyGoal
     }
 
-    private enum CodingKeys: String, CodingKey { case settings, includesContent, notifiesReligiousDays }
+    private enum CodingKeys: String, CodingKey { case settings, includesContent, notifiesReligiousDays, remindsDailyGoal }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         settings = try container.decode([String: PrayerNotificationSetting].self, forKey: .settings)
         includesContent = try container.decodeIfPresent(Bool.self, forKey: .includesContent) ?? true
         notifiesReligiousDays = try container.decodeIfPresent(Bool.self, forKey: .notifiesReligiousDays) ?? true
+        remindsDailyGoal = try container.decodeIfPresent(Bool.self, forKey: .remindsDailyGoal) ?? true
     }
 
     public init(enabledPrayers: Set<Prayer>, includesContent: Bool = true) {
@@ -153,6 +158,7 @@ public enum NotificationPlanner {
         snippets: [String] = [],
         religiousSnippets: [ReligiousDay: String] = [:],
         religiousDays: [ReligiousDayOccurrence]? = nil,
+        extra: [PlannedNotification] = [],
         limit: Int = maxPrayerNotifications
     ) -> [PlannedNotification] {
         let locale = Locale(identifier: "tr_TR")
@@ -177,26 +183,18 @@ public enum NotificationPlanner {
                 body: body,
                 isSilent: setting.sound == .silent
             ))
-            if let minutes = setting.reminderMinutes, minutes > 0 {
-                let fireDate = moment.date.addingTimeInterval(-Double(minutes) * 60)
-                if fireDate > now {
-                    planned.append(PlannedNotification(
-                        identifier: "\(identifierPrefix)\(moment.prayer.rawValue).before\(minutes)."
-                            + "\(Int(moment.date.timeIntervalSince1970))",
-                        fireDate: fireDate,
-                        title: "\(name) vaktine \(minutes) dakika",
-                        body: "\(districtName) için \(name.lowercased(with: locale)) vakti \(moment.localTime)'de giriyor.",
-                        isSilent: setting.sound == .silent
-                    ))
-                }
+            if let reminder = reminder(for: moment, setting: setting, districtName: districtName, now: now) {
+                planned.append(reminder)
             }
         }
-        if preferences.notifiesReligiousDays, let horizon = planned.map(\.fireDate).max() {
-            planned += religiousDayNotifications(schedule: schedule, now: now, until: horizon, snippets: religiousSnippets,
-                                                 occurrences: religiousDays ?? ReligiousCalendar.occurrences(in: schedule.days))
+        if let horizon = planned.map(\.fireDate).max() {
+            if preferences.notifiesReligiousDays {
+                planned += religiousDayNotifications(schedule: schedule, now: now, until: horizon, snippets: religiousSnippets,
+                                                     occurrences: religiousDays ?? ReligiousCalendar.occurrences(in: schedule.days))
+            }
+            planned += extra.filter { $0.fireDate > now && $0.fireDate <= horizon }
         }
-        planned.sort { $0.fireDate < $1.fireDate }
-        if planned.count > maxPendingNotifications { planned = Array(planned.prefix(maxPendingNotifications)) }
+        planned = Array(planned.sorted { $0.fireDate < $1.fireDate }.prefix(maxPendingNotifications))
 
         // Kuyruk biterse kullanıcı sessizce bildirimsiz kalmasın: son bildirimden sonra bir hatırlatma.
         if let last = planned.last {
@@ -208,6 +206,24 @@ public enum NotificationPlanner {
             ))
         }
         return planned
+    }
+}
+
+extension NotificationPlanner {
+    /// Vakitten önce hatırlatma (ayarlıysa ve henüz geçmediyse).
+    static func reminder(for moment: PrayerMoment, setting: PrayerNotificationSetting, districtName: String,
+                         now: Date) -> PlannedNotification? {
+        guard let minutes = setting.reminderMinutes, minutes > 0 else { return nil }
+        let fireDate = moment.date.addingTimeInterval(-Double(minutes) * 60)
+        guard fireDate > now else { return nil }
+        let name = moment.prayer.displayName
+        return PlannedNotification(
+            identifier: "\(identifierPrefix)\(moment.prayer.rawValue).before\(minutes).\(Int(moment.date.timeIntervalSince1970))",
+            fireDate: fireDate,
+            title: "\(name) vaktine \(minutes) dakika",
+            body: "\(districtName) için \(name.lowercased(with: Locale(identifier: "tr_TR"))) vakti \(moment.localTime)'de giriyor.",
+            isSilent: setting.sound == .silent
+        )
     }
 }
 

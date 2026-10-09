@@ -10,6 +10,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import religious_days as rd  # noqa: E402
 
 
+def set_sources(monkeypatch, primary_times, check_times):
+    """Kaynak kaydını sahte Diyanet ve emushaf ile değiştirir (ağ yok)."""
+    import fetcher
+
+    class Fake:
+        def __init__(self, name, times):
+            self.name, self.times = name, times
+    monkeypatch.setattr(fetcher, "SOURCES", {"diyanet": Fake("diyanet", primary_times), "emushaf": Fake("emushaf", check_times)})
+
+
 def days_from(start: str, hijri_start: tuple, n: int, month_lengths: dict):
     """Ardışık günler; hicri ay uzunlukları {(yıl, ay): 29|30}."""
     out, d = [], date.fromisoformat(start)
@@ -92,8 +102,7 @@ def test_full_build_publishes_religious_days_and_updates_changed_date(tmp_path, 
     table = [dict(d, utcOffsetMinutes=180, **times)
              for d in days_from(start.isoformat(), (1448, 8, 28), 40, {(1448, 8): 30, (1448, 9): 29})]
     ramazan = next(d["date"] for d in table if d["hijri"].endswith("-09-01"))
-    monkeypatch.setattr(builder_all.PRIMARY, "times", lambda session, i: [dict(d) for d in table])
-    monkeypatch.setattr(builder_all.SECONDARY, "times", lambda session, i: [dict(d) for d in table])
+    set_sources(monkeypatch, lambda session, i: [dict(d) for d in table], lambda session, i: [dict(d) for d in table])
     districts = [{"id": i, "name": "X", "cityId": 1, "city": "X", "countryId": 2} for i in (9541, 2)]
     monkeypatch.setattr(builder_all, "fetch_catalog", lambda *a: {"countries": [], "districts": [dict(d) for d in districts]})
     monkeypatch.setattr(builder_all, "fetch_official_religious_days", lambda session, year: [])
@@ -110,8 +119,7 @@ def test_full_build_publishes_religious_days_and_updates_changed_date(tmp_path, 
 
     # Diyanet tarihi bir gün kaydırdı: yeni tarih yayınlanır, değişiklik uyarı olarak raporlanır.
     moved = [dict(d, hijri=table[i - 1]["hijri"]) if i else dict(d, hijri="1448-08-27") for i, d in enumerate(table)]
-    monkeypatch.setattr(builder_all.PRIMARY, "times", lambda session, i: [dict(d) for d in moved])
-    monkeypatch.setattr(builder_all.SECONDARY, "times", lambda session, i: [dict(d) for d in moved])
+    set_sources(monkeypatch, lambda session, i: [dict(d) for d in moved], lambda session, i: [dict(d) for d in moved])
     report = tmp_path / "report.md"
     assert builder_all.full_build(config, str(tmp_path / "out2"), str(out), str(report), None) == 0
     updated = json.loads((tmp_path / "out2" / "v1" / "religious-days.json").read_text())["days"]
@@ -129,8 +137,7 @@ def test_full_build_stops_when_districts_disagree(tmp_path, monkeypatch):
              for d in days_from(start.isoformat(), (1448, 8, 28), 40, {(1448, 8): 30, (1448, 9): 29})]
     # Okunma hatası benzetimi: ikinci ilçede hicri tarihler bir gün kaymış (kendi içinde tutarlı).
     other = [dict(d, hijri=table[i - 1]["hijri"]) if i else dict(d, hijri="1448-08-27") for i, d in enumerate(table)]
-    monkeypatch.setattr(builder_all.PRIMARY, "times", lambda session, i: [dict(d) for d in (table if i == 9541 else other)])
-    monkeypatch.setattr(builder_all.SECONDARY, "times", lambda session, i: [dict(d) for d in table])
+    set_sources(monkeypatch, lambda session, i: [dict(d) for d in (table if i == 9541 else other)], lambda session, i: [dict(d) for d in table])
     districts = [{"id": i, "name": "X", "cityId": 1, "city": "X", "countryId": 2} for i in (9541, 2)]
     monkeypatch.setattr(builder_all, "fetch_catalog", lambda *a: {"countries": [], "districts": [dict(d) for d in districts]})
     monkeypatch.setattr(builder_all, "fetch_official_religious_days", lambda session, year: [])
