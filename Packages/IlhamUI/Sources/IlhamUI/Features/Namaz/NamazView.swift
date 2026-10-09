@@ -1,11 +1,10 @@
 import PrayerTimesKit
 import SwiftUI
 
-/// "Namaz" sekmesi: bugünün namazlarını işaretleme ve namazla ilgili araçlar (tesbihat, zikirmatik, kıble).
-/// Kaza takibi ve namaz öğrenme bölümleri sonraki adımlarda eklenecek.
+/// "Namaz" sekmesi: bugünün namazları, kaza takibi, namaz öğren ve araçlar (tesbihat, zikirmatik, kıble).
 struct NamazView: View {
     enum Tool: String, Hashable {
-        case kaza, tesbihat, zikirmatik, kible
+        case kaza, ogren, tesbihat, zikirmatik, kible
     }
 
     let model: AppModel
@@ -32,6 +31,9 @@ struct NamazView: View {
                         NavigationLink(value: Tool.kible) {
                             ToolTile(title: "Kıble", subtitle: "Pusula", systemImage: "location.north.circle")
                         }
+                        NavigationLink(value: Tool.ogren) {
+                            ToolTile(title: "Namaz öğren", subtitle: "Abdest, adım adım namaz", systemImage: "figure.stand")
+                        }
                     }
                     .buttonStyle(.plain)
                 }
@@ -42,6 +44,7 @@ struct NamazView: View {
             .navigationDestination(for: Tool.self) { tool in
                 switch tool {
                 case .kaza: KazaView(model: model.kaza)
+                case .ogren: NamazOgrenView()
                 case .tesbihat: TesbihatView()
                 case .zikirmatik: ZikirmatikView(model: model.zikirmatik)
                 case .kible: QiblaView()
