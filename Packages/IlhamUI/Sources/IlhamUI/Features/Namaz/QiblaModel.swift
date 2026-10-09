@@ -16,6 +16,10 @@ final class QiblaModel: NSObject {
     private(set) var distanceKilometers: Double?
     /// Cihazın baktığı yön (gerçek kuzeye göre; yoksa manyetik), derece.
     private(set) var heading: Double?
+    /// Yön gerçek kuzeye göre mi? Değilse manyetik kuzeydir (Türkiye'de ~5–6° sapma).
+    private(set) var isTrueNorth = false
+    /// Animasyon için kesintisiz yön (359° → 0° geçişinde ters tur atmasın diye 360'a sarılmaz).
+    private(set) var continuousHeading: Double = 0
     /// Pusula doğruluğu (derece); negatifse geçersiz.
     private(set) var headingAccuracy: Double = -1
     #if os(iOS)
@@ -44,9 +48,12 @@ final class QiblaModel: NSObject {
             status = .denied
         default:
             if bearing == nil { status = .locating }
-            manager.requestLocation()
             #if os(iOS)
+            // Gerçek kuzey (trueHeading) için sürekli konum gerekir; tek seferlik istekte iOS çoğu zaman manyetik yöne düşer.
+            manager.startUpdatingLocation()
             if hasCompass { manager.startUpdatingHeading() }
+            #else
+            manager.requestLocation()
             #endif
         }
     }
@@ -54,6 +61,7 @@ final class QiblaModel: NSObject {
     func stop() {
         #if os(iOS)
         manager.stopUpdatingHeading()
+        manager.stopUpdatingLocation()
         #endif
     }
 
@@ -87,10 +95,17 @@ extension QiblaModel: CLLocationManagerDelegate {
 
     #if os(iOS)
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
-        let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        let isTrue = newHeading.trueHeading >= 0
+        let value = isTrue ? newHeading.trueHeading : newHeading.magneticHeading
         let accuracy = newHeading.headingAccuracy
         MainActor.assumeIsolated {
+            if let heading {
+                continuousHeading += Qibla.turn(from: heading, to: value)
+            } else {
+                continuousHeading = value
+            }
             heading = value
+            isTrueNorth = isTrue
             headingAccuracy = accuracy
         }
     }
