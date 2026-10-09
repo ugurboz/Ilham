@@ -1,0 +1,11 @@
+101: 'yanma geldiler' -> 'yanına geldiler'
+195: 'yanma (abdest' -> 'yanına (abdest'
+630: 'yanma (vedâya)' -> 'yanına (vedâya)'
+6911: "Rasûlullah'm yanma" -> "Rasûlullah'ın yanına"
+727: 'Üm-mü' -> 'Ümmü'
+910: 'mü-kemmelen' -> 'mükemmelen'
+1074: 'Hurey-re' -> 'Hureyre'
+1401: 'müslümâ-na' -> 'müslümâna'
+734: 'leke 1-hamd' -> "leke'l-hamd"
+763: 'Ve 1-mürselâti' -> "Ve'l-mürselâti"
+1089: "Zu'I-Huleyfe" -> "Zu'l-Huleyfe"

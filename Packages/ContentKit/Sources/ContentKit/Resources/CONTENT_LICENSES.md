@@ -135,6 +135,13 @@ alınır; Peygamber'in (S) duaları `hadiths.json`'daki Buhârî kayıtlarıdır
 > `data-pipeline/content/bukhari_tr.json` dosyasındadır: tercümeden kelimesi kelimesine alınmış, yalnızca isnad
 > çıkarılmış, dipnot işaretleri ve kesin OCR hataları temizlenmiştir; başa yalnızca "<Sahâbî> (R) şöyle demiştir:"
 > kalıbı eklenebilir. Kaynakta bulunamayan ya da bozuk olan 16 hadis çıkarıldı (126 hadis); 2026-10-09'da Sofuoğlu metninden 76 hadis daha eklendi (agy ile ayıklandı, kaynağa karşı kelime kelime doğrulandı); veri seti 202 hadistir.
+> **2026-10-09 genişletmesi (502 hadis):** Sofuoğlu metninden 78 hadis daha eklendi; numaralar `collect_hadiths.py`
+> ile (sıra korumalı hizalama + sahâbî adı kontrolü; numarası bilinen kayıtlarda kabul edilen eşleşmelerin tamamı doğru)
+> eşlendi, her biri Claude tarafından okunup seçildi, kesin OCR düzeltmeleri `ocr_fixes_2026-10-09.txt`'de listelendi.
+> Ayrıca 222 hadisin Türkçesi aşağıda anlatılan **fawazahmed0/hadith-api `tur-bukhari`** edisyonundan kelimesi kelimesine
+> alındı (proje sahibinin 2026-10-09 kararı: "doğrulandığı sürece kaynak fark etmez"). Bu edisyonun mütercimi/hak sahibi
+> belirsizdir (aşağıdaki "HUKUKİ TEYİT GEREKLİ" notu bu kayıtlar için geçerlidir). Hangi numaraların hangi kaynaktan geldiği
+> `hadith_refs.txt`'deki bölümlerde yazılıdır.
 > Arapça metin aşağıdaki fawazahmed0/hadith-api kaynağından gelmeye devam eder. Bu bölümün geri kalanı önceki
 > Türkçe kaynağa ait tarihî kayıttır.
 
