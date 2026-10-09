@@ -21,7 +21,8 @@ extension AppModel {
         snippets: [String] = [],
         religiousSnippets: [ReligiousDay: String] = [:],
         religiousDays: [ReligiousDayOccurrence]? = nil,
-        extra: [PlannedNotification] = []
+        extra: [PlannedNotification] = [],
+        offersKazaAction: Bool = false
     ) -> NotificationDecision {
         guard authorization == .authorized, case let .ready(_, schedule, _) = state else { return .removeAll }
         let planned = NotificationPlanner.plan(
@@ -32,7 +33,8 @@ extension AppModel {
             snippets: snippets,
             religiousSnippets: religiousSnippets,
             religiousDays: religiousDays,
-            extra: extra
+            extra: extra,
+            offersKazaAction: offersKazaAction
         )
         return planned.isEmpty ? .removeAll : .replace(planned)
     }
@@ -63,7 +65,8 @@ extension AppModel {
             religiousSnippets: ReligiousDayContent.snippets(from: contentItems),
             religiousDays: religiousDays,
             extra: notificationPreferences.remindsDailyGoal
-                ? Self.dailyGoalReminders(now: now(), todayComplete: dailyGoal.today.isComplete) : []
+                ? Self.dailyGoalReminders(now: now(), todayComplete: dailyGoal.today.isComplete) : [],
+            offersKazaAction: kaza.state.isSetUp && kaza.totalRemaining > 0
         )
         guard decision != lastNotificationDecision else { return }
         switch decision {
@@ -178,3 +181,19 @@ extension AppModel {
         try? store.save(preferences, to: NotificationPreferences.fileName)
     }
 }
+
+extension AppModel {
+    /// Vakit bildirimindeki butona basıldı: vakit o gün için işaretlenir ya da o vaktin bir kazası düşülür.
+    public func handleNotificationAction(_ action: String, prayer rawPrayer: String?, day: String?) {
+        guard let rawPrayer, let prayer = Prayer(rawValue: rawPrayer) else { return }
+        switch action {
+        case NotificationPlanner.prayedAction:
+            dailyGoal.markPrayed(prayer, dayKey: day ?? DailyGoalModel.key(for: now()))
+        case NotificationPlanner.kazaAction:
+            if let vakit = KazaState.Vakit(prayer: prayer) { kaza.pray(vakit) }
+        default:
+            break
+        }
+    }
+}
+

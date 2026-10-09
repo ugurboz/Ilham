@@ -104,6 +104,7 @@ public final class AppModel {
         reloadLocalState()
         // Hedef tamamlanınca bugünkü akşam hatırlatması kaldırılsın.
         dailyGoal.onChange = { [weak self] in Task { await self?.rescheduleNotifications() } }
+        kaza.onSetUp = { [weak self] in Task { await self?.rescheduleNotifications() } }
     }
 
     // MARK: - Yaşam döngüsü

@@ -112,8 +112,14 @@ public final class DailyGoalModel {
         }
     }
 
-    private func update(_ change: (inout DailyGoalState.Day) -> Void) {
-        let key = Self.key(for: now())
+    /// Bildirimdeki "Kıldım" butonu: vakit, bildirimin ait olduğu gün için işaretlenir (geri alınmaz, tekrar basmak etkisizdir).
+    public func markPrayed(_ prayer: Prayer, dayKey: String) {
+        guard state.days[dayKey]?.prayers.contains(prayer) != true else { return }
+        update(key: dayKey) { $0.prayers.insert(prayer) }
+    }
+
+    private func update(key: String? = nil, _ change: (inout DailyGoalState.Day) -> Void) {
+        let key = key ?? Self.key(for: now())
         var day = state.days[key] ?? .init()
         change(&day)
         state.days[key] = day

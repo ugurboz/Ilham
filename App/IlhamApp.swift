@@ -6,11 +6,16 @@ import SwiftUI
 @main
 struct IlhamApp: App {
     @Environment(\.scenePhase) private var scenePhase
-    @State private var model: AppModel = {
+    @State private var model: AppModel
+    /// Uygulama açılışı bitmeden kurulmalı ki bildirim butonuyla arka planda açılışta da yanıt işlensin.
+    private let notificationHandler: NotificationActionHandler
+
+    init() {
         let model = AppModel()
         model.contentItems = (try? ContentLibrary.bundled().items) ?? []
-        return model
-    }()
+        _model = State(initialValue: model)
+        notificationHandler = NotificationActionHandler(model: model)
+    }
 
     var body: some Scene {
         WindowGroup {

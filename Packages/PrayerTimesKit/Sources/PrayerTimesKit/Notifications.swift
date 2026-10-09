@@ -123,13 +123,20 @@ public struct PlannedNotification: Sendable, Equatable {
     public let title: String
     public let body: String
     public let isSilent: Bool
+    /// Bildirim üzerindeki butonlar (`NotificationPlanner.prayerCategory` vb.); `nil` ise buton yok.
+    public let categoryIdentifier: String?
+    /// Butona basılınca hangi vaktin hangi gün işaretleneceği ("prayer", "day").
+    public let userInfo: [String: String]
 
-    public init(identifier: String, fireDate: Date, title: String, body: String, isSilent: Bool = false) {
+    public init(identifier: String, fireDate: Date, title: String, body: String, isSilent: Bool = false,
+                categoryIdentifier: String? = nil, userInfo: [String: String] = [:]) {
         self.identifier = identifier
         self.fireDate = fireDate
         self.title = title
         self.body = body
         self.isSilent = isSilent
+        self.categoryIdentifier = categoryIdentifier
+        self.userInfo = userInfo
     }
 }
 
@@ -143,6 +150,22 @@ public enum NotificationPlanner {
     public static let maxPrayerNotifications = 35
     public static let maxPendingNotifications = 63
     static let refreshReminderIdentifier = "ilham.refresh-reminder"
+
+    /// Vakit bildirimindeki butonlar: yalnızca "Kıldım" ya da "Kıldım" + "Bir kaza kıldım".
+    public static let prayerCategory = "ilham.prayer"
+    public static let prayerWithKazaCategory = "ilham.prayer.kaza"
+    public static let prayedAction = "ilham.prayed"
+    public static let kazaAction = "ilham.kaza"
+    public static let prayerInfoKey = "prayer"
+    public static let dayInfoKey = "day"
+
+    /// Türkiye gününe göre "yyyy-MM-dd" (günlük hedefin anahtarıyla aynı).
+    static func dayKey(for date: Date) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = PrayerSchedule.turkeyTimeZone
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
 
     /// Dini gün bildiriminin ilçe saatiyle saati.
     public static let religiousDayHour = 10
@@ -159,7 +182,8 @@ public enum NotificationPlanner {
         religiousSnippets: [ReligiousDay: String] = [:],
         religiousDays: [ReligiousDayOccurrence]? = nil,
         extra: [PlannedNotification] = [],
-        limit: Int = maxPrayerNotifications
+        limit: Int = maxPrayerNotifications,
+        offersKazaAction: Bool = false
     ) -> [PlannedNotification] {
         let locale = Locale(identifier: "tr_TR")
         let moments = schedule.moments
@@ -181,7 +205,9 @@ public enum NotificationPlanner {
                 fireDate: moment.date,
                 title: name,
                 body: body,
-                isSilent: setting.sound == .silent
+                isSilent: setting.sound == .silent,
+                categoryIdentifier: moment.prayer == .gunes ? nil : (offersKazaAction ? prayerWithKazaCategory : prayerCategory),
+                userInfo: moment.prayer == .gunes ? [:] : [prayerInfoKey: moment.prayer.rawValue, dayInfoKey: dayKey(for: moment.date)]
             ))
             if let reminder = reminder(for: moment, setting: setting, districtName: districtName, now: now) {
                 planned.append(reminder)
@@ -275,12 +301,24 @@ public struct NotificationScheduler: Sendable {
             content.title = notification.title
             content.body = notification.body
             content.sound = notification.isSilent ? nil : .default
+            if let category = notification.categoryIdentifier { content.categoryIdentifier = category }
+            content.userInfo = notification.userInfo
             var components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: notification.fireDate)
             components.calendar = calendar
             components.timeZone = calendar.timeZone
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             try await center.add(UNNotificationRequest(identifier: notification.identifier, content: content, trigger: trigger))
         }
+    }
+
+    /// Vakit bildirimlerindeki butonları kaydeder. Uygulama açılışında bir kez çağrılır.
+    public func registerCategories() {
+        let prayed = UNNotificationAction(identifier: NotificationPlanner.prayedAction, title: "Kıldım", options: [])
+        let kaza = UNNotificationAction(identifier: NotificationPlanner.kazaAction, title: "Bir kaza kıldım", options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: NotificationPlanner.prayerCategory, actions: [prayed], intentIdentifiers: []),
+            UNNotificationCategory(identifier: NotificationPlanner.prayerWithKazaCategory, actions: [prayed, kaza], intentIdentifiers: []),
+        ])
     }
 
     public func removeAll() async {

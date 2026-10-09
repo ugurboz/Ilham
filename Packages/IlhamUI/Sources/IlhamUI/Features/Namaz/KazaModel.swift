@@ -1,6 +1,7 @@
 import CoreKit
 import Foundation
 import Observation
+import PrayerTimesKit
 
 /// Kaza namazı ve orucu takibi. Veriler yalnızca cihazda (App Group) tutulur.
 ///
@@ -21,6 +22,18 @@ public struct KazaState: VersionedStorable, Equatable {
             case .aksam: "Akşam"
             case .yatsi: "Yatsı"
             case .vitir: "Vitir"
+            }
+        }
+
+        /// Vakit bildiriminden gelen vakit (güneş ezan vakti değildir).
+        public init?(prayer: Prayer) {
+            switch prayer {
+            case .imsak: self = .sabah
+            case .ogle: self = .ogle
+            case .ikindi: self = .ikindi
+            case .aksam: self = .aksam
+            case .yatsi: self = .yatsi
+            case .gunes: return nil
             }
         }
 
@@ -116,6 +129,8 @@ public final class KazaModel {
     public private(set) var state: KazaState
     @ObservationIgnored private let store: AppGroupStore
     @ObservationIgnored private let now: @Sendable () -> Date
+    /// Kurulum değişince (bildirimlerdeki "Bir kaza kıldım" butonu açılıp kapansın diye).
+    @ObservationIgnored var onSetUp: () -> Void = {}
 
     public init(store: AppGroupStore, now: @escaping @Sendable () -> Date = { Date() }) {
         self.store = store
@@ -143,6 +158,7 @@ public final class KazaModel {
             state.remainingFasts = max(0, fasts)
             state.isSetUp = true
         }
+        onSetUp()
     }
 
     public func pray(_ vakit: KazaState.Vakit) {
