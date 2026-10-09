@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7A1C0E5D2B9F4A6C8D3E1F21 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5D2B9F4A6C8D3E1F20 /* PrivacyInfo.xcprivacy */; };
 		162B474628266D51EAF8928F /* PrayerTimesKit in Frameworks */ = {isa = PBXBuildFile; productRef = BADD122EA82CC6F3BCAE8694 /* PrayerTimesKit */; };
 		1E3F355D8E29DA71FABC6681 /* NextPrayerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */; };
 		2BBFFFC82CA0B1A5C6F4CD45 /* CoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = 749876A1EE02F951538BDDD4 /* CoreKit */; };
@@ -49,6 +50,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7A1C0E5D2B9F4A6C8D3E1F20 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IlhamApp.swift; sourceTree = "<group>"; };
 		138C35DFE8CC95A5A04C312E /* Ilham.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Ilham.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1F43A71A37D5A256278A982D /* IlhamWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = IlhamWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -106,6 +108,7 @@
 				B14C48DFB57F5268F2F0EE40 /* IlhamWidgetsBundle.swift */,
 				DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */,
 				CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */,
+				7A1C0E5D2B9F4A6C8D3E1F20 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Widgets;
 			sourceTree = "<group>";
@@ -182,6 +185,7 @@
 			buildPhases = (
 				0E7DC8DA961C6BF4F3E809B4 /* Sources */,
 				D11CB597703B3D45B52376A9 /* Frameworks */,
+				7A1C0E5D2B9F4A6C8D3E1F22 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -235,6 +239,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		7A1C0E5D2B9F4A6C8D3E1F22 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A1C0E5D2B9F4A6C8D3E1F21 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5125388FF9440124DF9EDCD3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
