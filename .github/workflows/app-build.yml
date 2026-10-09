@@ -1,0 +1,30 @@
+name: App Build
+
+# Paket testleri uygulama hedefini, widget uzantısını ve proje dosyasını derlemez.
+# Bu iş, uygulamayı ve widget'ları imzasız olarak simülatör için derler.
+on:
+  pull_request:
+    paths: ['App/**', 'Widgets/**', 'Config/**', 'Ilham.xcodeproj/**', 'Packages/**', '.github/workflows/app-build.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: app-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode sürümü
+        run: xcodebuild -version
+      - name: Uygulama + widget derlemesi (simülatör, imzasız)
+        run: |
+          xcodebuild -project Ilham.xcodeproj -scheme Ilham \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath DerivedData build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Gizlilik manifestleri pakette mi
+        run: |
+          test -f DerivedData/Build/Products/Debug-iphonesimulator/Ilham.app/PrivacyInfo.xcprivacy
+          test -f DerivedData/Build/Products/Debug-iphonesimulator/Ilham.app/PlugIns/IlhamWidgets.appex/PrivacyInfo.xcprivacy
