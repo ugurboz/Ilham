@@ -1,0 +1,257 @@
+import ContentKit
+import CoreKit
+import Foundation
+import Observation
+import PrayerTimesKit
+
+/// Uygulamanın tek durum kaynağı. Görünümler incedir; veri, bildirim ve konum kararları buradadır.
+@MainActor
+@Observable
+public final class AppModel {
+    /// Uygulama öne geldiğinde en az bu kadar süre geçtiyse yeniden ağdan yenilenir.
+    static let activationRefreshInterval: TimeInterval = 30 * 60
+    /// Bu günden az veri kaldıysa "internete bağlanın" uyarısı gösterilir.
+    public static let staleDaysThreshold = 5
+
+    public let repository: PrayerDataRepository
+    public let zikirmatik: ZikirmatikModel
+    public let favorites: FavoritesModel
+    public let dailyGoal: DailyGoalModel
+    public let collections: CollectionsModel
+
+    @ObservationIgnored let notificationScheduling: any NotificationScheduling
+    @ObservationIgnored let now: @Sendable () -> Date
+    @ObservationIgnored private var locationResolverStorage: (any LocationResolving)?
+    @ObservationIgnored var lastLocationCheck: Date?
+    @ObservationIgnored var isFollowingLocation = false
+    @ObservationIgnored private var refreshTask: Task<Bool, Never>?
+    /// Devam eden yenilemenin `force` ile başlatılıp başlatılmadığı.
+    @ObservationIgnored private var refreshTaskIsForced = false
+    /// Süren ağ işlemi (yenileme/ilçe değişimi) sayısı; `isRefreshing` bundan türetilir.
+    @ObservationIgnored private var activeOperations = 0 {
+        didSet { isRefreshing = activeOperations > 0 }
+    }
+    /// Bildirim kurulumlarını sıraya sokan zincirin son halkası.
+    @ObservationIgnored var notificationTask: Task<Void, Never>?
+    /// İlçe seçimlerini sıraya sokan zincirin son halkası.
+    @ObservationIgnored var selectionTask: Task<DistrictSelectionOutcome, Never>?
+    /// Her ilçe isteğinde artar; yalnızca en son istenen seçimin sonucu uygulanır.
+    @ObservationIgnored var selectionGeneration = 0
+    @ObservationIgnored private var hasStarted = false
+    @ObservationIgnored var lastRefreshAttempt: Date?
+    @ObservationIgnored var lastNotificationDecision: NotificationDecision?
+    /// Henüz tablosu inmemiş ilçenin adını gösterebilmek için seçilen son ilçe.
+    @ObservationIgnored var lastSelectedDistrict: DistrictCatalog.District?
+
+    public private(set) var displayState: PrayerDisplayState = .noData
+    public private(set) var selection: DistrictSelection = .fallback
+    public private(set) var districtName = "İstanbul"
+    public private(set) var cityName: String?
+    public private(set) var isRefreshing = false
+    /// Son yenileme hatası (engelleyici değil; önbellekteki vakitler gösterilmeye devam eder).
+    public internal(set) var refreshErrorMessage: String?
+    public internal(set) var notificationPreferences: NotificationPreferences
+    public internal(set) var notificationAuthorization: NotificationAuthorization = .notDetermined
+    public internal(set) var locationState: LocationRequestState = .idle
+    public var isOnboardingPresented: Bool
+    /// Günün içeriği için kayıtlar (ör. `ContentLibrary` yüklendiğinde app tarafından atanır).
+    public var contentItems: [ContentItem]
+    /// "Bugün" kartlarında ve widget'ta gösterilecek içeriğin kaynağı (bkz. `AppModel+Content`).
+    public internal(set) var contentDisplayPreference: ContentDisplayPreference
+    /// Görünüm tercihi (Sistem / Açık / Koyu).
+    public internal(set) var theme: AppTheme
+    /// Koyu görünümün rengi (Lacivert / Antrasit).
+    public internal(set) var darkPalette: DarkPalette
+
+    var store: AppGroupStore { repository.store }
+
+    public convenience init(
+        repository: PrayerDataRepository = PrayerDataRepository(),
+        notifications: NotificationScheduler = NotificationScheduler()
+    ) {
+        self.init(repository: repository, notificationScheduling: notifications)
+    }
+
+    /// Bağımlılıkların tamamen enjekte edildiği kurucu (testler ve önizlemeler).
+    public init(
+        repository: PrayerDataRepository,
+        notificationScheduling: any NotificationScheduling,
+        locationResolver: (any LocationResolving)? = nil,
+        contentItems: [ContentItem] = [],
+        now: @escaping @Sendable () -> Date = { Date() }
+    ) {
+        self.repository = repository
+        self.notificationScheduling = notificationScheduling
+        self.locationResolverStorage = locationResolver
+        self.contentItems = contentItems
+        self.now = now
+        let store = repository.store
+        zikirmatik = ZikirmatikModel(store: store)
+        favorites = FavoritesModel(store: store, now: now)
+        dailyGoal = DailyGoalModel(store: store, now: now)
+        collections = CollectionsModel(store: store)
+        notificationPreferences = NotificationPreferences.load(from: store)
+        contentDisplayPreference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
+        let appearance = store.load(AppearanceState.self, from: AppearanceState.fileName)
+        theme = appearance?.theme ?? .system
+        let palette = appearance?.darkPalette ?? .navy
+        darkPalette = palette
+        DarkPalette.current = palette
+        let onboarding = store.load(OnboardingState.self, from: OnboardingState.fileName)
+        isOnboardingPresented = !(onboarding?.completed ?? false)
+        reloadLocalState()
+        // Hedef tamamlanınca bugünkü akşam hatırlatması kaldırılsın.
+        dailyGoal.onChange = { [weak self] in Task { await self?.rescheduleNotifications() } }
+    }
+
+    // MARK: - Yaşam döngüsü
+
+    /// İlk açılış: seed'i kurar, yerel durumu okur, bildirimleri kurar ve ağdan yeniler. Tekrar çağrılırsa bir şey yapmaz.
+    public func start() async {
+        guard !hasStarted else { return }
+        hasStarted = true
+        _ = await repository.installSeedIfNeeded()
+        reloadLocalState()
+        notificationAuthorization = await notificationScheduling.authorizationStatus()
+        await rescheduleNotifications()
+        await refresh()
+        await followLocationIfNeeded()
+    }
+
+    /// Uygulama öne geldiğinde: gün değişmiş, izin değişmiş olabilir; gerekiyorsa ağdan yenile.
+    public func sceneBecameActive() async {
+        guard hasStarted else { return } // ilk açılışı `start()` yönetir
+        reloadLocalState()
+        notificationAuthorization = await notificationScheduling.authorizationStatus()
+        await rescheduleNotifications()
+        if shouldRefreshOnActivation { await refresh() }
+        await followLocationIfNeeded()
+    }
+
+    /// `BGAppRefreshTask` için: yenile + bildirimleri yeniden kur. Başarıyı döner.
+    public func performBackgroundRefresh() async -> Bool {
+        _ = await repository.installSeedIfNeeded()
+        notificationAuthorization = await notificationScheduling.authorizationStatus()
+        return await refresh()
+    }
+
+    var shouldRefreshOnActivation: Bool {
+        if case .noData = displayState { return true }
+        guard let last = lastRefreshAttempt else { return true }
+        return now().timeIntervalSince(last) >= Self.activationRefreshInterval
+    }
+
+    // MARK: - Veri
+
+    /// Ağdan yeniler. Aynı anda gelen çağrılar tek bir isteği paylaşır; ancak `force` istenmiş ve
+    /// süren yenileme zorlamalı değilse, o bittikten sonra zorlamalı bir yenileme daha yapılır.
+    @discardableResult
+    public func refresh(force: Bool = false) async -> Bool {
+        if let inFlight = refreshTask {
+            let inFlightIsForced = refreshTaskIsForced
+            let result = await inFlight.value
+            if refreshTask == inFlight { refreshTask = nil }
+            guard force, !inFlightIsForced else { return result }
+            return await refresh(force: true)
+        }
+        let task = Task { await performRefresh(force: force) }
+        refreshTask = task
+        refreshTaskIsForced = force
+        let result = await task.value
+        if refreshTask == task { refreshTask = nil }
+        return result
+    }
+
+    /// Ağ işlemi sürerken `isRefreshing` açık kalır (iç içe/çakışan işlemler sayılır).
+    func beginNetworkActivity() { activeOperations += 1 }
+    func endNetworkActivity() { activeOperations -= 1 }
+
+    private func performRefresh(force: Bool) async -> Bool {
+        beginNetworkActivity()
+        defer { endNetworkActivity() }
+        lastRefreshAttempt = now()
+        let success: Bool
+        do {
+            _ = try await repository.refresh(force: force)
+            refreshErrorMessage = nil
+            success = true
+        } catch {
+            refreshErrorMessage = Self.message(for: error)
+            success = false
+        }
+        reloadLocalState()
+        await rescheduleNotifications()
+        return success
+    }
+
+    /// Diskteki seçim ve tabloyu yeniden okur (widget/arka plan değiştirmiş olabilir).
+    /// Önbellekteki tablo seçili ilçeye ait değilse (eski ilçe) vakitleri yeni adla göstermez; veri yok sayılır.
+    func reloadLocalState() {
+        selection = repository.selection
+        let state = repository.displayState(at: now())
+        if case let .ready(timetable, _, _) = state, timetable.districtId != selection.districtId {
+            displayState = .noData
+        } else {
+            displayState = state
+        }
+        if let timetable = repository.cachedTimetable, timetable.districtId == selection.districtId {
+            apply(district: timetable.displayDistrict)
+        } else if let district = lastSelectedDistrict, district.id == selection.districtId {
+            apply(district: district)
+        } else if selection.districtId == DistrictSelection.istanbulDistrictId {
+            districtName = "İstanbul"
+            cityName = nil
+        } else {
+            districtName = "Seçili ilçe"
+            cityName = nil
+        }
+    }
+
+    private func apply(district: DistrictCatalog.District) {
+        districtName = district.displayName
+        cityName = district.subtitle
+    }
+
+    /// Bugün için kalan gün sayısı az mı (veri yenilenemezse vakitler yakında bitecek)?
+    public var isDataStale: Bool {
+        if case let .ready(_, _, daysLeft) = displayState { return daysLeft < Self.staleDaysThreshold }
+        return false
+    }
+
+    static func message(for error: any Error) -> String {
+        if error is URLError {
+            return "İnternet bağlantısı yok. Kayıtlı vakitler gösteriliyor."
+        }
+        if case PrayerDataError.badStatus = error {
+            return "Sunucuya şu an ulaşılamıyor. Kayıtlı vakitler gösteriliyor."
+        }
+        return "Vakitler güncellenemedi. Kayıtlı vakitler gösteriliyor."
+    }
+
+    // MARK: - Katalog
+
+    /// İlçe kataloğu (önbellekte yoksa indirir).
+    public func loadCatalog() async throws -> DistrictCatalog {
+        try await repository.catalog()
+    }
+
+    // MARK: - Tanıtım
+
+    /// Tanıtımı kapatır, bayrağı kaydeder ve bildirim iznini ister.
+    public func completeOnboarding() async {
+        try? store.save(OnboardingState(completed: true), to: OnboardingState.fileName)
+        isOnboardingPresented = false
+        if notificationAuthorization == .notDetermined {
+            await requestNotificationPermission()
+        }
+    }
+
+    // MARK: - Konum
+
+    var locationResolver: any LocationResolving {
+        if let locationResolverStorage { return locationResolverStorage }
+        let resolver = LocationDistrictResolver()
+        locationResolverStorage = resolver
+        return resolver
+    }
+}

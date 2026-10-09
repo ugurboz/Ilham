@@ -1,0 +1,368 @@
+import CoreKit
+import CryptoKit
+import Foundation
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
+
+/// Ağ erişimi soyutlaması (testlerde sahte istemci verilir).
+public protocol HTTPClient: Sendable {
+    func get(_ url: URL) async throws -> Data
+}
+
+public struct URLSessionHTTPClient: HTTPClient {
+    public init() {}
+
+    public func get(_ url: URL) async throws -> Data {
+        var request = URLRequest(url: url)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.timeoutInterval = 20
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else { throw PrayerDataError.badStatus(status) }
+        return data
+    }
+}
+
+public enum PrayerDataError: Error, Equatable {
+    case badStatus(Int)
+    case unsupportedSchema(Int)
+    case integrityCheckFailed
+    case invalidTimetable(String)
+}
+
+public enum RefreshOutcome: Sendable, Equatable {
+    case updated
+    case unchanged
+    case maintenance(message: String?)
+}
+
+/// UI ve widget'ın göstereceği durum. Tek kaynaktan türetilir ki ikisi hiç ayrışmasın.
+public enum PrayerDisplayState: Sendable {
+    /// Gösterilecek vakit var. `daysLeft` küçükse "güncellemek için internete bağlanın" uyarısı gösterilebilir.
+    case ready(DistrictTimetable, PrayerSchedule, daysLeft: Int)
+    /// Kill-switch açık: vakit gösterilmez.
+    case maintenance(message: String?)
+    /// Veri bitti veya hiç yok.
+    case noData
+}
+
+/// Vakit verisinin tek kapısı. CDN'den manifest ve ilçe tablosunu indirir, doğrular, App Group'a yazar.
+///
+/// Okuma fonksiyonları `nonisolated`dır: widget ve UI ağ beklemeden, eşzamanlı olarak yerel önbelleği okur.
+public actor PrayerDataRepository {
+    /// Veri adresi. App/widget Info.plist'inde `IlhamDataBaseURL` varsa o kullanılır (ör. kendi alan adına veya
+    /// başka bir CDN'e geçişte kod değişmeden); yoksa GitHub Pages yayını.
+    public static let defaultBaseURL: URL = {
+        if let value = Bundle.main.object(forInfoDictionaryKey: "IlhamDataBaseURL") as? String,
+           let url = URL(string: value.hasSuffix("/") ? value : value + "/"), url.scheme == "https" {
+            return url
+        }
+        return fallbackBaseURL
+    }()
+
+    static let fallbackBaseURL = URL(string: "https://ugurboz.github.io/Ilham/v1/")!
+    /// Bundle'daki İstanbul seed verisinin adı (ilk açılış, internet yokken).
+    static let seedResource = "seed-9541"
+
+    public nonisolated let store: AppGroupStore
+    private let client: any HTTPClient
+    private let baseURL: URL
+
+    private struct CachedCatalog: VersionedStorable {
+        static let currentSchemaVersion = 1
+        static let fileName = "catalog-cache.json"
+        let sha256: String
+        let catalog: DistrictCatalog
+    }
+
+    public init(
+        store: AppGroupStore = AppGroupStore(),
+        client: any HTTPClient = URLSessionHTTPClient(),
+        baseURL: URL = PrayerDataRepository.defaultBaseURL
+    ) {
+        self.store = store
+        self.client = client
+        self.baseURL = baseURL
+    }
+
+    // MARK: - Yerel okuma
+
+    public nonisolated var selection: DistrictSelection {
+        store.load(DistrictSelection.self, from: DistrictSelection.fileName) ?? .fallback
+    }
+
+    public nonisolated var cachedTimetable: DistrictTimetable? {
+        store.load(DistrictTimetable.self, from: DistrictTimetable.fileName)
+    }
+
+    public nonisolated var cachedManifest: DataManifest? {
+        store.load(DataManifest.self, from: DataManifest.fileName)
+    }
+
+    public nonisolated var cachedCatalog: DistrictCatalog? {
+        store.load(CachedCatalog.self, from: CachedCatalog.fileName)?.catalog
+    }
+
+    public nonisolated func displayState(at now: Date = Date()) -> PrayerDisplayState {
+        if let killSwitch = cachedManifest?.killSwitch, killSwitch.enabled {
+            return .maintenance(message: killSwitch.message)
+        }
+        // Başka bir süreç (widget/uygulama) seçimi değiştirmiş olabilir: başka ilçenin vakitleri asla gösterilmez.
+        guard let timetable = cachedTimetable, timetable.districtId == selection.districtId else { return .noData }
+        let schedule = PrayerSchedule(timetable: timetable)
+        guard schedule.next(after: now) != nil else { return .noData }
+        return .ready(timetable, schedule, daysLeft: schedule.remainingDays(after: now))
+    }
+
+    // MARK: - Seçim
+
+    /// Yeni ilçenin tablosunu indirip doğrular, ancak başarılı olursa seçimi değiştirir.
+    /// Çevrimdışıyken hata fırlatır ve mevcut ilçe/tablo olduğu gibi kalır (kullanıcı vakitsiz kalmaz).
+    /// Ağ işlemleri sıralıdır: arka arkaya seçimlerde en son istenen kazanır.
+    public func switchDistrict(to newSelection: DistrictSelection) async throws {
+        await acquire()
+        defer { release() }
+        let manifest = try await fetchManifest()
+        let timetable = try await downloadTimetable(districtId: newSelection.districtId, manifest: manifest)
+        try store.save(timetable, to: DistrictTimetable.fileName)
+        try store.save(newSelection, to: DistrictSelection.fileName)
+        try store.save(manifest, to: DataManifest.fileName)
+        reloadWidgets()
+    }
+
+    /// İlçe seçimini ağsız kaydeder; ilçe değiştiyse eski tablo silinir. Mümkünse `switchDistrict(to:)` tercih edin.
+    public func select(_ newSelection: DistrictSelection) throws {
+        let previous = selection
+        try store.save(newSelection, to: DistrictSelection.fileName)
+        if previous.districtId != newSelection.districtId, cachedTimetable?.districtId != newSelection.districtId {
+            try store.remove(DistrictTimetable.fileName)
+            installSeedIfNeeded()
+        }
+    }
+
+    /// Hiç veri yoksa ve seçili ilçe İstanbul ise bundle'daki seed tabloyu yazar (ilk açılış, çevrimdışı).
+    @discardableResult
+    public func installSeedIfNeeded() -> Bool {
+        guard cachedTimetable == nil,
+              selection.districtId == DistrictSelection.istanbulDistrictId,
+              let url = Bundle.module.url(forResource: Self.seedResource, withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let seed = try? Self.decodeTimetable(data, expectedDistrictId: DistrictSelection.istanbulDistrictId)
+        else { return false }
+        try? store.save(seed, to: DistrictTimetable.fileName)
+        return true
+    }
+
+    // MARK: - Ağ
+
+    /// Manifest'i indirir; kill-switch kapalıysa ve veri değiştiyse seçili ilçenin tablosunu günceller.
+    ///
+    /// Manifest yalnızca tablo başarıyla kaydedildikten sonra yazılır; aksi halde yarıda kalan bir indirme
+    /// yeni `dataVersion`'ı "zaten güncel" sanıp sonraki yenilemeleri atlatırdı.
+    public func refresh(force: Bool = false) async throws -> RefreshOutcome {
+        await acquire()
+        defer { release() }
+        let previousManifest = cachedManifest
+        let manifest = try await fetchManifest()
+
+        if manifest.killSwitch.enabled {
+            // Tablo indirilmedi: veri sürümü "işlendi" sayılmaz, kill-switch kalkınca yeni veri yine indirilir.
+            let unprocessed = previousManifest.map { manifest.keepingDataVersion(of: $0) } ?? manifest.withoutDataVersion()
+            try store.save(unprocessed, to: DataManifest.fileName)
+            reloadWidgets()
+            return .maintenance(message: manifest.killSwitch.message)
+        }
+
+        // Dini günler ilçeden bağımsızdır; indirilemezse önbellekteki (ya da tablodan hesaplanan) kullanılır.
+        try? await updateReligiousDays(manifest: manifest)
+
+        let districtId = selection.districtId
+        let killSwitchChanged = previousManifest?.killSwitch != manifest.killSwitch
+        let isCurrent = cachedTimetable?.districtId == districtId && previousManifest?.dataVersion == manifest.dataVersion
+        if !force, isCurrent {
+            try store.save(manifest, to: DataManifest.fileName) // kontrol zamanını tazeler
+            if killSwitchChanged { reloadWidgets() }
+            return .unchanged
+        }
+
+        let timetable: DistrictTimetable
+        do {
+            timetable = try await downloadTimetable(districtId: districtId, manifest: manifest)
+        } catch {
+            // Kill-switch durumu yine de güncel olsun; eski dataVersion korunsun ki sonraki deneme tabloyu tekrar indirsin.
+            if killSwitchChanged, let previousManifest {
+                try? store.save(manifest.keepingDataVersion(of: previousManifest), to: DataManifest.fileName)
+                reloadWidgets()
+            }
+            throw error
+        }
+        // İndirme sürerken başka süreç (uygulama ↔ widget) ilçeyi değiştirdiyse eski ilçenin tablosu yazılmaz.
+        guard selection.districtId == districtId else { return .unchanged }
+        try store.save(Self.keepingYesterday(timetable, from: cachedTimetable), to: DistrictTimetable.fileName)
+        try store.save(manifest, to: DataManifest.fileName)
+        reloadWidgets()
+        return .updated
+    }
+
+    /// Önbellekteki manifest en son ne zaman sunucuyla doğrulandı (widget'ın kill-switch kontrolü için).
+    public nonisolated var manifestCheckedAt: Date? {
+        store.loadEntry(DataManifest.self, from: DataManifest.fileName)?.savedAt
+    }
+
+    /// Uygulamaya gömülü katalog (`data-pipeline/make_catalog_seed.py`): CDN'e ulaşılamazken de il/ilçe listesi
+    /// ve konumdan eşleştirme çalışsın diye. Yalnızca adlar içerir; vakit tablosu yine indirilir.
+    public static let bundledCatalog: DistrictCatalog? = {
+        guard let url = Bundle.module.url(forResource: "catalog-seed", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? decoder.decode(DistrictCatalog.self, from: data)
+    }()
+
+    /// İlçe kataloğu: önce CDN (güncel), olmazsa önbellek, o da yoksa uygulamaya gömülü katalog.
+    public func catalog() async throws -> DistrictCatalog {
+        do {
+            return try await remoteCatalog()
+        } catch {
+            if let cached = cachedCatalog { return cached }
+            if let bundled = Self.bundledCatalog { return bundled }
+            throw error
+        }
+    }
+
+    /// Manifest'teki SHA-256 değişmediyse önbellekten döner.
+    /// CDN'de manifest ve katalog kısa süre farklı sürümde olabilir; uyuşmazlıkta manifest bir kez yeniden alınır.
+    private func remoteCatalog() async throws -> DistrictCatalog {
+        let manifest: DataManifest
+        if let cached = cachedManifest { manifest = cached } else { manifest = try await fetchManifest() }
+        if let cached = store.load(CachedCatalog.self, from: CachedCatalog.fileName), cached.sha256 == manifest.catalogSha256 {
+            return cached.catalog
+        }
+        do {
+            return try await downloadCatalog(manifest: manifest)
+        } catch PrayerDataError.integrityCheckFailed {
+            return try await downloadCatalog(manifest: try await fetchManifest())
+        }
+    }
+
+    private func downloadCatalog(manifest: DataManifest) async throws -> DistrictCatalog {
+        let data = try await client.get(url(manifest.catalogPath))
+        guard Self.sha256(data) == manifest.catalogSha256 else { throw PrayerDataError.integrityCheckFailed }
+        let catalog = try Self.decoder.decode(DistrictCatalog.self, from: data)
+        try store.save(CachedCatalog(sha256: manifest.catalogSha256, catalog: catalog), to: CachedCatalog.fileName)
+        return catalog
+    }
+
+    /// Önbellekteki dini günler (veri hattının yayınladığı, kontrol edilmiş liste). Hiç indirilmediyse `nil`;
+    /// çağıran vakit tablosundaki hicri tarihten hesaplamaya düşer.
+    public nonisolated var cachedReligiousDays: [ReligiousDayOccurrence]? {
+        store.load(CachedReligiousDays.self, from: CachedReligiousDays.fileName)?.occurrences
+    }
+
+    private func updateReligiousDays(manifest: DataManifest) async throws {
+        guard let path = manifest.religiousDaysPath, let sha = manifest.religiousDaysSha256 else { return }
+        if store.load(CachedReligiousDays.self, from: CachedReligiousDays.fileName)?.sha256 == sha { return }
+        let data = try await client.get(url(path))
+        guard Self.sha256(data) == sha else { throw PrayerDataError.integrityCheckFailed }
+        let document = try Self.decoder.decode(ReligiousDaysDocument.self, from: data)
+        guard document.schemaVersion == ReligiousDaysDocument.currentSchemaVersion else {
+            throw PrayerDataError.unsupportedSchema(document.schemaVersion)
+        }
+        let entries = document.days.map { CachedReligiousDays.Entry(date: $0.date, day: $0.day) }
+        try store.save(CachedReligiousDays(sha256: sha, days: entries), to: CachedReligiousDays.fileName)
+    }
+
+    private func downloadTimetable(districtId: Int, manifest: DataManifest) async throws -> DistrictTimetable {
+        let data = try await client.get(url(manifest.timetablePath(for: districtId)))
+        return try Self.decodeTimetable(data, expectedDistrictId: districtId)
+    }
+
+    // MARK: - Sıralama
+
+    // Aktör yeniden girişlidir (await noktalarında başka çağrı araya girer). Ağ işlemlerini sırayla çalıştırmak
+    // için basit bir asenkron kilit: refresh ile switchDistrict birbirinin seçim/tablo okumasını bozamaz.
+    private var isBusy = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    private func acquire() async {
+        if isBusy {
+            await withCheckedContinuation { waiters.append($0) }
+        } else {
+            isBusy = true
+        }
+    }
+
+    private func release() {
+        if waiters.isEmpty {
+            isBusy = false
+        } else {
+            waiters.removeFirst().resume()
+        }
+    }
+
+    private func fetchManifest() async throws -> DataManifest {
+        let data = try await client.get(url("manifest.json"))
+        let manifest = try Self.decoder.decode(DataManifest.self, from: data)
+        guard manifest.schemaVersion == DataManifest.currentSchemaVersion else {
+            throw PrayerDataError.unsupportedSchema(manifest.schemaVersion)
+        }
+        return manifest
+    }
+
+    private func url(_ path: String) -> URL {
+        baseURL.appendingPathComponent(path, isDirectory: false)
+    }
+
+    private nonisolated func reloadWidgets() {
+        #if canImport(WidgetKit) && !os(macOS)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
+    }
+
+    // MARK: - Çözümleme ve doğrulama
+
+    static let decoder: JSONDecoder = {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }()
+
+    /// Yeni tablo bugünden başlıyorsa, aynı ilçenin önbellekteki tablosunda bulunan bir önceki gün başa eklenir:
+    /// gece yarısından imsaka kadar "şu anki vakit" dünün yatsısıdır (vakit kartındaki ilerleme bununla çizilir).
+    static func keepingYesterday(_ new: DistrictTimetable, from cached: DistrictTimetable?) -> DistrictTimetable {
+        guard let cached, cached.districtId == new.districtId, let first = new.days.first,
+              let firstDate = PrayerSchedule.makeDate(day: first.date, time: "12:00", timeZone: first.timeZone)
+        else { return new }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = first.timeZone
+        let parts = calendar.dateComponents([.year, .month, .day], from: firstDate.addingTimeInterval(-86_400))
+        let yesterday = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        guard let carried = cached.days.first(where: { $0.date == yesterday }) else { return new }
+        return DistrictTimetable(districtId: new.districtId, districtName: new.districtName, cityId: new.cityId,
+                                 cityName: new.cityName, countryId: new.countryId, source: new.source,
+                                 generatedAt: new.generatedAt, days: [carried] + new.days)
+    }
+
+    static func sha256(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Sunucudan gelen tabloyu çözer ve uygulama tarafında ikinci kez doğrular (sunucu hattına körü körüne güvenilmez).
+    static func decodeTimetable(_ data: Data, expectedDistrictId: Int) throws -> DistrictTimetable {
+        let timetable = try decoder.decode(DistrictTimetable.self, from: data)
+        guard timetable.districtId == expectedDistrictId else {
+            throw PrayerDataError.invalidTimetable("ilçe uyuşmuyor: \(timetable.districtId)")
+        }
+        guard !timetable.days.isEmpty else { throw PrayerDataError.invalidTimetable("gün yok") }
+        for day in timetable.days {
+            let dates = Prayer.allCases.map { PrayerSchedule.makeDate(day: day, prayer: $0) }
+            let parsed = dates.compactMap { $0 }
+            guard parsed.count == Prayer.allCases.count else {
+                throw PrayerDataError.invalidTimetable("\(day.date): okunamayan saat")
+            }
+            guard zip(parsed, parsed.dropFirst()).allSatisfy({ $0 < $1 }) else {
+                throw PrayerDataError.invalidTimetable("\(day.date): vakit sırası bozuk")
+            }
+        }
+        return timetable
+    }
+}

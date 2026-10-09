@@ -1,0 +1,266 @@
+import CoreKit
+import PrayerTimesKit
+import SwiftUI
+import WidgetKit
+
+/// Sıradaki vakit ve geri sayım. Veri App Group'taki önbellekten okunur; geri sayımı sistem çizer.
+struct NextPrayerWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "NextPrayerWidget", provider: NextPrayerProvider()) { entry in
+            NextPrayerWidgetView(entry: entry)
+                .containerBackground(for: .widget) { WidgetBackground() }
+        }
+        .configurationDisplayName("Sonraki Vakit")
+        .description("Bir sonraki ezan vaktine kalan süre ve günün vakitleri.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline, .accessoryCircular])
+    }
+}
+
+struct NextPrayerEntry: TimelineEntry {
+    let snapshot: PrayerWidgetSnapshot
+    var date: Date { snapshot.date }
+}
+
+struct NextPrayerProvider: TimelineProvider {
+    func placeholder(in context: Context) -> NextPrayerEntry {
+        Self.makeEntries(repository: PrayerDataRepository(), now: .now).entries[0]
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (NextPrayerEntry) -> Void) {
+        completion(Self.makeEntries(repository: PrayerDataRepository(), now: .now).entries[0])
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<NextPrayerEntry>) -> Void) {
+        nonisolated(unsafe) let completion = completion
+        Task {
+            let repository = PrayerDataRepository()
+            await repository.installSeedIfNeeded()
+            // Uygulama uzun süre açılmasa da kill-switch ve yeni veri birkaç saat içinde widget'a ulaşsın.
+            // Manifest küçüktür; tablo yalnızca veri değiştiyse iner.
+            if Self.needsRefresh(repository: repository, now: .now) {
+                _ = try? await repository.refresh()
+            }
+            let (entries, reloadAt) = Self.makeEntries(repository: repository, now: .now)
+            completion(Timeline(entries: entries, policy: .after(reloadAt)))
+        }
+    }
+
+    static func needsRefresh(repository: PrayerDataRepository, now: Date) -> Bool {
+        guard case let .ready(_, _, daysLeft) = repository.displayState(at: now), daysLeft >= 3,
+              let checkedAt = repository.manifestCheckedAt else { return true }
+        return now.timeIntervalSince(checkedAt) > 3 * 60 * 60
+    }
+
+    static func makeEntries(repository: PrayerDataRepository, now: Date) -> (entries: [NextPrayerEntry], reloadAt: Date) {
+        let result = WidgetTimelinePlanner.entries(for: repository.displayState(at: now), now: now)
+        return (result.entries.map(NextPrayerEntry.init), result.reloadAt)
+    }
+}
+
+// MARK: - Görünümler
+
+struct NextPrayerWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: NextPrayerEntry
+
+    var body: some View {
+        switch entry.snapshot.status {
+        case let .ready(current, next, today):
+            switch family {
+            case .accessoryInline:
+                Text("\(next.prayer.displayName) \(Text(timerInterval: entry.date...next.date, countsDown: true))")
+            case .accessoryCircular:
+                CircularView(current: current, next: next, now: entry.date)
+            case .accessoryRectangular:
+                RectangularView(district: entry.snapshot.districtName, next: next, now: entry.date)
+            case .systemMedium:
+                MediumView(district: entry.snapshot.districtName, current: current, next: next, today: today, now: entry.date)
+            default:
+                SmallView(district: entry.snapshot.districtName, next: next, now: entry.date)
+            }
+        case let .maintenance(message):
+            MessageView(symbol: "wrench.and.screwdriver", text: message ?? "Vakitler geçici olarak gösterilemiyor.")
+        case .noData:
+            MessageView(symbol: "icloud.slash", text: "Vakitleri güncellemek için İlham'ı açın.")
+        }
+    }
+}
+
+private struct SmallView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let district: String?
+    let next: PrayerMoment
+    let now: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(district ?? "İlham", systemImage: "location.fill")
+                .font(.caption2)
+                .foregroundStyle(WidgetPalette.secondary(colorScheme))
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            Text(next.prayer.displayName)
+                .font(.headline)
+                .foregroundStyle(WidgetPalette.accent(colorScheme))
+            Text(timerInterval: now...next.date, countsDown: true)
+                .font(.system(.title, design: .serif, weight: .semibold))
+                .monospacedDigit()
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+            EzanCaption(moment: next)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct MediumView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let district: String?
+    let current: PrayerMoment?
+    let next: PrayerMoment
+    let today: DayTimes?
+    let now: Date
+
+    var body: some View {
+        HStack(spacing: 16) {
+            SmallView(district: district, next: next, now: now)
+            if let today {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let hijri = today.hijriDate {
+                        Text(hijri.formatted)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(WidgetPalette.accent(colorScheme))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .padding(.bottom, 2)
+                    }
+                    ForEach(Prayer.allCases, id: \.self) { prayer in
+                        HStack {
+                            Text(prayer.displayName)
+                            Spacer()
+                            Text(today.time(for: prayer)).monospacedDigit()
+                        }
+                        .font(.caption)
+                        .fontWeight(prayer == current?.prayer ? .bold : .regular)
+                        .foregroundStyle(prayer == current?.prayer ? WidgetPalette.accent(colorScheme) : .primary)
+                    }
+                }
+                .frame(maxWidth: 140)
+            }
+        }
+    }
+}
+
+private struct RectangularView: View {
+    let district: String?
+    let next: PrayerMoment
+    let now: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(next.prayer.displayName)
+                .font(.headline)
+                .widgetAccentable()
+            Text(timerInterval: now...next.date, countsDown: true)
+                .monospacedDigit()
+            EzanCaption(moment: next, district: district)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct CircularView: View {
+    let current: PrayerMoment?
+    let next: PrayerMoment
+    let now: Date
+
+    var body: some View {
+        let start = min(current?.date ?? now, now)
+        ProgressView(timerInterval: start...next.date, countsDown: true) {
+            Text(String(next.prayer.displayName.prefix(3)))
+        } currentValueLabel: {
+            Text(next.localTime).monospacedDigit()
+        }
+        .progressViewStyle(.circular)
+        .widgetAccentable()
+    }
+}
+
+/// Alt satır: "Öğle ezanı 12:58" — saat Diyanet tablosundaki yerel saattir.
+struct EzanCaption: View {
+    let moment: PrayerMoment
+    var district: String?
+
+    var body: some View {
+        Text(district.map { "\(moment.ezanCaption) · \($0)" } ?? moment.ezanCaption)
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+    }
+}
+
+private struct MessageView: View {
+    let symbol: String
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: symbol)
+            Text(text).font(.caption).multilineTextAlignment(.center)
+        }
+    }
+}
+
+/// Widget renkleri: uygulamanın paleti. Açıkta krem zemin ve deniz yeşili; koyuda uygulamada seçilen palet
+/// (Lacivert / Antrasit, App Group'taki `ilham.darkPalette`) ve altın vurgu.
+enum WidgetPalette {
+    static let gold = rgb(0xD4B06A)
+    static let green = rgb(0x1F7A6D)
+    static let nearWhite = rgb(0xF5F1E6)
+
+    static var isCharcoal: Bool {
+        UserDefaults(suiteName: AppGroup.identifier)?.string(forKey: "ilham.darkPalette") == "charcoal"
+    }
+
+    static func accent(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? gold : green
+    }
+
+    static func secondary(_ scheme: ColorScheme) -> Color {
+        guard scheme == .dark else { return .secondary }
+        return isCharcoal ? rgb(0xA3A7AF) : rgb(0xA9B4C2)
+    }
+
+    static func arabic(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? nearWhite : .primary
+    }
+
+    static func background(_ scheme: ColorScheme) -> [Color] {
+        guard scheme == .dark else { return [rgb(0xF6F4EF), rgb(0xEFEBE2)] }
+        return isCharcoal ? [rgb(0x17181B), rgb(0x1F2024)] : [rgb(0x0E1A2B), rgb(0x14263F)]
+    }
+
+    static func rgb(_ hex: UInt32) -> Color {
+        Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+/// Widget zemini: uygulamanın ekran zemini ve köşede hafif vurgu parıltısı (koyuda altın, açıkta yeşil).
+struct WidgetBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: WidgetPalette.background(colorScheme), startPoint: .top, endPoint: .bottom)
+            RadialGradient(
+                colors: [WidgetPalette.accent(colorScheme).opacity(colorScheme == .dark ? 0.14 : 0.10), .clear],
+                center: .topTrailing,
+                startRadius: 0,
+                endRadius: 220
+            )
+        }
+    }
+}

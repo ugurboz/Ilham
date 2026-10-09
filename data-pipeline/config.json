@@ -1,0 +1,23 @@
+{
+  "apiVersion": "v1",
+  "defaultDistrictId": 9541,
+  "countries": [
+    { "id": 2, "isoCode": "TR" }
+  ],
+  "killSwitch": {
+    "enabled": false,
+    "message": null
+  },
+  "sources": {
+    "catalog": "emushaf",
+    "primary": "diyanet",
+    "fallbacks": ["emushaf", "mtopal"],
+    "check": { "source": "emushaf", "sampleSize": 40, "maxMismatchRatio": 0.1 }
+  },
+  "minDaysAhead": 28,
+  "minCoverageDaysAlert": 15,
+  "minCommonDaysWithSecondary": 7,
+  "maxDailyShiftMinutes": 30,
+  "maxFailedDistrictRatio": 0.02,
+  "maxRewrittenDistrictRatio": 0.05
+}

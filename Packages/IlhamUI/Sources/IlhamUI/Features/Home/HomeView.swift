@@ -1,0 +1,152 @@
+import ContentKit
+import PrayerTimesKit
+import SwiftUI
+
+/// "Bugün" sekmesi (ana ekran): hat, ilçe ve tarihler, sıradaki vakit, günün vakitleri, özel gün ve günün ayeti.
+/// Sade tutulur; günün hadisi ve diğer içerik "İçerik" sekmesindedir.
+struct HomeView: View {
+    let model: AppModel
+    @State private var isPickerPresented = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                // Dakikada bir yeniden çizim: vakit geçişi ve gün dönümü için yeterli; saniyeleri Text(timerInterval:) sayar.
+                TimelineView(.everyMinute) { context in
+                    VStack(spacing: 18) {
+                        CalligraphyHeader()
+                        header(now: context.date)
+                        banners
+                        content(now: context.date)
+                        LegalFooter()
+                    }
+                    .padding(.horizontal)
+                    .padding(.bottom)
+                }
+            }
+            .ilhamScreenBackground()
+            .refreshable { await model.refresh() }
+            #if os(iOS)
+            .toolbar(.hidden, for: .navigationBar)
+            #endif
+            .sheet(isPresented: $isPickerPresented) {
+                DistrictPickerView(model: model)
+            }
+        }
+    }
+
+    private func header(now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                isPickerPresented = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "location.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(IlhamColor.accent)
+                    Text(model.districtName)
+                        .font(.system(.title, design: .serif).weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(IlhamColor.secondaryText)
+                }
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("İlçe: \(model.districtName)")
+            .accessibilityHint("İlçeyi değiştirmek için dokunun")
+
+            let dates = dateTexts(now: now)
+            Text(dates.gregorian)
+                .font(IlhamTypography.caption)
+                .foregroundStyle(IlhamColor.secondaryText)
+            if let hijri = dates.hijri {
+                Text(hijri)
+                    .font(IlhamTypography.caption.weight(.semibold))
+                    .foregroundStyle(IlhamColor.accent)
+                    .accessibilityLabel("Hicri tarih: \(hijri)")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var banners: some View {
+        if let message = model.refreshErrorMessage {
+            StatusBanner(kind: .info, title: "Güncellenemedi", message: message)
+        }
+        if case let .ready(_, _, daysLeft) = model.displayState, model.isDataStale {
+            StatusBanner(
+                kind: .warning,
+                title: "Vakit verisi azalıyor",
+                message: daysLeft > 0
+                    ? "Kayıtlı vakitler \(daysLeft) gün sonra bitiyor. Güncellemek için internete bağlanın."
+                    : "Kayıtlı vakitler bugün bitiyor. Güncellemek için internete bağlanın."
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func content(now: Date) -> some View {
+        switch model.displayState {
+        case let .ready(_, schedule, _):
+            let snapshot = TimesSnapshot(schedule: schedule, now: now)
+            if let next = snapshot.next {
+                HeroPrayerCard(
+                    next: next,
+                    current: snapshot.current,
+                    currentStart: schedule.currentStart(at: now)?.date,
+                    timeText: snapshot.timeText(for: next),
+                    currentTimeText: snapshot.current.map(snapshot.timeText(for:)),
+                    now: now
+                )
+                if !snapshot.rows.isEmpty {
+                    PrayerStrip(rows: snapshot.rows, next: snapshot.nextToday)
+                }
+            } else {
+                noData
+            }
+            let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
+            if !religious.isEmpty {
+                ReligiousDayCard(summary: religious, contentItems: model.contentItems)
+            }
+        case let .maintenance(message):
+            StatusBanner(
+                kind: .danger,
+                title: "Bakım çalışması",
+                message: message ?? "Vakitler geçici olarak gösterilemiyor. Lütfen daha sonra tekrar deneyin."
+            )
+        case .noData:
+            noData
+        }
+        if let verse = model.dailySelection(on: now).verse {
+            ContentCard(
+                item: verse,
+                isFavorite: model.favorites.isFavorite(verse.id),
+                onToggleFavorite: { model.favorites.toggle(verse.id) },
+                collections: model.collections
+            )
+        }
+    }
+
+    private var noData: some View {
+        NoDataCard(isRefreshing: model.isRefreshing) {
+            Task { await model.refresh(force: true) }
+        }
+    }
+
+    private func dateTexts(now: Date) -> (gregorian: String, hijri: String?) {
+        if case let .ready(_, schedule, _) = model.displayState {
+            let snapshot = TimesSnapshot(schedule: schedule, now: now)
+            return (snapshot.gregorianDateText(for: now), snapshot.today?.hijriDate?.formatted)
+        }
+        return (now.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: TimesSnapshot.locale)), nil)
+    }
+}
+
+#Preview("Bugün") {
+    let model = PreviewSupport.makeModel()
+    return HomeView(model: model)
+        .task { await model.start() }
+}

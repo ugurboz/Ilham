@@ -1,0 +1,243 @@
+# "Günün Hadisi" için seçilmiş hadis referansları — build_hadiths.py girdisi.
+#
+# Biçim: satır başına bir referans, "kitap:numara". Kitaplar: bukhari (Sahîh-i Buhârî), muslim (Sahîh-i Müslim).
+# Numara, fawazahmed0/hadith-api edisyonlarındaki "hadithnumber" alanıdır (sabit commit, bkz. build_hadiths.py):
+#   - bukhari: yaygın Buhârî numarasıyla aynıdır (örn. bukhari:13 = Buhârî, 13).
+#   - muslim: kaynağın kendi sıra numarasıdır; uygulamada görünen atıf Fuâd Abdülbâkî numarasıdır
+#     (kaynaktaki "arabicnumber"; örn. muslim:6543 -> arabicnumber 2564.03 -> "Müslim, 2564").
+# '#' sonrası yorumdur. Sıra önemsizdir; çıktı kitap ve numara sırasına göre dizilir. Tekrar hatadır.
+# Burada yalnızca referans bulunur; hiçbir hadis metni elle yazılmaz, Arapça ve Türkçe metin kaynaktan indirilir.
+#
+# Seçim ilkesi (2026-10-08):
+# - Yalnızca sahih kaynaklar: Buhârî ve Müslim.
+# - Aday havuzu programla süzüldü: Türkçe metin ≲ 300 karakter; editör notu/sayfa numarası/işaretleme kalıntısı
+#   yok; yarım kalmamış; uzun râvi zinciri (isnad) taşımıyor; fıkhî ayrıntı, savaş/ceza/hukuk bağlamı ve
+#   bağlamından koparılınca yanlış anlaşılabilecek konular (kölelik, kadın-erkek hükümleri, fiten vb.) dışarıda.
+# - Adaylar tek tek okunup seçildi: kısa, kendi başına anlaşılır, yaygın bilinen; ahlak (merhamet, doğruluk,
+#   öfke, haya, komşu, akraba), ibadet ve zikir, dua, sadaka/infak, tevbe ve ümit, Peygamber'in şemaili.
+# - Elenenler: Türkçe çevirisi Arapçaya uymayanlar (örn. bukhari:11, bukhari:6390), OCR/yazım hatası
+#   belirgin olanlar, aynı hadisin tekrarları.
+# - Müslim'deki Türkçe metin her hadiste uzun isnadla başladığından ve OCR hataları yoğun olduğundan Müslim'den
+#   yalnızca temiz ve çok bilinen az sayıda hadis alındı (bunlar 300 karakteri aşar; script uyarır).
+# - Script kaynakta hadisin ardına eklenmiş "Diğer tahric / Tekrar / Fethu'l-Bari Açıklaması" notlarını keser;
+#   kalan metin cümle sonuyla bitmezse derleme durur.
+
+bukhari:1
+bukhari:9
+bukhari:10
+bukhari:13
+bukhari:15
+bukhari:28
+bukhari:38
+bukhari:42
+bukhari:55
+bukhari:426
+bukhari:445
+bukhari:646
+bukhari:662
+bukhari:676
+bukhari:703
+bukhari:709
+bukhari:887
+bukhari:1042
+bukhari:1130
+bukhari:1145
+bukhari:1152
+bukhari:1190
+bukhari:1388
+bukhari:1409
+bukhari:1417
+bukhari:1424
+bukhari:1426
+bukhari:1434
+bukhari:1442
+bukhari:1480
+bukhari:1671
+bukhari:1899
+bukhari:1901
+bukhari:1947
+bukhari:2074
+bukhari:2076
+bukhari:2087
+bukhari:2320
+bukhari:2400
+bukhari:2444
+bukhari:2446
+bukhari:2447
+bukhari:2457
+bukhari:2472
+bukhari:2528
+bukhari:2557
+bukhari:2566
+bukhari:2568
+bukhari:2585
+bukhari:2591
+bukhari:2595
+bukhari:2682
+bukhari:2692
+bukhari:2697
+bukhari:2714
+bukhari:2736
+bukhari:2994
+bukhari:3019
+bukhari:3257
+bukhari:3318
+bukhari:3336
+bukhari:3390
+bukhari:3417
+bukhari:3461
+bukhari:3549
+bukhari:3559
+bukhari:3561
+bukhari:3822
+bukhari:3922
+bukhari:5009
+bukhari:5028
+bukhari:5377
+bukhari:5409
+bukhari:5431
+bukhari:5448
+bukhari:5640
+bukhari:5645
+bukhari:5744
+bukhari:5755
+bukhari:5984
+bukhari:5985
+bukhari:6012
+bukhari:6014
+bukhari:6021
+bukhari:6038
+bukhari:6046
+bukhari:6056
+bukhari:6102
+bukhari:6114
+bukhari:6116
+bukhari:6125
+bukhari:6136
+bukhari:6170
+bukhari:6209
+bukhari:6232
+bukhari:6338
+bukhari:6340
+bukhari:6405
+bukhari:6407
+bukhari:6412
+bukhari:6416
+bukhari:6423
+bukhari:6424
+bukhari:6436
+bukhari:6446
+bukhari:6464
+bukhari:6472
+bukhari:6474
+bukhari:6477
+bukhari:6508
+bukhari:6575
+bukhari:6579
+bukhari:6637
+bukhari:6853
+bukhari:6941
+bukhari:6993
+bukhari:7179
+bukhari:7202
+bukhari:7376
+bukhari:7474
+bukhari:7498
+bukhari:7505
+bukhari:7537
+bukhari:7544
+bukhari:7551
+bukhari:7563
+
+# muslim:1477  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:2411  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:2554  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6018  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6523  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6526  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6543  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6563  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6577  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6592  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6598  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6673  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6829  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6841  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:6953  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+# muslim:7440  # çıkarıldı: uzun isnad, OCR hataları, en yüksek telif riski (Davudoğlu tercümesi)
+bukhari:11
+bukhari:17
+bukhari:44
+bukhari:82
+bukhari:90
+bukhari:418
+bukhari:528
+bukhari:651
+bukhari:929
+bukhari:1039
+bukhari:1238
+bukhari:1248
+bukhari:1298
+bukhari:1385
+bukhari:1396
+bukhari:1419
+bukhari:1430
+bukhari:1479
+bukhari:1865
+bukhari:1923
+bukhari:2015
+bukhari:2067
+bukhari:2072
+bukhari:2078
+bukhari:2576
+bukhari:2605
+bukhari:2609
+bukhari:2611
+bukhari:2886
+bukhari:3118
+bukhari:3202
+bukhari:3216
+bukhari:3240
+bukhari:3249
+bukhari:3277
+bukhari:3289
+bukhari:3412
+bukhari:3413
+bukhari:3425
+bukhari:3443
+bukhari:3469
+bukhari:3484
+bukhari:3656
+bukhari:3802
+bukhari:3805
+bukhari:4563
+bukhari:4686
+bukhari:4959
+bukhari:4967
+bukhari:5173
+bukhari:5642
+bukhari:5644
+bukhari:5784
+bukhari:5789
+bukhari:5973
+bukhari:6000
+bukhari:6005
+bukhari:6011
+bukhari:6060
+bukhari:6064
+bukhari:6077
+bukhari:6094
+bukhari:6198
+bukhari:6201
+bukhari:6224
+bukhari:6359
+bukhari:6381
+bukhari:6465
+bukhari:6563
+bukhari:6569
+bukhari:6581
+bukhari:6644
+bukhari:6994
+bukhari:7204
+bukhari:7255
+bukhari:7394

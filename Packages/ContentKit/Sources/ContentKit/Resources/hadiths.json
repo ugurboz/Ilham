@@ -1,0 +1,1622 @@
+{
+ "version": 1,
+ "notice": "Türkçe hadis metinleri Sahîh-i Buhârî'nin Mehmed Sofuoğlu tercümesinden izinle alınmıştır; Arapça metin fawazahmed0/hadith-api (commit df57907be352, Unlicense). Ayrıntılar: CONTENT_LICENSES.md",
+ "items": [
+  {
+   "id": "h-bukhari-1",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا الْحُمَيْدِيُّ عَبْدُ اللَّهِ بْنُ الزُّبَيْرِ ، قَالَ : حَدَّثَنَا سُفْيَانُ ، قَالَ : حَدَّثَنَا يَحْيَى بْنُ سَعِيدٍ الْأَنْصَارِيُّ ، قَالَ : أَخْبَرَنِي مُحَمَّدُ بْنُ إِبْرَاهِيمَ التَّيْمِيُّ ، أَنَّهُ سَمِعَ عَلْقَمَةَ بْنَ وَقَّاصٍ اللَّيْثِيَّ ، يَقُولُ : سَمِعْتُ عُمَرَ بْنَ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ عَلَى الْمِنْبَرِ، قَالَ : سَمِعْتُ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، يَقُولُ : \" إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا، فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ",
+   "turkish": "Umer ibn el-Hattâb (R) şöyle demiştir: Ben Rasûlullah (S)'dan işittim, şöyle buyuruyordu: \"Ameller ancak niyetlere göredir. Herkesin niyet ettiği ne ise, eline geçecek olan şey ancak odur. Artık her kim nail olacağı bir dünyâ (malı) veya nikâh edeceği bir kadından dolayı hicret etmiş ise, onun hicreti (Allah'ın ve Rasûlü'nün rızâsına değil), hicret etmiş olduğu şeyedir.\"",
+   "reference": "Buhârî, 1",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-9",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مُحَمَّدٍ، قَالَ حَدَّثَنَا أَبُو عَامِرٍ الْعَقَدِيُّ، قَالَ حَدَّثَنَا سُلَيْمَانُ بْنُ بِلاَلٍ، عَنْ عَبْدِ اللَّهِ بْنِ دِينَارٍ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ الإِيمَانُ بِضْعٌ وَسِتُّونَ شُعْبَةً، وَالْحَيَاءُ شُعْبَةٌ مِنَ الإِيمَانِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S): \"Îmân altmıştan fazla şu'bedir. Haya da îmândan bir şu'bedir\" buyurmuştur.",
+   "reference": "Buhârî, 9",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-10",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ بْنُ أَبِي إِيَاسٍ، قَالَ حَدَّثَنَا شُعْبَةُ، عَنْ عَبْدِ اللَّهِ بْنِ أَبِي السَّفَرِ، وَإِسْمَاعِيلَ، عَنِ الشَّعْبِيِّ، عَنْ عَبْدِ اللَّهِ بْنِ عَمْرٍو ـ رضى الله عنهما ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللَّهُ عَنْهُ ‏\"‏‏.‏ قَالَ أَبُو عَبْدِ اللَّهِ وَقَالَ أَبُو مُعَاوِيَةَ حَدَّثَنَا دَاوُدُ عَنْ عَامِرٍ قَالَ سَمِعْتُ عَبْدَ اللَّهِ عَنِ النَّبِيِّ صلى الله عليه وسلم‏.‏ وَقَالَ عَبْدُ الأَعْلَى عَنْ دَاوُدَ عَنْ عَامِرٍ عَنْ عَبْدِ اللَّهِ عَنِ النَّبِيِّ صلى الله عليه وسلم‏.‏",
+   "turkish": "Abdullah ibn Amr (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Müslüman dilinden, elinden müslümânların selâmette kaldığı kimsedir. Muhacir de Allah'ın nehy ettiğini terk edendir.\"",
+   "reference": "Buhârî, 10",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-11",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سَعِيدُ بْنُ يَحْيَى بْنِ سَعِيدٍ الْقُرَشِيِّ، قَالَ حَدَّثَنَا أَبِي قَالَ، حَدَّثَنَا أَبُو بُرْدَةَ بْنُ عَبْدِ اللَّهِ بْنِ أَبِي بُرْدَةَ، عَنْ أَبِي بُرْدَةَ، عَنْ أَبِي مُوسَى ـ رضى الله عنه ـ قَالَ قَالُوا يَا رَسُولَ اللَّهِ أَىُّ الإِسْلاَمِ أَفْضَلُ قَالَ ‏ \"‏ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ ‏\"‏‏.‏",
+   "turkish": "Ebû Mûsâ (R) şöyle demiştir: Yâ Rasûlallah! Müslümanların hangisi efdaldır? diye sordular. Rasûlullah (S): \"Müslümanlar, dilinden ve elinden selâmette kalandır\" buyurdu.",
+   "reference": "Buhârî, 11",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-13",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسَدَّدٌ، قَالَ حَدَّثَنَا يَحْيَى، عَنْ شُعْبَةَ، عَنْ قَتَادَةَ، عَنْ أَنَسٍ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم‏.‏ وَعَنْ حُسَيْنٍ الْمُعَلِّمِ، قَالَ حَدَّثَنَا قَتَادَةُ، عَنْ أَنَسٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ ‏\"‏‏.‏",
+   "turkish": "Enes (R) şöyle demiştir: Peygamber (S): \"Hiçbiriniz, kendiniz için arzû ettiğinizi kardeşiniz için arzû etmedikçe, (kemâliyle) îmân etmiş olmaz\" buyurdu.",
+   "reference": "Buhârî, 13",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-15",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا يَعْقُوبُ بْنُ إِبْرَاهِيمَ، قَالَ حَدَّثَنَا ابْنُ عُلَيَّةَ، عَنْ عَبْدِ الْعَزِيزِ بْنِ صُهَيْبٍ، عَنْ أَنَسٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم ح وَحَدَّثَنَا آدَمُ، قَالَ حَدَّثَنَا شُعْبَةُ، عَنْ قَتَادَةَ، عَنْ أَنَسٍ، قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى أَكُونَ أَحَبَّ إِلَيْهِ مِنْ وَالِدِهِ وَوَلَدِهِ وَالنَّاسِ أَجْمَعِينَ ‏\"‏‏.‏",
+   "turkish": "Enes (R) şöyle demiştir: Peygamber (S) şöyle buyurdu: \"Hiçbiriniz ben ona babasından da, evlâdından da, bütün insanlardan da sevgili olmadıkça (kemâliyle) îmân etmiş olmaz.\"",
+   "reference": "Buhârî, 15",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-17",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو الْوَلِيدِ، قَالَ حَدَّثَنَا شُعْبَةُ، قَالَ أَخْبَرَنِي عَبْدُ اللَّهِ بْنُ عَبْدِ اللَّهِ بْنِ جَبْرٍ، قَالَ سَمِعْتُ أَنَسًا، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ آيَةُ الإِيمَانِ حُبُّ الأَنْصَارِ، وَآيَةُ النِّفَاقِ بُغْضُ الأَنْصَارِ ‏\"‏‏.‏",
+   "turkish": "Enes (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Kâmil îmânın alâmeti Ensâr'ı sevmek, münafıklığın alâmeti de Ensâr'a buğz etmektir.\"",
+   "reference": "Buhârî, 17",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-28",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا قُتَيْبَةُ، قَالَ حَدَّثَنَا اللَّيْثُ، عَنْ يَزِيدَ بْنِ أَبِي حَبِيبٍ، عَنْ أَبِي الْخَيْرِ، عَنْ عَبْدِ اللَّهِ بْنِ عَمْرٍو، أَنَّ رَجُلاً، سَأَلَ رَسُولَ اللَّهِ صلى الله عليه وسلم أَىُّ الإِسْلاَمِ خَيْرٌ قَالَ ‏ \"‏ تُطْعِمُ الطَّعَامَ، وَتَقْرَأُ السَّلاَمَ عَلَى مَنْ عَرَفْتَ وَمَنْ لَمْ تَعْرِفْ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Amr (R) şöyle demiştir: Bir kimse Rasûlullah'a: İslâm'ın en hayırlısı hangisidir? diye sordu. Rasûlullah (S): \"Yiyecek yedirmen, tanıdığına ve tanımadığına selâm vermendir\" buyurdu.",
+   "reference": "Buhârî, 28",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-38",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا ابْنُ سَلاَمٍ، قَالَ أَخْبَرَنَا مُحَمَّدُ بْنُ فُضَيْلٍ، قَالَ حَدَّثَنَا يَحْيَى بْنُ سَعِيدٍ، عَنْ أَبِي سَلَمَةَ، عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Her kim ramazân orucunu, îmânı sebebiyle ve mükâfatını yalnız Allah'tan umarak tutarsa, kendi lehine, geçmiş günâhları mağfiret olunur.\"",
+   "reference": "Buhârî, 38",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-42",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِسْحَاقُ بْنُ مَنْصُورٍ، قَالَ حَدَّثَنَا عَبْدُ الرَّزَّاقِ، قَالَ أَخْبَرَنَا مَعْمَرٌ، عَنْ هَمَّامٍ، عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ إِذَا أَحْسَنَ أَحَدُكُمْ إِسْلاَمَهُ، فَكُلُّ حَسَنَةٍ يَعْمَلُهَا تُكْتَبُ لَهُ بِعَشْرِ أَمْثَالِهَا إِلَى سَبْعِمِائَةِ ضِعْفٍ، وَكُلُّ سَيِّئَةٍ يَعْمَلُهَا تُكْتَبُ لَهُ بِمِثْلِهَا ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Biriniz İslâm'a girişini güzel yaparsa, yapacağı her bir hasene, kendisi lehine on mislinden yedi yüz katına kadar büyük derecelerle yazılır; yapacağı her bir seyyie ise, ancak kendi misli ile yazılır.\"",
+   "reference": "Buhârî, 42",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-44",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسْلِمُ بْنُ إِبْرَاهِيمَ، قَالَ حَدَّثَنَا هِشَامٌ، قَالَ حَدَّثَنَا قَتَادَةُ، عَنْ أَنَسٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏\"‏ يَخْرُجُ مِنَ النَّارِ مَنْ قَالَ لاَ إِلَهَ إِلاَّ اللَّهُ، وَفِي قَلْبِهِ وَزْنُ شَعِيرَةٍ مِنْ خَيْرٍ، وَيَخْرُجُ مِنَ النَّارِ مَنْ قَالَ لاَ إِلَهَ إِلاَّ اللَّهُ، وَفِي قَلْبِهِ وَزْنُ بُرَّةٍ مِنْ خَيْرٍ، وَيَخْرُجُ مِنَ النَّارِ مَنْ قَالَ لاَ إِلَهَ إِلاَّ اللَّهُ، وَفِي قَلْبِهِ وَزْنُ ذَرَّةٍ مِنْ خَيْرٍ ‏\"‏‏.‏ قَالَ أَبُو عَبْدِ اللَّهِ قَالَ أَبَانُ حَدَّثَنَا قَتَادَةُ حَدَّثَنَا أَنَسٌ عَنِ النَّبِيِّ صلى الله عليه وسلم ‏\"‏ مِنْ إِيمَانٍ ‏\"‏‏.‏ مَكَانَ ‏\"‏ مِنْ خَيْرٍ ‏\"‏‏.‏",
+   "turkish": "Enes (R) şöyle demiştir: Peygamber (S) buyurdu ki: \"La ilahe ille'llâh deyip de kalbinde bir arpa ağırlığınca hayr (yânî îmân) bulunan kimse cehennemden çıkacaktır. La ilahe ille'llâh deyip de kalbinde bir buğday ağırlığınca hayr bulunan kimse cehennemden çıkacaktır. La ilahe ille'llâh deyip de kalbinde bir zerre ağırlığınca hayr bulunan kimse cehennemden çıkacaktır.\"",
+   "reference": "Buhârî, 44",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-55",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا حَجَّاجُ بْنُ مِنْهَالٍ، قَالَ حَدَّثَنَا شُعْبَةُ، قَالَ أَخْبَرَنِي عَدِيُّ بْنُ ثَابِتٍ، قَالَ سَمِعْتُ عَبْدَ اللَّهِ بْنَ يَزِيدَ، عَنْ أَبِي مَسْعُودٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ إِذَا أَنْفَقَ الرَّجُلُ عَلَى أَهْلِهِ يَحْتَسِبُهَا فَهُوَ لَهُ صَدَقَةٌ ‏\"‏‏.‏",
+   "turkish": "Ebû Mes'ûd (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Bir kimse ecrini yalnız Allah'tan umarak ailesine infâk ettiği zaman, onun bu nafakası kendisi lehine bir sadaka olur.\"",
+   "reference": "Buhârî, 55",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-82",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سَعِيدُ بْنُ عُفَيْرٍ، قَالَ حَدَّثَنِي اللَّيْثُ، قَالَ حَدَّثَنِي عُقَيْلٌ، عَنِ ابْنِ شِهَابٍ، عَنْ حَمْزَةَ بْنِ عَبْدِ اللَّهِ بْنِ عُمَرَ، أَنَّ ابْنَ عُمَرَ، قَالَ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏\"‏ بَيْنَا أَنَا نَائِمٌ أُتِيتُ بِقَدَحِ لَبَنٍ، فَشَرِبْتُ حَتَّى إِنِّي لأَرَى الرِّيَّ يَخْرُجُ فِي أَظْفَارِي، ثُمَّ أَعْطَيْتُ فَضْلِي عُمَرَ بْنَ الْخَطَّابِ ‏\"‏‏.‏ قَالُوا فَمَا أَوَّلْتَهُ يَا رَسُولَ اللَّهِ قَالَ ‏\"‏ الْعِلْمَ ‏\"‏‏.‏",
+   "turkish": "İbn Umer (R) şöyle demiştir: Rasûlullah(S)'tan işittim: \"Uykuda iken bana bir kadeh süt getirdiler. O kadar içtim ki, kanıklık te'sîrinin tâ tırnaklarımdan sızdığını hâlâ duyuyorum. İçtikten sonra artığımı Umer ibn Hattâb'a verdim\" buyuruyordu. Yâ Rasûlallah! Bunu ne ile yorumladın? diye sordular. \"İlim ile\" cevâbını verdi.",
+   "reference": "Buhârî, 82",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-90",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ كَثِيرٍ، قَالَ أَخْبَرَنَا سُفْيَانُ، عَنِ ابْنِ أَبِي خَالِدٍ، عَنْ قَيْسِ بْنِ أَبِي حَازِمٍ، عَنْ أَبِي مَسْعُودٍ الأَنْصَارِيِّ، قَالَ قَالَ رَجُلٌ يَا رَسُولَ اللَّهِ، لاَ أَكَادُ أُدْرِكُ الصَّلاَةَ مِمَّا يُطَوِّلُ بِنَا فُلاَنٌ، فَمَا رَأَيْتُ النَّبِيَّ صلى الله عليه وسلم فِي مَوْعِظَةٍ أَشَدَّ غَضَبًا مِنْ يَوْمِئِذٍ فَقَالَ ‏ \"‏ أَيُّهَا النَّاسُ، إِنَّكُمْ مُنَفِّرُونَ، فَمَنْ صَلَّى بِالنَّاسِ فَلْيُخَفِّفْ، فَإِنَّ فِيهِمُ الْمَرِيضَ وَالضَّعِيفَ وَذَا الْحَاجَةِ ‏\"‏‏.‏",
+   "turkish": "Ebû Mes'ûd (R) şöyle demiştir: Bir kimse geldi ve: Yâ Rasûlallah! Fulânca bize (namaz kıldırırken) o kadar uzatıyor ki, adetâ namazı terkedecek gibi oluyorum, dedi. Peygamber(S)'i hiçbir mev'ıza da o günkü kadar gadablı görmedim. Bu şikâyet üzerine Rasûlullah: \"Ey insanlar! Sizler nefret ettiricilersiniz. Her kim insanlara namaz kıldırırsa namazı hafifletsin. Çünkü cemâatin içinde hasta olanı, zayıf olanı ve iş güç sahibi olanı vardır\" buyurdu.",
+   "reference": "Buhârî, 90",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-418",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، قَالَ أَخْبَرَنَا مَالِكٌ، عَنْ أَبِي الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ هَلْ تَرَوْنَ قِبْلَتِي هَا هُنَا فَوَاللَّهِ مَا يَخْفَى عَلَىَّ خُشُوعُكُمْ وَلاَ رُكُوعُكُمْ، إِنِّي لأَرَاكُمْ مِنْ وَرَاءِ ظَهْرِي ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurmuştur: \"Siz, benim kıblem (yalnız) şurasıdır mı sanıyorsunuz? Allah'a yemîn ederim ki, sizin huşû'unuz ve rukû'unuz bana gizli olmaz. Ben sizleri elbette arkamdan da görüyorum.\"",
+   "reference": "Buhârî, 418",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-426",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سُلَيْمَانُ بْنُ حَرْبٍ، قَالَ حَدَّثَنَا شُعْبَةُ، عَنِ الأَشْعَثِ بْنِ سُلَيْمٍ، عَنْ أَبِيهِ، عَنْ مَسْرُوقٍ، عَنْ عَائِشَةَ، قَالَتْ كَانَ النَّبِيُّ صلى الله عليه وسلم يُحِبُّ التَّيَمُّنَ مَا اسْتَطَاعَ فِي شَأْنِهِ كُلِّهِ فِي طُهُورِهِ وَتَرَجُّلِهِ وَتَنَعُّلِهِ‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Peygamber (S) muktedir olduğu müddetçe her işinde, temizlik yapmasında, taranmasında, ayakkabı giymesinde sağdan başlamayı severdi.",
+   "reference": "Buhârî, 426",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-445",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، قَالَ أَخْبَرَنَا مَالِكٌ، عَنْ أَبِي الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ الْمَلاَئِكَةُ تُصَلِّي عَلَى أَحَدِكُمْ مَا دَامَ فِي مُصَلاَّهُ الَّذِي صَلَّى فِيهِ، مَا لَمْ يُحْدِثْ، تَقُولُ اللَّهُمَّ اغْفِرْ لَهُ اللَّهُمَّ ارْحَمْهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurmuştur: \"Şübhesiz herhangi biriniz namaz kılmış olduğu namaz yerinde abdestini bozmadan mevcûd bulunduğu müddetçe, melekler ona salât edip: Allâhumme'ğfir lehu, Allâhumme'rhamhu (= Yâ Allah onun günâhlarını mağfiret et ve ona merhamet eyle) derler.\"",
+   "reference": "Buhârî, 445",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-528",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِبْرَاهِيمُ بْنُ حَمْزَةَ، قَالَ حَدَّثَنِي ابْنُ أَبِي حَازِمٍ، وَالدَّرَاوَرْدِيُّ، عَنْ يَزِيدَ، عَنْ مُحَمَّدِ بْنِ إِبْرَاهِيمَ، عَنْ أَبِي سَلَمَةَ بْنِ عَبْدِ الرَّحْمَنِ، عَنْ أَبِي هُرَيْرَةَ، أَنَّهُ سَمِعَ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏\"‏ أَرَأَيْتُمْ لَوْ أَنَّ نَهَرًا بِبَابِ أَحَدِكُمْ، يَغْتَسِلُ فِيهِ كُلَّ يَوْمٍ خَمْسًا، مَا تَقُولُ ذَلِكَ يُبْقِي مِنْ دَرَنِهِ ‏\"‏‏.‏ قَالُوا لاَ يُبْقِي مِنْ دَرَنِهِ شَيْئًا‏.‏ قَالَ ‏\"‏ فَذَلِكَ مِثْلُ الصَّلَوَاتِ الْخَمْسِ، يَمْحُو اللَّهُ بِهَا الْخَطَايَا ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) Rasûlullah (S)'tan şöyle buyururken işitmiştir: \"Re'yinizi söyler misiniz: Birinizin kapısı önünde bir akarsu bulunsa, (ev sahibi) her günde beş defa onun içinde yaykansa, ne dersiniz? Bu yıkanma, onun kirinden pasından birşey bırakır mı?\" buyurdu. Sahâbîler: Hayır, bu onun kirinden hiçbir şey bırakmaz, dediler. Rasûlullah \"Beş (vakit) namaz da işte bunun gibidir. Onlarla Allah Taâlâ günâhları siler, mahveder\" buyurdu.",
+   "reference": "Buhârî, 528",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-646",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، أَخْبَرَنَا اللَّيْثُ، حَدَّثَنِي ابْنُ الْهَادِ، عَنْ عَبْدِ اللَّهِ بْنِ خَبَّابٍ، عَنْ أَبِي سَعِيدٍ الْخُدْرِيِّ، أَنَّهُ سَمِعَ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ صَلاَةُ الْجَمَاعَةِ تَفْضُلُ صَلاَةَ الْفَذِّ بِخَمْسٍ وَعِشْرِينَ دَرَجَةً ‏\"‏‏.‏",
+   "turkish": "Ebû Saîd (R) Peygamber (S)'den şöyle buyururken işitmiştir: \"Cemâatle kılınan namaz, yalnızın kıldığı namazdan yirmi beş derece faziletli olur.\"",
+   "reference": "Buhârî, 646",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-651",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ الْعَلاَءِ، قَالَ حَدَّثَنَا أَبُو أُسَامَةَ، عَنْ بُرَيْدِ بْنِ عَبْدِ اللَّهِ، عَنْ أَبِي بُرْدَةَ، عَنْ أَبِي مُوسَى، قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ أَعْظَمُ النَّاسِ أَجْرًا فِي الصَّلاَةِ أَبْعَدُهُمْ فَأَبْعَدُهُمْ مَمْشًى، وَالَّذِي يَنْتَظِرُ الصَّلاَةَ حَتَّى يُصَلِّيَهَا مَعَ الإِمَامِ أَعْظَمُ أَجْرًا مِنَ الَّذِي يُصَلِّي ثُمَّ يَنَامُ ‏\"‏‏.‏",
+   "turkish": "Ebû Mûsâ (R) şöyle demiştir: Peygamber (S) şöyle buyurdu: \"Namazdan dolayı insanların en büyük ecre hakk kazananı (cemâat mescidine) derece derece uzaktan yürüyüp gelenlerdir. İmâm ile beraber kılayım diye namazı bekleyen kimse de, hemen kılıp sonra yatıverenden daha büyük ecre nail olur.\"",
+   "reference": "Buhârî, 651",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-662",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَلِيُّ بْنُ عَبْدِ اللَّهِ، قَالَ حَدَّثَنَا يَزِيدُ بْنُ هَارُونَ، قَالَ أَخْبَرَنَا مُحَمَّدُ بْنُ مُطَرِّفٍ، عَنْ زَيْدِ بْنِ أَسْلَمَ، عَنْ عَطَاءِ بْنِ يَسَارٍ، عَنْ أَبِي هُرَيْرَةَ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ مَنْ غَدَا إِلَى الْمَسْجِدِ وَرَاحَ أَعَدَّ اللَّهُ لَهُ نُزُلَهُ مِنَ الْجَنَّةِ كُلَّمَا غَدَا أَوْ رَاحَ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Her kim (namaz için) mescide gider gelirse, her gidip geldikçe Allah ona cennetteki konağını hazırlar.\"",
+   "reference": "Buhârî, 662",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-676",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ، قَالَ حَدَّثَنَا شُعْبَةُ، قَالَ حَدَّثَنَا الْحَكَمُ، عَنْ إِبْرَاهِيمَ، عَنِ الأَسْوَدِ، قَالَ سَأَلْتُ عَائِشَةَ مَا كَانَ النَّبِيُّ صلى الله عليه وسلم يَصْنَعُ فِي بَيْتِهِ قَالَتْ كَانَ يَكُونُ فِي مِهْنَةِ أَهْلِهِ ـ تَعْنِي خِدْمَةَ أَهْلِهِ ـ فَإِذَا حَضَرَتِ الصَّلاَةُ خَرَجَ إِلَى الصَّلاَةِ‏.‏",
+   "turkish": "el-Esved şöyle demiştir: Ben Âişe'ye: Peygamber (S) evinde ne yapardı? diye sordum. Âişe: Kendi ailesinin işinde, yânî kendi evinin hizmetinde bulunurdu. Namaz vakti gelince de namaza çıkardı, dedi.",
+   "reference": "Buhârî, 676",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-703",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، قَالَ أَخْبَرَنَا مَالِكٌ، عَنْ أَبِي الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ إِذَا صَلَّى أَحَدُكُمْ لِلنَّاسِ فَلْيُخَفِّفْ، فَإِنَّ مِنْهُمُ الضَّعِيفَ وَالسَّقِيمَ وَالْكَبِيرَ، وَإِذَا صَلَّى أَحَدُكُمْ لِنَفْسِهِ فَلْيُطَوِّلْ مَا شَاءَ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S): \"Biriniz insanlara namaz kıldıracak olursa, hafif tutsun. Çünkü içlerinde zaîf olanı var, hasta olanı var, yaşlı olanı var. Kendi kendine namaz kıldığında ise (namazını) istediği kadar uzatsın\" buyurdu.",
+   "reference": "Buhârî, 703",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-709",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَلِيُّ بْنُ عَبْدِ اللَّهِ، قَالَ حَدَّثَنَا يَزِيدُ بْنُ زُرَيْعٍ، قَالَ حَدَّثَنَا سَعِيدٌ، قَالَ حَدَّثَنَا قَتَادَةُ، أَنَّ أَنَسَ بْنَ مَالِكٍ، حَدَّثَهُ أَنَّ النَّبِيَّ صلى الله عليه وسلم قَالَ ‏ \"‏ إِنِّي لأَدْخُلُ فِي الصَّلاَةِ وَأَنَا أُرِيدُ إِطَالَتَهَا، فَأَسْمَعُ بُكَاءَ الصَّبِيِّ، فَأَتَجَوَّزُ فِي صَلاَتِي مِمَّا أَعْلَمُ مِنْ شِدَّةِ وَجْدِ أُمِّهِ مِنْ بُكَائِهِ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Peygamber (S) şöyle buyurdu: \"Ben namazı uzatmak isteğiyle namaza giriyorum, derken bir çocuk ağlamasını işitiyorum; çocuğun ağlamasından anasının hissedeceği şiddetli üzüntüyü bilmekte olduğumdan, hemen namazımda hafifletme yapıyorum.\"",
+   "reference": "Buhârî, 709",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-887",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، قَالَ أَخْبَرَنَا مَالِكٌ، عَنْ أَبِي الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ لَوْلاَ أَنْ أَشُقَّ عَلَى أُمَّتِي ـ أَوْ عَلَى النَّاسِ ـ لأَمَرْتُهُمْ بِالسِّوَاكِ مَعَ كُلِّ صَلاَةٍ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S): \"Ümmetime -(diğer rivayete göre) yâhud insanlara- meşakkat vermem endîşesi olmayaydı, kendilerine her namaz kılarken misvak kullanmalarını emrederdim\" buyurdu.",
+   "reference": "Buhârî, 887",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-929",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ، قَالَ حَدَّثَنَا ابْنُ أَبِي ذِئْبٍ، عَنِ الزُّهْرِيِّ، عَنْ أَبِي عَبْدِ اللَّهِ الأَغَرِّ، عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ إِذَا كَانَ يَوْمُ الْجُمُعَةِ، وَقَفَتِ الْمَلاَئِكَةُ عَلَى باب الْمَسْجِدِ يَكْتُبُونَ الأَوَّلَ فَالأَوَّلَ، وَمَثَلُ الْمُهَجِّرِ كَمَثَلِ الَّذِي يُهْدِي بَدَنَةً، ثُمَّ كَالَّذِي يُهْدِي بَقَرَةً، ثُمَّ كَبْشًا، ثُمَّ دَجَاجَةً، ثُمَّ بَيْضَةً، فَإِذَا خَرَجَ الإِمَامُ طَوَوْا صُحُفَهُمْ، وَيَسْتَمِعُونَ الذِّكْرَ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurdu: \"Cumua günü olduğu zaman mescidin kapısı yanında melekler durur, gelenleri öncelik sırasıyle yazarlar. Erken gelenin meseli bir deve kurbân eden kimse gibidir. Ondan sonraki bir sığır kurbân eden gibi; ondan sonra bir koç kurbân eden gibi; ondan sonraki bir tavuk sadaka eden; sonra bir yumurta sadaka eden gibidir. İmâm hutbeye çıkınca melekler sahîfelerini dürüp zikri dinlerler.\"",
+   "reference": "Buhârî, 929",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1039",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ يُوسُفَ، قَالَ حَدَّثَنَا سُفْيَانُ، عَنْ عَبْدِ اللَّهِ بْنِ دِينَارٍ، عَنِ ابْنِ عُمَرَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مِفْتَاحُ الْغَيْبِ خَمْسٌ لاَ يَعْلَمُهَا إِلاَّ اللَّهُ لاَ يَعْلَمُ أَحَدٌ مَا يَكُونُ فِي غَدٍ، وَلاَ يَعْلَمُ أَحَدٌ مَا يَكُونُ فِي الأَرْحَامِ، وَلاَ تَعْلَمُ نَفْسٌ مَاذَا تَكْسِبُ غَدًا، وَمَا تَدْرِي نَفْسٌ بِأَىِّ أَرْضٍ تَمُوتُ، وَمَا يَدْرِي أَحَدٌ مَتَى يَجِيءُ الْمَطَرُ ‏\"‏‏.‏",
+   "turkish": "İbn Umer (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Gaybın anahtarı beştir ki, onları Allah'tan başkası bilemez: Yarın ne olacağını hiçbir kimse bilemez. Rahimlerde olacak şeyi hiçbir kimse bilemez. Hiçbir nefs yarın (hayr ve şerr) ne kazanacağını bilemez. Keza hiçbir nefs hangi arzda öleceğini bilemez. Hiçbir kimse de yağmurun ne zaman geleceğini bilemez.\"",
+   "reference": "Buhârî, 1039",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1042",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَصْبَغُ، قَالَ أَخْبَرَنِي ابْنُ وَهْبٍ، قَالَ أَخْبَرَنِي عَمْرٌو، عَنْ عَبْدِ الرَّحْمَنِ بْنِ الْقَاسِمِ، حَدَّثَهُ عَنْ أَبِيهِ، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ أَنَّهُ كَانَ يُخْبِرُ عَنِ النَّبِيِّ صلى الله عليه وسلم‏.‏ ‏ \"‏ إِنَّ الشَّمْسَ وَالْقَمَرَ لاَ يَخْسِفَانِ لِمَوْتِ أَحَدٍ وَلاَ لِحَيَاتِهِ، وَلَكِنَّهُمَا آيَتَانِ مِنْ آيَاتِ اللَّهِ، فَإِذَا رَأَيْتُمُوهَا فَصَلُّوا ‏\"‏‏.‏",
+   "turkish": "İbn Umer (R), Peygamber (S)'den şöyle buyurduğunu haber verir dururdu: \"Şübhesiz güneş ile ay hiçbir kimsenin ölümünden, ve de hayâtından dolayı tutulmazlar; lâkin bunlar, Allah'ın âyetlerinden iki âyettirler. Siz bunların tutulduklarını görünce hemen namaza durun.\"",
+   "reference": "Buhârî, 1042",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1130",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو نُعَيْمٍ، قَالَ حَدَّثَنَا مِسْعَرٌ، عَنْ زِيَادٍ، قَالَ سَمِعْتُ الْمُغِيرَةَ ـ رضى الله عنه ـ يَقُولُ إِنْ كَانَ النَّبِيُّ صلى الله عليه وسلم لَيَقُومُ لِيُصَلِّيَ حَتَّى تَرِمُ قَدَمَاهُ أَوْ سَاقَاهُ، فَيُقَالُ لَهُ فَيَقُولُ ‏ \"‏ أَفَلاَ أَكُونُ عَبْدًا شَكُورًا ‏\"‏‏.‏",
+   "turkish": "el-Mugîre (R) şöyle demiştir: Peygamber (S, gece) namaz kılmak için iki ayağı yâhud iki baldırı şişinceye kadar ayakta dururdu. Kendisine (niçin bu kadar meşekkatle ibâdet yapıyorsun?) denilirdi de, Peygamber (S): \"Ben çok şükreder bir kul olmayayım mı?\" diye cevâb verirdi.",
+   "reference": "Buhârî, 1130",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1145",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مَسْلَمَةَ، عَنْ مَالِكٍ، عَنِ ابْنِ شِهَابٍ، عَنْ أَبِي سَلَمَةَ، وَأَبِي عَبْدِ اللَّهِ الأَغَرِّ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ يَنْزِلُ رَبُّنَا تَبَارَكَ وَتَعَالَى كُلَّ لَيْلَةٍ إِلَى السَّمَاءِ الدُّنْيَا حِينَ يَبْقَى ثُلُثُ اللَّيْلِ الآخِرُ يَقُولُ مَنْ يَدْعُونِي فَأَسْتَجِيبَ لَهُ مَنْ يَسْأَلُنِي فَأُعْطِيَهُ مَنْ يَسْتَغْفِرُنِي فَأَغْفِرَ لَهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle demiştir: \"Gecenin son üçte biri kaldığı zaman Mübarek ve Âlî olan Rabb'ımız (keyfiyetini bilmediğimiz bir hâlde) her gece dünyâ semâya iner ve: Bana kim dua eder ki onun duasına icabet edeyim! Benden kim bir hacet ister ki ona dileğini vereyim! Benden kim mağfiret diler ki onun için mağfiret edeyim! buyurur.\"",
+   "reference": "Buhârî, 1145",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1152",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبَّاسُ بْنُ الْحُسَيْنِ، حَدَّثَنَا مُبَشِّرٌ، عَنِ الأَوْزَاعِيِّ،‏.‏ وَحَدَّثَنِي مُحَمَّدُ بْنُ مُقَاتِلٍ أَبُو الْحَسَنِ، قَالَ أَخْبَرَنَا عَبْدُ اللَّهِ، أَخْبَرَنَا الأَوْزَاعِيُّ، قَالَ حَدَّثَنِي يَحْيَى بْنُ أَبِي كَثِيرٍ، قَالَ حَدَّثَنِي أَبُو سَلَمَةَ بْنُ عَبْدِ الرَّحْمَنِ، قَالَ حَدَّثَنِي عَبْدُ اللَّهِ بْنُ عَمْرِو بْنِ الْعَاصِ ـ رضى الله عنهما ـ قَالَ قَالَ لِي رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ يَا عَبْدَ اللَّهِ، لاَ تَكُنْ مِثْلَ فُلاَنٍ، كَانَ يَقُومُ اللَّيْلَ فَتَرَكَ قِيَامَ اللَّيْلِ ‏\"‏‏.‏ وَقَالَ هِشَامٌ حَدَّثَنَا ابْنُ أَبِي الْعِشْرِينَ، حَدَّثَنَا الأَوْزَاعِيُّ، قَالَ حَدَّثَنِي يَحْيَى، عَنْ عُمَرَ بْنِ الْحَكَمِ بْنِ ثَوْبَانَ، قَالَ حَدَّثَنِي أَبُو سَلَمَةَ، مِثْلَهُ‏.‏ وَتَابَعَهُ عَمْرُو بْنُ أَبِي سَلَمَةَ عَنِ الأَوْزَاعِيِّ،‏.‏",
+   "turkish": "Abdullah ibn Amr ibni'l-Âs (R) şöyle demiştir: Rasûlullah (S) bana: \"Yâ Abdullah! Sen fulân kimse gibi olma. O, geceden bir kısmında namaza kalkar idi; sonra gece namazını terketti\" buyurdu.",
+   "reference": "Buhârî, 1152",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1190",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، قَالَ أَخْبَرَنَا مَالِكٌ، عَنْ زَيْدِ بْنِ رَبَاحٍ، وَعُبَيْدِ اللَّهِ بْنِ أَبِي عَبْدِ اللَّهِ الأَغَرِّ، عَنْ أَبِي عَبْدِ اللَّهِ الأَغَرِّ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ النَّبِيَّ صلى الله عليه وسلم قَالَ ‏ \"‏ صَلاَةٌ فِي مَسْجِدِي هَذَا خَيْرٌ مِنْ أَلْفِ صَلاَةٍ فِيمَا سِوَاهُ إِلاَّ الْمَسْجِدَ الْحَرَامَ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S): \"Benim şu (Medîne) Mescidimde kılınan bir namaz, (Mekke'deki) Harem Mescidi müstesna olmak üzere, başka mescidlerde kılınan bin namazdan hayırlıdır\" buyurdu.",
+   "reference": "Buhârî, 1190",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1238",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عُمَرُ بْنُ حَفْصٍ، حَدَّثَنَا أَبِي، حَدَّثَنَا الأَعْمَشُ، حَدَّثَنَا شَقِيقٌ، عَنْ عَبْدِ اللَّهِ ـ رضى الله عنه ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَنْ مَاتَ يُشْرِكُ بِاللَّهِ شَيْئًا دَخَلَ النَّارَ ‏\"‏‏.‏ وَقُلْتُ أَنَا مَنْ مَاتَ لاَ يُشْرِكُ بِاللَّهِ شَيْئًا دَخَلَ الْجَنَّةَ‏.‏",
+   "turkish": "Abdullah ibn Mes'ûd (R) şöyle demiştir: Rasûlullah (S): \"Allah'a bir şeyi ortak sayarak ölen kimse cehenneme girer\" buyurdu. Ben de: Allah'a hiçbir şeyi ortak kılmayarak ölen kimse cennete girer, dedim.",
+   "reference": "Buhârî, 1238",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1248",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو مَعْمَرٍ، حَدَّثَنَا عَبْدُ الْوَارِثِ، حَدَّثَنَا عَبْدُ الْعَزِيزِ، عَنْ أَنَسٍ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ مَا مِنَ النَّاسِ مِنْ مُسْلِمٍ يُتَوَفَّى لَهُ ثَلاَثٌ لَمْ يَبْلُغُوا الْحِنْثَ، إِلاَّ أَدْخَلَهُ اللَّهُ الْجَنَّةَ بِفَضْلِ رَحْمَتِهِ إِيَّاهُمْ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Henüz ergenlik çağına ulaşmadan üç çocuğu ölen insanlardan hiçbir müslümân yoktur ki, illâ Allah o müslümânı, bu çocuklara ihsan ettiği geniş rahmeti ile cennete girdirmiş olmasın.\"",
+   "reference": "Buhârî, 1248",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1298",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عُمَرُ بْنُ حَفْصٍ، حَدَّثَنَا أَبِي، حَدَّثَنَا الأَعْمَشُ، عَنْ عَبْدِ اللَّهِ بْنِ مُرَّةَ، عَنْ مَسْرُوقٍ، عَنْ عَبْدِ اللَّهِ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ لَيْسَ مِنَّا مَنْ ضَرَبَ الْخُدُودَ، وَشَقَّ الْجُيُوبَ، وَدَعَا بِدَعْوَى الْجَاهِلِيَّةِ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Mes'ûd (R) şöyle demiştir: Peygamber (S): \"Yanakları döven, yakaları yırtan ve Câhiliyyet çağırışı ile bağırıp çağıran bizden değildir\" buyurdu.",
+   "reference": "Buhârî, 1298",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1385",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ، حَدَّثَنَا ابْنُ أَبِي ذِئْبٍ، عَنِ الزُّهْرِيِّ، عَنْ أَبِي سَلَمَةَ بْنِ عَبْدِ الرَّحْمَنِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ كُلُّ مَوْلُودٍ يُولَدُ عَلَى الْفِطْرَةِ، فَأَبَوَاهُ يُهَوِّدَانِهِ أَوْ يُنَصِّرَانِهِ أَوْ يُمَجِّسَانِهِ، كَمَثَلِ الْبَهِيمَةِ تُنْتَجُ الْبَهِيمَةَ، هَلْ تَرَى فِيهَا جَدْعَاءَ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurdu: \"Her doğurulan çocuk, fıtrat üzere doğurulur. Sonra anası ile babası onu Yahudi yaparlar, yâhud Nasrânî yaparlar, yâhud Mecûsî yaparlar. Hayvan yavrusunun eksiksiz tam bir hayvan yavrusu sıfatında doğurulması gibi. Sen o hayvan yavrusu içinde kulağı, dudağı, burnu, ayağı kesik olanını hiç görür müsün?\"",
+   "reference": "Buhârî, 1385",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1388",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سَعِيدُ بْنُ أَبِي مَرْيَمَ، حَدَّثَنَا مُحَمَّدُ بْنُ جَعْفَرٍ، قَالَ أَخْبَرَنِي هِشَامٌ، عَنْ أَبِيهِ، عَنْ عَائِشَةَ ـ رضى الله عنها ـ‏.‏ أَنَّ رَجُلاً، قَالَ لِلنَّبِيِّ صلى الله عليه وسلم إِنَّ أُمِّي افْتُلِتَتْ نَفْسُهَا، وَأَظُنُّهَا لَوْ تَكَلَّمَتْ تَصَدَّقَتْ، فَهَلْ لَهَا أَجْرٌ إِنْ تَصَدَّقْتُ عَنْهَا قَالَ ‏ \"‏ نَعَمْ ‏\"‏‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Bir kimse Peygamber'e geldi de: Annemin canı ansızın çıktı gitti. Öyle zannediyorum ki, annem söylenebilseydi tasadduk (edilmesini vasıyyet) ederdi. Şimdi ben onun adına sadaka versem, annem için bir sevâb olur mu? diye sordu. Peygamber (S): \"Evet (olur)\" buyurdu.",
+   "reference": "Buhârî, 1388",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1396",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا حَفْصُ بْنُ عُمَرَ، حَدَّثَنَا شُعْبَةُ، عَنِ ابْنِ عُثْمَانَ بْنِ عَبْدِ اللَّهِ بْنِ مَوْهَبٍ، عَنْ مُوسَى بْنِ طَلْحَةَ، عَنْ أَبِي أَيُّوبَ، رضى الله عنه أَنَّ رَجُلاً، قَالَ لِلنَّبِيِّ صلى الله عليه وسلم أَخْبِرْنِي بِعَمَلٍ يُدْخِلُنِي الْجَنَّةَ‏.‏ قَالَ مَا لَهُ مَا لَهُ وَقَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ أَرَبٌ مَالَهُ، تَعْبُدُ اللَّهَ، وَلاَ تُشْرِكُ بِهِ شَيْئًا، وَتُقِيمُ الصَّلاَةَ، وَتُؤْتِي الزَّكَاةَ، وَتَصِلُ الرَّحِمَ ‏\"‏‏.‏ وَقَالَ بَهْزٌ حَدَّثَنَا شُعْبَةُ، حَدَّثَنَا مُحَمَّدُ بْنُ عُثْمَانَ، وَأَبُوهُ، عُثْمَانُ بْنُ عَبْدِ اللَّهِ أَنَّهُمَا سَمِعَا مُوسَى بْنَ طَلْحَةَ، عَنْ أَبِي أَيُّوبَ، بِهَذَا‏.‏ قَالَ أَبُو عَبْدِ اللَّهِ أَخْشَى أَنْ يَكُونَ، مُحَمَّدٌ غَيْرَ مَحْفُوظٍ إِنَّمَا هُوَ عَمْرٌو‏.‏",
+   "turkish": "Ebû Eyyûb (R) şöyle demiştir: Bir kimse Peygamber'e: Bana, kendimi cennete girdirecek bir amel haber ver! dedi. Orada bulunanlar: Buna ne oluyor? Bunun ne dileği var ki? dediler. Peygamber: \"Bu, bir hacet sahibidir; nesi olacak\" buyurdu da, o sorana karşı: \"Allah'a ibâdet edersin ve O'na hiçbir şeyi ortak kılmazsın; namazı kılarsın, zekâtı verirsin, hısımlığa (iyilik) ekler durursun\" buyurdu.",
+   "reference": "Buhârî, 1396",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1409",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ الْمُثَنَّى، حَدَّثَنَا يَحْيَى، عَنْ إِسْمَاعِيلَ، قَالَ حَدَّثَنِي قَيْسٌ، عَنِ ابْنِ مَسْعُودٍ ـ رضى الله عنه ـ قَالَ سَمِعْتُ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ لاَ حَسَدَ إِلاَّ فِي اثْنَتَيْنِ رَجُلٌ آتَاهُ اللَّهُ مَالاً فَسَلَّطَهُ عَلَى هَلَكَتِهِ فِي الْحَقِّ، وَرَجُلٌ آتَاهُ اللَّهُ حِكْمَةً فَهْوَ يَقْضِي بِهَا وَيُعَلِّمُهَا ‏\"‏‏.‏",
+   "turkish": "İbnu Mes'ûd (R) şöyle demiştir: Ben Peygamber(S)'den işittim, şöyle buyuruyordu: \"İki kimseden başkasına gıbta olmaz: Biri şu kimsedir: Allah ona mal vermiş; hem de o malı hakk yolunda harcayıp tüketmeye yetecek kudret bahsetmiştir. İkincisi de şu kimsedir: Allah ona hikmet ihsan etmiş, o da bu ilim ve hikmetle hükmetmekte ve onu başkalarına da öğretmektedir.\"",
+   "reference": "Buhârî, 1409",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1417",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سُلَيْمَانُ بْنُ حَرْبٍ، حَدَّثَنَا شُعْبَةُ، عَنْ أَبِي إِسْحَاقَ، قَالَ سَمِعْتُ عَبْدَ اللَّهِ بْنَ مَعْقِلٍ، قَالَ سَمِعْتُ عَدِيَّ بْنَ حَاتِمٍ ـ رضى الله عنه ـ قَالَ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ ‏\"‏‏.‏",
+   "turkish": "Adiyy ibn Hâtim (R) şöyle demiştir: Ben Rasûlullah(S)'tan işittim; \"Bir hurmanın yarısı ile de olsa kendinizi ateşten koruyunuz\" buyuruyordu.",
+   "reference": "Buhârî, 1417",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1419",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُوسَى بْنُ إِسْمَاعِيلَ، حَدَّثَنَا عَبْدُ الْوَاحِدِ، حَدَّثَنَا عُمَارَةُ بْنُ الْقَعْقَاعِ، حَدَّثَنَا أَبُو زُرْعَةَ، حَدَّثَنَا أَبُو هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ جَاءَ رَجُلٌ إِلَى النَّبِيِّ صلى الله عليه وسلم فَقَالَ يَا رَسُولَ اللَّهِ أَىُّ الصَّدَقَةِ أَعْظَمُ أَجْرًا قَالَ ‏ \"‏ أَنْ تَصَدَّقَ وَأَنْتَ صَحِيحٌ شَحِيحٌ، تَخْشَى الْفَقْرَ وَتَأْمُلُ الْغِنَى، وَلاَ تُمْهِلُ حَتَّى إِذَا بَلَغَتِ الْحُلْقُومَ قُلْتَ لِفُلاَنٍ كَذَا، وَلِفُلاَنٍ كَذَا، وَقَدْ كَانَ لِفُلاَنٍ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S)'e bir kimse geldi ve: Yâ Rasûlallah! Ecir ve sevâb yönünden hangi sadaka daha büyüktür? dedi. Rasûlullah: \"Senin sıhhatli, son derece cimri olduğun, fakirlikten korkar ve zenginliği emel edinir bulunduğun hâlde verdiğin sadakadır. Can boğaza ulaşıp, bu malım fulân içindir, şu malım fulân kimse içindir deyinceye ve bunlarda mirasçıların oluncaya kadar sadakanı geriye bırakma!\" buyurdu.",
+   "reference": "Buhârî, 1419",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1424",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَلِيُّ بْنُ الْجَعْدِ، أَخْبَرَنَا شُعْبَةُ، قَالَ أَخْبَرَنِي مَعْبَدُ بْنُ خَالِدٍ، قَالَ سَمِعْتُ حَارِثَةَ بْنَ وَهْبٍ الْخُزَاعِيَّ ـ رضى الله عنه ـ يَقُولُ سَمِعْتُ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ تَصَدَّقُوا، فَسَيَأْتِي عَلَيْكُمْ زَمَانٌ يَمْشِي الرَّجُلُ بِصَدَقَتِهِ فَيَقُولُ الرَّجُلُ لَوْ جِئْتَ بِهَا بِالأَمْسِ لَقَبِلْتُهَا مِنْكَ، فَأَمَّا الْيَوْمَ فَلاَ حَاجَةَ لِي فِيهَا ‏\"‏‏.‏",
+   "turkish": "Hârise ibn Vehb el-Huzâî (R) şöyle demiştir: Ben Peygamber(S)'den işittim, şöyle buyuruyordu: \"Sizler sadakalarınızı veriniz. Çünkü sizin üzerinize öyle bir zaman gelecektir ki, o vakit insan kendi sadakasıyle yürür de vermek istediği kimse: Sen bu sadakayı dün getirmiş olaydın ben onu senden kabul eder alırdım, amma bu güne gelince artık benim için ona hiçbir ihtiyâç yoktur, der.\"",
+   "reference": "Buhârî, 1424",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1426",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدَانُ، أَخْبَرَنَا عَبْدُ اللَّهِ، عَنْ يُونُسَ، عَنِ الزُّهْرِيِّ، قَالَ أَخْبَرَنِي سَعِيدُ بْنُ الْمُسَيَّبِ، أَنَّهُ سَمِعَ أَبَا هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ خَيْرُ الصَّدَقَةِ مَا كَانَ عَنْ ظَهْرِ غِنًى، وَابْدَأْ بِمَنْ تَعُولُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S): \"Sadakanın hayırlısı bir zenginlik üzerinden ayrılıp verilendir. İnfâk ve tasadduka da nafakası üzerine vâcib olan kimse ile başla\" buyurmuştur.",
+   "reference": "Buhârî, 1426",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1430",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو عَاصِمٍ، عَنْ عُمَرَ بْنِ سَعِيدٍ، عَنِ ابْنِ أَبِي مُلَيْكَةَ، أَنَّ عُقْبَةَ بْنَ الْحَارِثِ ـ رضى الله عنه ـ حَدَّثَهُ قَالَ صَلَّى بِنَا النَّبِيُّ صلى الله عليه وسلم الْعَصْرَ، فَأَسْرَعَ ثُمَّ دَخَلَ الْبَيْتَ، فَلَمْ يَلْبَثْ أَنْ خَرَجَ، فَقُلْتُ أَوْ قِيلَ لَهُ فَقَالَ ‏ \"‏ كُنْتُ خَلَّفْتُ فِي الْبَيْتِ تِبْرًا مِنَ الصَّدَقَةِ، فَكَرِهْتُ أَنْ أُبَيِّتَهُ فَقَسَمْتُهُ ‏\"‏‏.‏",
+   "turkish": "Ukbe ibnu'l-Hâris (R) tahdîs edip şöyle demiştir: Peygamber (S) bize ikindi namazını kıldırdı. Acele gitti, sonra evine girdi. Akabinde çok geçmeden cemâatin yanına çıktı. Benim tarafımdan yâhud başka biri tarafından bu sür'atli girip çıkmasının sebebi kendisine söylendi. Bunun üzerine Rasûlullah: \"Evde sadakadan bir mıkdâr altın geriye bırakmıştım. Onu bu gece evde bulundurmamı istemedim de hemen onu taksim ettim\" buyurdu.",
+   "reference": "Buhârî, 1430",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1434",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو عَاصِمٍ، عَنِ ابْنِ جُرَيْجٍ، وَحَدَّثَنِي مُحَمَّدُ بْنُ عَبْدِ الرَّحِيمِ، عَنْ حَجَّاجِ بْنِ مُحَمَّدٍ، عَنِ ابْنِ جُرَيْجٍ، قَالَ أَخْبَرَنِي ابْنُ أَبِي مُلَيْكَةَ، عَنْ عَبَّادِ بْنِ عَبْدِ اللَّهِ بْنِ الزُّبَيْرِ، أَخْبَرَهُ عَنْ أَسْمَاءَ بِنْتِ أَبِي بَكْرٍ ـ رضى الله عنهما ـ أَنَّهَا جَاءَتْ إِلَى النَّبِيِّ صلى الله عليه وسلم فَقَالَ ‏ \"‏ لاَ تُوعِي فَيُوعِيَ اللَّهُ عَلَيْكِ، ارْضَخِي مَا اسْتَطَعْتِ ‏\"‏‏.‏",
+   "turkish": "Esmâ (R) şöyle demiştir: Ebû Bekr'in kızı Esmâ bir defasında Peygamber'in yanına geldiğinde, Peygamber (S) ona hitaben: \"Sakın çömlekte para saklama! Saklarsan, Allah da sana karşı ni'metini saklayıp tutar. (Ey Esmâ), gücün yettiği kadar az olsa da sadaka ver\" buyurmuştur.",
+   "reference": "Buhârî, 1434",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1442",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِسْمَاعِيلُ، قَالَ حَدَّثَنِي أَخِي، عَنْ سُلَيْمَانَ، عَنْ مُعَاوِيَةَ بْنِ أَبِي مُزَرِّدٍ، عَنْ أَبِي الْحُبَابِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ النَّبِيَّ صلى الله عليه وسلم قَالَ ‏ \"‏ مَا مِنْ يَوْمٍ يُصْبِحُ الْعِبَادُ فِيهِ إِلاَّ مَلَكَانِ يَنْزِلاَنِ فَيَقُولُ أَحَدُهُمَا اللَّهُمَّ أَعْطِ مُنْفِقًا خَلَفًا، وَيَقُولُ الآخَرُ اللَّهُمَّ أَعْطِ مُمْسِكًا تَلَفًا ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Kulların kendisinde sabaha erdiği her bir günde muhakkak iki melek iner. Bu iki melekten biri: Yâ Allah! İnfâk ediciye bir bedel ver, der. Diğeri de: Yâ Allah! (Malı) tutucu olana telef ver, diye beddua eder.\"",
+   "reference": "Buhârî, 1442",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1479",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِسْمَاعِيلُ بْنُ عَبْدِ اللَّهِ، قَالَ حَدَّثَنِي مَالِكٌ، عَنْ أَبِي الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ لَيْسَ الْمِسْكِينُ الَّذِي يَطُوفُ عَلَى النَّاسِ تَرُدُّهُ اللُّقْمَةُ وَاللُّقْمَتَانِ وَالتَّمْرَةُ وَالتَّمْرَتَانِ، وَلَكِنِ الْمِسْكِينُ الَّذِي لاَ يَجِدُ غِنًى يُغْنِيهِ، وَلاَ يُفْطَنُ بِهِ فَيُتَصَدَّقُ عَلَيْهِ، وَلاَ يَقُومُ فَيَسْأَلُ النَّاسَ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurmuştur: \"(Sadaka için) insanlar üzerinde dolaşıp bir iki lokmanın, bir iki hurmanın geri çevirmekte olduğu dilenci makûlesi kişi, miskin değildir. Lâkin (kâmil) miskin, kendini geçindirecek bir gına bulamayan ve kendisine sadaka verilmek için (halkça) zarurette olduğu bilinemeyen; kendisi de kalkıp insanlardan (sadaka) istemeyen iffetli, nezih kimsedir.\"",
+   "reference": "Buhârî, 1479",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1480",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عُمَرُ بْنُ حَفْصِ بْنِ غِيَاثٍ، حَدَّثَنَا أَبِي، حَدَّثَنَا الأَعْمَشُ، حَدَّثَنَا أَبُو صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ لأَنْ يَأْخُذَ أَحَدُكُمْ حَبْلَهُ، ثُمَّ يَغْدُوَ ـ أَحْسِبُهُ قَالَ ـ إِلَى الْجَبَلِ فَيَحْتَطِبَ، فَيَبِيعَ فَيَأْكُلَ وَيَتَصَدَّقَ خَيْرٌ لَهُ مِنْ أَنْ يَسْأَلَ النَّاسَ ‏\"‏‏.‏ قَالَ أَبُو عَبْدِ اللَّهِ صَالِحُ بْنُ كَيْسَانَ أَكْبَرُ مِنَ الزُّهْرِيِّ، وَهُوَ قَدْ أَدْرَكَ ابْنَ عُمَرَ‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Yemîn olsun, sizden birinizin ipini alması, sonra sabah vakti -Ebû Hureyre dedi ki: Şöyle buyurduğunu zannediyorum:- dağa gitmesi odun toplayıp akabinde bunu satması ve bunun bedelinden yemesi ve sadaka vermesi, o kimse için insanlardan istemesinden daha hayırlıdır.\"",
+   "reference": "Buhârî, 1480",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1671",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سَعِيدُ بْنُ أَبِي مَرْيَمَ، حَدَّثَنَا إِبْرَاهِيمُ بْنُ سُوَيْدٍ، حَدَّثَنِي عَمْرُو بْنُ أَبِي عَمْرٍو، مَوْلَى الْمُطَّلِبِ أَخْبَرَنِي سَعِيدُ بْنُ جُبَيْرٍ، مَوْلَى وَالِبَةَ الْكُوفِيُّ حَدَّثَنِي ابْنُ عَبَّاسٍ ـ رضى الله عنهما ـ أَنَّهُ دَفَعَ مَعَ النَّبِيِّ صلى الله عليه وسلم يَوْمَ عَرَفَةَ فَسَمِعَ النَّبِيُّ صلى الله عليه وسلم وَرَاءَهُ زَجْرًا شَدِيدًا وَضَرْبًا وَصَوْتًا لِلإِبِلِ فَأَشَارَ بِسَوْطِهِ إِلَيْهِمْ وَقَالَ ‏ \"‏ أَيُّهَا النَّاسُ عَلَيْكُمْ بِالسَّكِينَةِ، فَإِنَّ الْبِرَّ لَيْسَ بِالإِيضَاعِ ‏\"‏‏.‏ أَوْضَعُوا أَسْرَعُوا‏.‏ خِلاَلَكُمْ مِنَ التَّخَلُّلِ بَيْنَكُمْ، وَفَجَّرْنَا خِلاَلَهُمَا‏.‏ بَيْنَهُمَا‏.‏",
+   "turkish": "İbn Abbâs (R) şöyle demiştir: Kendisi, Peygamber'le beraber arefe günü Arafat'tan ayrılmıştı. (Yolda Müzdelife'ye doğru ilerlerken) Peygamber (S) arka tarafında develeri hızlı sürmek için şiddetli bağırma çağırma ve develeri dövme sesleri işitti. Bunun üzerine Peygamber onlara kamçısı ile işaret etti ve: \"Ey insanlar! Ağır olunuz (yumuşaklıkla ve sıkışıklık yapmadan yürüyünüz)! Çünkü hâlis iyilik ve hayr, acele ve sür'atli yürütmekle sağlanır değildir\" buyurdu.",
+   "reference": "Buhârî, 1671",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1865",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا ابْنُ سَلاَمٍ، أَخْبَرَنَا الْفَزَارِيُّ، عَنْ حُمَيْدٍ الطَّوِيلِ، قَالَ حَدَّثَنِي ثَابِتٌ، عَنْ أَنَسٍ ـ رضى الله عنه ـ أَنَّ النَّبِيَّ صلى الله عليه وسلم رَأَى شَيْخًا يُهَادَى بَيْنَ ابْنَيْهِ قَالَ ‏\"‏ مَا بَالُ هَذَا ‏\"‏‏.‏ قَالُوا نَذَرَ أَنْ يَمْشِيَ‏.‏ قَالَ ‏\"‏ إِنَّ اللَّهَ عَنْ تَعْذِيبِ هَذَا نَفْسَهُ لَغَنِيٌّ ‏\"‏‏.‏ وَأَمَرَهُ أَنْ يَرْكَبَ‏.‏",
+   "turkish": "Enes (R) şöyle demiştir: Peygamber (S) iki oğlunun arasında onlar tarafından sevk olunan ihtiyar bir kimse gördü. Ve: \"Bunun hâli nedir ki (böyle yürüyor) ?\" dedi. Oğulları: Yaya (Ka'be'ye) yürümeyi adadı, dediler. Peygamber: \"Şübhesiz Allah, bu ihtiyarın kendi nefsini azâblandırmasından (yânî kendini azâblandırmakla yaptığı ibâdetten) müstağnidir\" buyurup, ona binmesini emretti.",
+   "reference": "Buhârî, 1865",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1899",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي يَحْيَى بْنُ بُكَيْرٍ، قَالَ حَدَّثَنِي اللَّيْثُ، عَنْ عُقَيْلٍ، عَنِ ابْنِ شِهَابٍ، قَالَ أَخْبَرَنِي ابْنُ أَبِي أَنَسٍ، مَوْلَى التَّيْمِيِّينَ أَنَّ أَبَاهُ، حَدَّثَهُ أَنَّهُ، سَمِعَ أَبَا هُرَيْرَةَ ـ رضى الله عنه ـ يَقُولُ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ إِذَا دَخَلَ شَهْرُ رَمَضَانَ فُتِّحَتْ أَبْوَابُ السَّمَاءِ، وَغُلِّقَتْ أَبْوَابُ جَهَنَّمَ، وَسُلْسِلَتِ الشَّيَاطِينُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Ramazân ayı girdiği zaman gök kapıları açılır ve cehennem kapıları kapatılır, şeytânlar da zincirlenir.\"",
+   "reference": "Buhârî, 1899",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1901",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسْلِمُ بْنُ إِبْرَاهِيمَ، حَدَّثَنَا هِشَامٌ، حَدَّثَنَا يَحْيَى، عَنْ أَبِي سَلَمَةَ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ مَنْ قَامَ لَيْلَةَ الْقَدْرِ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ، وَمَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S): \"Her kim inanarak ve sevabını Allah'tan umarak Kadir Gecesi'nde kalkar ibâdet ederse, geçmiş günâhları onun lehine mağfiret olunur. Her kim de ramazân orucunu inanarak ve mükâfatını ancak Allah'tan umarak tutarsa, onun geçmiş (küçük) günâhları mağfiret olunur\" buyurmuştur.",
+   "reference": "Buhârî, 1901",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1923",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ بْنُ أَبِي إِيَاسٍ، حَدَّثَنَا شُعْبَةُ، حَدَّثَنَا عَبْدُ الْعَزِيزِ بْنُ صُهَيْبٍ، قَالَ سَمِعْتُ أَنَسَ بْنَ مَالِكٍ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Peygamber (S): \"Sahur yemeği yiyiniz. Çünkü sahur yemeğinde bereket vardır\" buyurdu.",
+   "reference": "Buhârî, 1923",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-1947",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مَسْلَمَةَ، عَنْ مَالِكٍ، عَنْ حُمَيْدٍ الطَّوِيلِ، عَنْ أَنَسِ بْنِ مَالِكٍ، قَالَ كُنَّا نُسَافِرُ مَعَ النَّبِيِّ صلى الله عليه وسلم فَلَمْ يَعِبِ الصَّائِمُ عَلَى الْمُفْطِرِ، وَلاَ الْمُفْطِرُ عَلَى الصَّائِمِ‏.‏",
+   "turkish": "Enes ibn Mâlik (R): Bizler Peygamber'in beraberinde yolculuk ederdik de, oruçlu olan oruç tutmayanı ve oruç tutmayan da oruç tutanı ayıplamazdı, demiştir.",
+   "reference": "Buhârî, 1947",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2015",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، أَخْبَرَنَا مَالِكٌ، عَنْ نَافِعٍ، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ أَنَّ رِجَالاً، مِنْ أَصْحَابِ النَّبِيِّ صلى الله عليه وسلم أُرُوا لَيْلَةَ الْقَدْرِ فِي الْمَنَامِ فِي السَّبْعِ الأَوَاخِرِ، فَقَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ أَرَى رُؤْيَاكُمْ قَدْ تَوَاطَأَتْ فِي السَّبْعِ الأَوَاخِرِ، فَمَنْ كَانَ مُتَحَرِّيَهَا فَلْيَتَحَرَّهَا فِي السَّبْعِ الأَوَاخِرِ ‏\"‏‏.‏",
+   "turkish": "İbn Umer (R) şöyle demiştir: Peygamberin sahâbîlerinden bâzı kimselere Kadir gecesi ru'yâda ramazânın son yedi gecesi içinde gösterildi. Rasûlullah (S) da sahâbîlerine: \"Ben sizin ru'yâlarınızın ramazânın son yedi gecesi içinde birbirine uygun düşmüş olduğunu görüyorum. Artık kim Kadir gecesini aramaya çalışacaksa, onu ramazânın son yedi gecesi içinde arasın\" buyurdu.",
+   "reference": "Buhârî, 2015",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2067",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ أَبِي يَعْقُوبَ الْكِرْمَانِيُّ، حَدَّثَنَا حَسَّانُ، حَدَّثَنَا يُونُسُ، حَدَّثَنَا مُحَمَّدٌ، عَنْ أَنَسِ بْنِ مَالِكٍ ـ رضى الله عنه ـ قَالَ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ مَنْ سَرَّهُ أَنْ يُبْسَطَ لَهُ رِزْقُهُ أَوْ يُنْسَأَ لَهُ فِي أَثَرِهِ فَلْيَصِلْ رَحِمَهُ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Ben Rasûlullah(S)'tan işittim, şöyle buyuruyordu: \"Kim rızkının kendisine genişletilmesi yâhud ömrünün bakıyyesi kendisine uzatılması kendini sevindirirse, o kimse hısımlarıyle ilgilensin (yânî onlara iyiliği, ihsanı ekleyip dursun).\"",
+   "reference": "Buhârî, 2067",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2072",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِبْرَاهِيمُ بْنُ مُوسَى، أَخْبَرَنَا عِيسَى، عَنْ ثَوْرٍ، عَنْ خَالِدِ بْنِ مَعْدَانَ، عَنِ الْمِقْدَامِ ـ رضى الله عنه ـ عَنْ رَسُولِ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ مَا أَكَلَ أَحَدٌ طَعَامًا قَطُّ خَيْرًا مِنْ أَنْ يَأْكُلَ مِنْ عَمَلِ يَدِهِ، وَإِنَّ نَبِيَّ اللَّهِ دَاوُدَ ـ عَلَيْهِ السَّلاَمُ ـ كَانَ يَأْكُلُ مِنْ عَمَلِ يَدِهِ ‏\"‏‏.‏",
+   "turkish": "el-Mıkdâm (R)'dan: Rasûlullah (S) şöyle buyurdu: \"Hiçbir kimse kendi elinin çalışmasını yemekten daha hayırlı bir yiyecek asla yememiştir. Allah'ın Peygamberi Dâvûd aleyhi's-selâm da kendi elinin emeğinden yer idi.\"",
+   "reference": "Buhârî, 2072",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2074",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا يَحْيَى بْنُ بُكَيْرٍ، حَدَّثَنَا اللَّيْثُ، عَنْ عُقَيْلٍ، عَنِ ابْنِ شِهَابٍ، عَنْ أَبِي عُبَيْدٍ، مَوْلَى عَبْدِ الرَّحْمَنِ بْنِ عَوْفٍ أَنَّهُ سَمِعَ أَبَا هُرَيْرَةَ ـ رضى الله عنه ـ يَقُولُ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ لأَنْ يَحْتَطِبَ أَحَدُكُمْ حُزْمَةً عَلَى ظَهْرِهِ خَيْرٌ مِنْ أَنْ يَسْأَلَ أَحَدًا، فَيُعْطِيَهُ أَوْ يَمْنَعَهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle der idi: Rasûlullah (S): \"Yemîn ederim ki, sizden herhangi birinizin (ipini alıp da dağdan) arkasına bir bağ odun yüklenmesi, verecek yâhud vermeyecek olan herhangi bir kişiden istemesinden çok hayırlıdır\" buyurdu.",
+   "reference": "Buhârî, 2074",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2076",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَلِيُّ بْنُ عَيَّاشٍ، حَدَّثَنَا أَبُو غَسَّانَ، مُحَمَّدُ بْنُ مُطَرِّفٍ قَالَ حَدَّثَنِي مُحَمَّدُ بْنُ الْمُنْكَدِرِ، عَنْ جَابِرِ بْنِ عَبْدِ اللَّهِ ـ رضى الله عنهما ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ رَحِمَ اللَّهُ رَجُلاً سَمْحًا إِذَا بَاعَ، وَإِذَا اشْتَرَى، وَإِذَا اقْتَضَى ‏\"‏‏.‏",
+   "turkish": "Câbir ibn Abdillah (R) şöyle demiştir: Rasûlullah (S): \"Satarken, satın alırken, alacağını taleb ve borcunu öderken cömertlik ve kolaylık gösteren kimseye Allah rahmet eylesin\" buyurmuştur.",
+   "reference": "Buhârî, 2076",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2078",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا هِشَامُ بْنُ عَمَّارٍ، حَدَّثَنَا يَحْيَى بْنُ حَمْزَةَ، حَدَّثَنَا الزُّبَيْدِيُّ، عَنِ الزُّهْرِيِّ، عَنْ عُبَيْدِ اللَّهِ بْنِ عَبْدِ اللَّهِ، أَنَّهُ سَمِعَ أَبَا هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ كَانَ تَاجِرٌ يُدَايِنُ النَّاسَ، فَإِذَا رَأَى مُعْسِرًا قَالَ لِفِتْيَانِهِ تَجَاوَزُوا عَنْهُ، لَعَلَّ اللَّهَ أَنْ يَتَجَاوَزَ عَنَّا، فَتَجَاوَزَ اللَّهُ عَنْهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre(R)'den; Peygamber (S) şöyle buyurdu: \"Bir tacir vardı. İnsanlara borç verir dururdu. Borçluyu fakir gördüğü zaman hizmetçilerine hitaben: Buna müsamaha gösteriniz; Allah'ın da bizlere müsamaha etmesi ümit edilir, derdi. İşte bu huyundan dolayı Allah o taciri müsamaha ve afveylemiştir.\"",
+   "reference": "Buhârî, 2078",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2087",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا يَحْيَى بْنُ بُكَيْرٍ، حَدَّثَنَا اللَّيْثُ، عَنْ يُونُسَ، عَنِ ابْنِ شِهَابٍ، قَالَ ابْنُ الْمُسَيَّبِ إِنَّ أَبَا هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ الْحَلِفُ مُنَفِّقَةٌ لِلسِّلْعَةِ مُمْحِقَةٌ لِلْبَرَكَةِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle dedi: Ben Rasûlullah(S)'tan kulağımla işittim; \"Yemin, mal için sürüm ve revâc sebebi (sanılır; hakikatte) bereketin mahv sebebidir\" buyuruyordu.",
+   "reference": "Buhârî, 2087",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2320",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا قُتَيْبَةُ بْنُ سَعِيدٍ، حَدَّثَنَا أَبُو عَوَانَةَ، ح وَحَدَّثَنِي عَبْدُ الرَّحْمَنِ بْنُ الْمُبَارَكِ، حَدَّثَنَا أَبُو عَوَانَةَ، عَنْ قَتَادَةَ، عَنْ أَنَسٍ ـ رضى الله عنه ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَا مِنْ مُسْلِمٍ يَغْرِسُ غَرْسًا، أَوْ يَزْرَعُ زَرْعًا، فَيَأْكُلُ مِنْهُ طَيْرٌ أَوْ إِنْسَانٌ أَوْ بَهِيمَةٌ، إِلاَّ كَانَ لَهُ بِهِ صَدَقَةٌ ‏\"‏‏.‏ وَقَالَ لَنَا مُسْلِمٌ حَدَّثَنَا أَبَانُ، حَدَّثَنَا قَتَادَةُ، حَدَّثَنَا أَنَسٌ، عَنِ النَّبِيِّ صلى الله عليه وسلم‏.‏",
+   "turkish": "Enes (R) dedi ki: Rasûlullah (S) şöyle buyurdu: \"Hiçbir müslümân yoktur ki, bir ağaç diker yâhud ekin eker de bunların herbirinden bir kuş yâhud bir insan yâhud bir hayvan yesin de, kendisi bundan faydalanmasın! Muhakkak buna mukaabil o müslümân için bir sadaka sevabı olmuştur.\"",
+   "reference": "Buhârî, 2320",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2400",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسَدَّدٌ، حَدَّثَنَا عَبْدُ الأَعْلَى، عَنْ مَعْمَرٍ، عَنْ هَمَّامِ بْنِ مُنَبِّهٍ، أَخِي وَهْبِ بْنِ مُنَبِّهٍ أَنَّهُ سَمِعَ أَبَا هُرَيْرَةَ ـ رضى الله عنه ـ يَقُولُ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَطْلُ الْغَنِيِّ ظُلْمٌ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle diyordu: Rasûlullah (S): \"Zengin kişinin borcunu ödemeyi uzatması zulümdür\" buyurdu.",
+   "reference": "Buhârî, 2400",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2444",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسَدَّدٌ، حَدَّثَنَا مُعْتَمِرٌ، عَنْ حُمَيْدٍ، عَنْ أَنَسٍ ـ رضى الله عنه ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏\"‏ انْصُرْ أَخَاكَ ظَالِمًا أَوْ مَظْلُومًا ‏\"‏‏.‏ قَالُوا يَا رَسُولَ اللَّهِ هَذَا نَنْصُرُهُ مَظْلُومًا، فَكَيْفَ نَنْصُرُهُ ظَالِمًا قَالَ ‏\"‏ تَأْخُذُ فَوْقَ يَدَيْهِ ‏\"‏‏.‏",
+   "turkish": "Enes (R) şöyle demiştir: Rasûlullah (S): \"(Ey mü'min, sen mü'min) kardeşine zâlim iken de, mazlum iken de yardım et\" buyurdu. Sahâbîler: Yâ Rasûlallah! Şu mazlum olan kişiye yardım edebiliriz. Fakat o zâlime nasıl yardım ederiz? diye sordular. Rasûlullah: \"Zâlimin iki elinin üstünü tutarsın (yânî onu zulümden men' edersin)\" buyurdu.",
+   "reference": "Buhârî, 2444",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2446",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ الْعَلاَءِ، حَدَّثَنَا أَبُو أُسَامَةَ، عَنْ بُرَيْدٍ، عَنْ أَبِي بُرْدَةَ، عَنْ أَبِي مُوسَى ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ الْمُؤْمِنُ لِلْمُؤْمِنِ كَالْبُنْيَانِ يَشُدُّ بَعْضُهُ بَعْضًا ‏\"‏‏.‏ وَشَبَّكَ بَيْنَ أَصَابِعِهِ‏.‏",
+   "turkish": "Ebû Mûsâ (el-Eş'arî -R-) şöyle demiştir: Peygamber (S) \"Mü'minin mü'mine dayanışması, parçaları birbirine bağlayıp kuvvetlendiren bina gibidir\" buyurdu ve (bu dayanışmayı göstermek için) parmakları arasını birbirine yaklaştırdı.",
+   "reference": "Buhârî, 2446",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2447",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَحْمَدُ بْنُ يُونُسَ، حَدَّثَنَا عَبْدُ الْعَزِيزِ الْمَاجِشُونُ، أَخْبَرَنَا عَبْدُ اللَّهِ بْنُ دِينَارٍ، عَنْ عَبْدِ اللَّهِ بْنِ عُمَرَ ـ رضى الله عنهما ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ الظُّلْمُ ظُلُمَاتٌ يَوْمَ الْقِيَامَةِ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Umer (R) şöyle demiştir: Peygamber (S): \"Zulüm, kıyamet gününde zulmetlerdir\" buyurdu.",
+   "reference": "Buhârî, 2447",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2457",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو عَاصِمٍ، عَنِ ابْنِ جُرَيْجٍ، عَنِ ابْنِ أَبِي مُلَيْكَةَ، عَنْ عَائِشَةَ ـ رضى الله عنها ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ إِنَّ أَبْغَضَ الرِّجَالِ إِلَى اللَّهِ الأَلَدُّ الْخَصِمُ ‏\"‏‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Peygamber (S): \"Muhakkak ki erkeklerin Allah'a en sevimsizi, düşmanlıkta gaddar bulunandır\" buyurmuştur.",
+   "reference": "Buhârî, 2457",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2472",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ، أَخْبَرَنَا مَالِكٌ، عَنْ سُمَىٍّ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ بَيْنَمَا رَجُلٌ يَمْشِي بِطَرِيقٍ، وَجَدَ غُصْنَ شَوْكٍ فَأَخَذَهُ، فَشَكَرَ اللَّهُ لَهُ، فَغَفَرَ لَهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Bir adam bir yolda yürüdüğü sırada bir diken dalı buldu ve onu yoldan aldı. Bundan dolayı Allah o kulu övdü -yâhud bu amelini kabul etti- de onu mağfiret eyledi.\"",
+   "reference": "Buhârî, 2472",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2528",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا الْحُمَيْدِيُّ، حَدَّثَنَا سُفْيَانُ، حَدَّثَنَا مِسْعَرٌ، عَنْ قَتَادَةَ، عَنْ زُرَارَةَ بْنِ أَوْفَى، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ إِنَّ اللَّهَ تَجَاوَزَ لِي عَنْ أُمَّتِي مَا وَسْوَسَتْ بِهِ صُدُورُهَا، مَا لَمْ تَعْمَلْ أَوْ تَكَلَّمْ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S): \"Allah benim sebebimle ümmetim ferdlerinin gönüllerinin sessizce konuşup düşündüğü yaramaz hâtıraları -kul onları işlemediği veya söylemediği müddetçe- affeylemiştir\" buyurdu.",
+   "reference": "Buhârî, 2528",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2557",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا حَجَّاجُ بْنُ مِنْهَالٍ، حَدَّثَنَا شُعْبَةُ، قَالَ أَخْبَرَنِي مُحَمَّدُ بْنُ زِيَادٍ، سَمِعْتُ أَبَا هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم ‏ \"‏ إِذَا أَتَى أَحَدَكُمْ خَادِمُهُ بِطَعَامِهِ، فَإِنْ لَمْ يُجْلِسْهُ مَعَهُ، فَلْيُنَاوِلْهُ لُقْمَةً أَوْ لُقْمَتَيْنِ أَوْ أُكْلَةً أَوْ أُكْلَتَيْنِ، فَإِنَّهُ وَلِيَ عِلاَجَهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R), Peygamber(S)'in şu hadîsini söylemiştir: \"Sizden birinize, hizmetçisi yemeğini getirdiği zaman eğer hizmetçiyi beraberinde oturtmazsa, efendi hizmetçisine bir yâhud iki lokma veya bir yâhud iki çiğnem sunsun. Çünkü o yemeğin yapılıp hazırlanması işini bu hizmetçi üzerine almıştır.\"",
+   "reference": "Buhârî, 2557",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2566",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَاصِمُ بْنُ عَلِيٍّ، حَدَّثَنَا ابْنُ أَبِي ذِئْبٍ، عَنِ الْمَقْبُرِيِّ، ‏{‏عَنْ أَبِيهِ،‏}‏ عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ يَا نِسَاءَ الْمُسْلِمَاتِ لاَ تَحْقِرَنَّ جَارَةٌ لِجَارَتِهَا، وَلَوْ فِرْسِنَ شَاةٍ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S): \"Ey Müslüman kadınlar! Bir komşu kadın kendi komşusunu, (onun hediyesi) bir koyun ayağı bile olsa, sakın küçük görmesin\" buyurdu.",
+   "reference": "Buhârî, 2566",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2568",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ بَشَّارٍ، حَدَّثَنَا ابْنُ أَبِي عَدِيٍّ، عَنْ شُعْبَةَ، عَنْ سُلَيْمَانَ، عَنْ أَبِي حَازِمٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ لَوْ دُعِيتُ إِلَى ذِرَاعٍ أَوْ كُرَاعٍ لأَجَبْتُ، وَلَوْ أُهْدِيَ إِلَىَّ ذِرَاعٌ أَوْ كُرَاعٌ لَقَبِلْتُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurdu: \"Eğer ben koyun ayağı yâhud sığır ve davar ayağı yemeğine çağırılsam, muhakkak bu çağrıya icabet ederdim. Yine bana koyun ayağı yâhud sığır ve davar ayağı hediye edilse, onu da muhakkak kabul ederdim.\"",
+   "reference": "Buhârî, 2568",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2576",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِبْرَاهِيمُ بْنُ الْمُنْذِرِ، حَدَّثَنَا مَعْنٌ، قَالَ حَدَّثَنِي إِبْرَاهِيمُ بْنُ طَهْمَانَ، عَنْ مُحَمَّدِ بْنِ زِيَادٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏إِذَا أُتِيَ بِطَعَامٍ سَأَلَ عَنْهُ أَهَدِيَّةٌ أَمْ صَدَقَةٌ فَإِنْ قِيلَ صَدَقَةٌ‏.‏ قَالَ لأَصْحَابِهِ كُلُوا‏.‏ وَلَمْ يَأْكُلْ، وَإِنْ قِيلَ هَدِيَّةٌ‏.‏ ضَرَبَ بِيَدِهِ صلى الله عليه وسلم فَأَكَلَ مَعَهُمْ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah'a (ailesi dışından) bir yiyecek getirildiği zaman: \"Bu hediye midir yoksa sadaka mıdır?\" diye sormak âdeti idi. Eğer cevâbında \"Sadakadır\" denilirse Rasûlullah (S) sahâbîlerine: \"Siz yiyiniz!\" buyururdu da kendisi yemezdi. Eğer: \"Hediyedir\" denilirse, Rasûlullah hemen elini uzatırdı da sahâbîleriyle beraber yer idi.",
+   "reference": "Buhârî, 2576",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2585",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسَدَّدٌ، حَدَّثَنَا عِيسَى بْنُ يُونُسَ، عَنْ هِشَامٍ، عَنْ أَبِيهِ، عَنْ عَائِشَةَ ـ رضى الله عنها ـ قَالَتْ كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم يَقْبَلُ الْهَدِيَّةَ وَيُثِيبُ عَلَيْهَا‏.‏ لَمْ يَذْكُرْ وَكِيعٌ وَمُحَاضِرٌ عَنْ هِشَامٍ عَنْ أَبِيهِ عَنْ عَائِشَةَ‏.‏",
+   "turkish": "Âişe (R): Rasûlullah (S) hediyeyi kabul eder ve hediyenin karşılığında hediye verirdi, demiştir.",
+   "reference": "Buhârî, 2585",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2591",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عُبَيْدُ اللَّهِ بْنُ سَعِيدٍ، حَدَّثَنَا عَبْدُ اللَّهِ بْنُ نُمَيْرٍ، حَدَّثَنَا هِشَامُ بْنُ عُرْوَةَ، عَنْ فَاطِمَةَ، عَنْ أَسْمَاءَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ أَنْفِقِي وَلاَ تُحْصِي فَيُحْصِيَ اللَّهُ عَلَيْكِ، وَلاَ تُوعِي فَيُوعِيَ اللَّهُ عَلَيْكِ ‏\"‏‏.‏",
+   "turkish": "Esmâ (R) şöyle demiştir: Rasûlullah kendisine hitaben: \"İnfâk et, malını sayıp zabtetme, sonra Allah da sana karşı ni'metlerini sayıp zabteder. Malını kap içinde biriktirip saklama, sonra Allah da sana karşı ihsanını esirgeyip saklar\" buyurmuştur.",
+   "reference": "Buhârî, 2591",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2595",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ بَشَّارٍ، حَدَّثَنَا مُحَمَّدُ بْنُ جَعْفَرٍ، حَدَّثَنَا شُعْبَةُ، عَنْ أَبِي عِمْرَانَ الْجَوْنِيِّ، عَنْ طَلْحَةَ بْنِ عَبْدِ اللَّهِ ـ رَجُلٍ مِنْ بَنِي تَيْمِ بْنِ مُرَّةَ ـ عَنْ عَائِشَةَ ـ رضى الله عنها ـ قَالَتْ قُلْتُ يَا رَسُولَ اللَّهِ، إِنَّ لِي جَارَيْنِ فَإِلَى أَيِّهِمَا أُهْدِي قَالَ ‏ \"‏ إِلَى أَقْرَبِهِمَا مِنْكِ بَابًا ‏\"‏‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Ben: Yâ Rasûlallah! Benim iki komşum var, bunların hangisine hediye vereyim? dedim. \"Kapıca sana en yakın olanına\" buyurdu.",
+   "reference": "Buhârî, 2595",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2605",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا قُتَيْبَةُ، عَنْ مَالِكٍ، عَنْ أَبِي حَازِمٍ، عَنْ سَهْلِ بْنِ سَعْدٍ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم أُتِيَ بِشَرَابٍ، وَعَنْ يَمِينِهِ غُلاَمٌ وَعَنْ يَسَارِهِ أَشْيَاخٌ، فَقَالَ لِلْغُلاَمِ ‏ \"‏ أَتَأْذَنُ لِي أَنْ أُعْطِيَ هَؤُلاَءِ ‏\"‏‏.‏ فَقَالَ الْغُلاَمُ لاَ، وَاللَّهِ لاَ أُوثِرُ بِنَصِيبِي مِنْكَ أَحَدًا‏.‏ فَتَلَّهُ فِي يَدِهِ‏.‏",
+   "turkish": "Sehl ibn Sa'd (R)'den (şöyle demiştir): Rasûlullah'a içecek bir şey getirildi. Sağ tarafında bir genç, sol tarafında da yaşlılar bulunuyordu. Rasûlullah o gence: \"Kabda kalanı bu yaşlılara vermem için bana izin verir misin?\" diye sordu. Genç hemen: Hayır vallahi, ben Sen'den olan nasibimi hiçbir kimseye ihsan etmem, dedi. Bu cevâb üzerine Rasûlullah o kabı gencin elinin içine hızlıca koyuverdi.",
+   "reference": "Buhârî, 2605",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2609",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا ابْنُ مُقَاتِلٍ، أَخْبَرَنَا عَبْدُ اللَّهِ، أَخْبَرَنَا شُعْبَةُ، عَنْ سَلَمَةَ بْنِ كُهَيْلٍ، عَنْ أَبِي سَلَمَةَ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم أَنَّهُ أَخَذَ سِنًّا فَجَاءَ صَاحِبُهُ يَتَقَاضَاهُ فَقَالَ ‏\"‏ إِنَّ لِصَاحِبِ الْحَقِّ مَقَالاً ‏\"‏‏.‏ ثُمَّ قَضَاهُ أَفْضَلَ مِنْ سِنِّهِ وَقَالَ ‏\"‏ أَفْضَلُكُمْ أَحْسَنُكُمْ قَضَاءً ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) bir bedevîden genç bir deve almıştı. Sonra onun sahibi Peygamber'e geldi, O'ndan borcunu ödemesini istiyordu. Peygamber (S): \"Hakk sahibinin söz hakkı vardır\" buyurdu. Sonra o zâta kendi devesinden daha faziletlisi ile borcunu ödedi ve: \"En faziletliniz, borç ödeme yönünden en güzel olanınızdır\" buyurdu.",
+   "reference": "Buhârî, 2609",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2611",
+   "kind": "hadith",
+   "arabic": "وَقَالَ الْحُمَيْدِيُّ حَدَّثَنَا سُفْيَانُ، حَدَّثَنَا عَمْرٌو، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ قَالَ كُنَّا مَعَ النَّبِيِّ صلى الله عليه وسلم فِي سَفَرٍ، وَكُنْتُ عَلَى بَكْرٍ صَعْبٍ فَقَالَ النَّبِيُّ صلى الله عليه وسلم لِعُمَرَ ‏\"‏ بِعْنِيهِ ‏\"‏‏.‏ فَابْتَاعَهُ فَقَالَ النَّبِيُّ صلى الله عليه وسلم ‏\"‏ هُوَ لَكَ يَا عَبْدَ اللَّهِ ‏\"‏‏.‏",
+   "turkish": "İbn Umer (R) şöyle demiştir: Biz bir seferde Peygamber(S)'in beraberinde idik. Ben (babama âid) genç ve sert bir erkek deve üzerine binmiştim. Peygamber, Umer'e: \"Bu deveyi bana sat\" buyurdu. Böylece Peygamber o deveyi satın aldı. Akabinde Peygamber: \"Yâ Abdallah, bu deve senindir\" buyurdu.",
+   "reference": "Buhârî, 2611",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2682",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا قُتَيْبَةُ بْنُ سَعِيدٍ، حَدَّثَنَا إِسْمَاعِيلُ بْنُ جَعْفَرٍ، عَنْ أَبِي سُهَيْلٍ، نَافِعِ بْنِ مَالِكِ بْنِ أَبِي عَامِرٍ عَنْ أَبِيهِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ آيَةُ الْمُنَافِقِ ثَلاَثٌ إِذَا حَدَّثَ كَذَبَ، وَإِذَا اؤْتُمِنَ خَانَ، وَإِذَا وَعَدَ أَخَلَفَ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S): \"Münâfıkın alâmeti üçtür: Söz söylediği zaman yalan söyler; kendisine birşey emniyet edildiği zaman hıyanet eder; va'd ettiği zaman sözünde durmaz\" buyurmuştur.",
+   "reference": "Buhârî, 2682",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2692",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ الْعَزِيزِ بْنُ عَبْدِ اللَّهِ، حَدَّثَنَا إِبْرَاهِيمُ بْنُ سَعْدٍ، عَنْ صَالِحٍ، عَنِ ابْنِ شِهَابٍ، أَنَّ حُمَيْدَ بْنَ عَبْدِ الرَّحْمَنِ، أَخْبَرَهُ أَنَّ أُمَّهُ أُمَّ كُلْثُومٍ بِنْتَ عُقْبَةَ أَخْبَرَتْهُ أَنَّهَا، سَمِعَتْ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ لَيْسَ الْكَذَّابُ الَّذِي يُصْلِحُ بَيْنَ النَّاسِ، فَيَنْمِي خَيْرًا، أَوْ يَقُولُ خَيْرًا ‏\"‏‏.‏",
+   "turkish": "Ukbe kızı Ümmü Kulsüm (R), Rasûlullah (S)'dan: \"İnsanlar arasını iyileştirip düzelten ve bunun için hayır maksadıyle söz ulaştıran veya hayır kasdıyle söz söyleyen kimse yalancı değildir\" buyururken işitmiştir.",
+   "reference": "Buhârî, 2692",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2697",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا يَعْقُوبُ، حَدَّثَنَا إِبْرَاهِيمُ بْنُ سَعْدٍ، عَنْ أَبِيهِ، عَنِ الْقَاسِمِ بْنِ مُحَمَّدٍ، عَنْ عَائِشَةَ ـ رضى الله عنها ـ قَالَتْ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَنْ أَحْدَثَ فِي أَمْرِنَا هَذَا مَا لَيْسَ فِيهِ فَهُوَ رَدٌّ ‏\"‏‏.‏ رَوَاهُ عَبْدُ اللَّهِ بْنُ جَعْفَرٍ الْمَخْرَمِيُّ وَعَبْدُ الْوَاحِدِ بْنُ أَبِي عَوْنٍ عَنْ سَعْدِ بْنِ إِبْرَاهِيمَ‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Rasûlullah (S): \"Herkim bizim şu dîn işimizin içinde ondan olmayan bir bid'at îcâd ederse, o reddedilmiştir; bâtıldır\" buyurdu.",
+   "reference": "Buhârî, 2697",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2714",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو نُعَيْمٍ، حَدَّثَنَا سُفْيَانُ، عَنْ زِيَادِ بْنِ عِلاَقَةَ، قَالَ سَمِعْتُ جَرِيرًا ـ رضى الله عنه ـ يَقُولُ بَايَعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم فَاشْتَرَطَ عَلَىَّ وَالنُّصْحِ لِكُلِّ مُسْلِمٍ‏.‏",
+   "turkish": "Cerîr (R) şöyle demiştir: Ben, Rasûlullah (S)'a (müslümân olmak üzere) bey'at ettim. O bana (şart kıldığı şeyler arasında) her müslümâna iyilik isteyici olmayı da şart kıldı. (Ben de bu şart üzerine bey'at ettim.)",
+   "reference": "Buhârî, 2714",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2736",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو الْيَمَانِ، أَخْبَرَنَا شُعَيْبٌ، حَدَّثَنَا أَبُو الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ إِنَّ لِلَّهِ تِسْعَةً وَتِسْعِينَ اسْمَا مِائَةً إِلاَّ وَاحِدًا مَنْ أَحْصَاهَا دَخَلَ الْجَنَّةَ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S): \"Allah'ın yüzden bir eksik olarak doksan dokuz ismi vardır. Bu isimleri kim (tamamen) sayarsa cennete girer\" buyurmuştur.",
+   "reference": "Buhârî, 2736",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2886",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا يَحْيَى بْنُ يُوسُفَ، أَخْبَرَنَا أَبُو بَكْرٍ، عَنْ أَبِي حَصِينٍ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ تَعِسَ عَبْدُ الدِّينَارِ وَالدِّرْهَمِ وَالْقَطِيفَةِ وَالْخَمِيصَةِ، إِنْ أُعْطِيَ رَضِيَ، وَإِنْ لَمْ يُعْطَ لَمْ يَرْضَ ‏\"‏‏.‏ لَمْ يَرْفَعْهُ إِسْرَائِيلُ عَنْ أَبِي حَصِينٍ‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Altın, gümüş, saçaklı kadife, siyah zencefil kumaş kulu olan kişiler kahrolsun! Böyle kişiye verilirse razı olur, verilmezse razı olmaz\".",
+   "reference": "Buhârî, 2886",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-2994",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ بَشَّارٍ، حَدَّثَنَا ابْنُ أَبِي عَدِيٍّ، عَنْ شُعْبَةَ، عَنْ حُصَيْنٍ، عَنْ سَالِمٍ، عَنْ جَابِرٍ ـ رضى الله عنه ـ قَالَ كُنَّا إِذَا صَعِدْنَا كَبَّرْنَا، وَإِذَا تَصَوَّبْنَا سَبَّحْنَا‏.‏",
+   "turkish": "Câbir ibn Abdillah (R): Bizler seferde yüksek bir yere çıktığımız zaman tekbîr ederdik. Yüksekten (bir vâdîye) inince de tesbîh ederdik (yânî Subhânallah derdik), demiştir.",
+   "reference": "Buhârî, 2994",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3019",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا يَحْيَى بْنُ بُكَيْرٍ، حَدَّثَنَا اللَّيْثُ، عَنْ يُونُسَ، عَنِ ابْنِ شِهَابٍ، عَنْ سَعِيدِ بْنِ الْمُسَيَّبِ، وَأَبِي، سَلَمَةَ أَنَّ أَبَا هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ قَرَصَتْ نَمْلَةٌ نَبِيًّا مِنَ الأَنْبِيَاءِ، فَأَمَرَ بِقَرْيَةِ النَّمْلِ فَأُحْرِقَتْ، فَأَوْحَى اللَّهُ إِلَيْهِ أَنْ قَرَصَتْكَ نَمْلَةٌ أَحْرَقْتَ أُمَّةً مِنَ الأُمَمِ تُسَبِّحُ اللَّهِ.‏\"‏‏‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Ben Rasûlullah(S)'tan işittim, şöyle buyuruyordu: \"Bir karınca peygamberlerden birini ısırdı. O peygamber karınca köyünün yakılmasını emretti ve köy yakıldı. Bunun üzerine Allah o peygambere: 'Seni bir karınca ısırdı, sen ise Allah'ı tesbîh etmekte olan ümmetlerden bir ümmeti yaktın' diye azarlama vahyetti.\"",
+   "reference": "Buhârî, 3019",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3118",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يَزِيدَ، حَدَّثَنَا سَعِيدُ بْنُ أَبِي أَيُّوبَ، قَالَ حَدَّثَنِي أَبُو الأَسْوَدِ، عَنِ ابْنِ أَبِي عَيَّاشٍ ـ وَاسْمُهُ نُعْمَانُ ـ عَنْ خَوْلَةَ الأَنْصَارِيَّةِ ـ رضى الله عنها ـ قَالَتْ سَمِعْتُ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ إِنَّ رِجَالاً يَتَخَوَّضُونَ فِي مَالِ اللَّهِ بِغَيْرِ حَقٍّ، فَلَهُمُ النَّارُ يَوْمَ الْقِيَامَةِ ‏\"‏‏.‏",
+   "turkish": "Havle el-Ensâriyye (R) şöyle demiştir: Ben Peygamber(S)'den işittim, şöyle buyuruyordu: \"Birtakım adamlar Allah'ın (müslümânların iyiliğine tahsîs buyurduğu) malında haksız olarak tasarruf ederler, İşte onlar için kıyamet gününde o ateş muhakkaktır\".",
+   "reference": "Buhârî, 3118",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3202",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِسْمَاعِيلُ بْنُ أَبِي أُوَيْسٍ، قَالَ حَدَّثَنِي مَالِكٌ، عَنْ زَيْدِ بْنِ أَسْلَمَ، عَنْ عَطَاءِ بْنِ يَسَارٍ، عَنْ عَبْدِ اللَّهِ بْنِ عَبَّاسٍ ـ رضى الله عنهما ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ إِنَّ الشَّمْسَ وَالْقَمَرَ آيَتَانِ مِنْ آيَاتِ اللَّهِ، لاَ يَخْسِفَانِ لِمَوْتِ أَحَدٍ وَلاَ لِحَيَاتِهِ، فَإِذَا رَأَيْتُمْ ذَلِكَ فَاذْكُرُوا اللَّهَ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Abbâs şöyle demiştir: Peygamber (S): \"Şübhesiz ki, Güneş ile Ay Allah'ın âyetlerinden iki âyettir. Bunlar bir kimsenin ölümü veya hayâtından dolayı tutulmazlar. Siz bu tutulmayı gördüğünüz zaman Allah'ı zikrediniz\" buyurdu.",
+   "reference": "Buhârî, 3202",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3216",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ، حَدَّثَنَا شَيْبَانُ، حَدَّثَنَا يَحْيَى بْنُ أَبِي كَثِيرٍ، عَنْ أَبِي سَلَمَةَ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ سَمِعْتُ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏\"‏ مَنْ أَنْفَقَ زَوْجَيْنِ فِي سَبِيلِ اللَّهِ دَعَتْهُ خَزَنَةُ الْجَنَّةِ أَىْ فُلُ هَلُمَّ ‏\"‏‏.‏ فَقَالَ أَبُو بَكْرٍ ذَاكَ الَّذِي لاَ تَوَى عَلَيْهِ‏.‏ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏\"‏ أَرْجُو أَنْ تَكُونَ مِنْهُمْ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Ben Peygamber(S)'den işittim, şöyle buyuruyordu: \"Kim Allah yolunda çift sadaka verirse, cennetin bekçileri, yânî melekler onu: Ey Fulân! Buraya gel! diye da'vet ederler.\" Peygamber'in bu sözü üzerine Ebû Bekr: Artık kendisine hiç helak olmayan kimse, işte budur, dedi. Peygamber de: \"Senin de o bahtiyarlardan olmanı umarım\" buyurdu.",
+   "reference": "Buhârî, 3216",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3240",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَحْمَدُ بْنُ يُونُسَ، حَدَّثَنَا اللَّيْثُ بْنُ سَعْدٍ، عَنْ نَافِعٍ، عَنْ عَبْدِ اللَّهِ بْنِ عُمَرَ ـ رضى الله عنهما ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ إِذَا مَاتَ أَحَدُكُمْ فَإِنَّهُ يُعْرَضُ عَلَيْهِ مَقْعَدُهُ بِالْغَدَاةِ وَالْعَشِيِّ، فَإِنْ كَانَ مِنْ أَهْلِ الْجَنَّةِ فَمِنْ أَهْلِ الْجَنَّةِ، وَإِنْ كَانَ مِنْ أَهْلِ النَّارِ فَمِنْ أَهْلِ النَّارِ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Umer (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Sizden biriniz öldüğünde sabah akşam âhiretteki oturak yeri kendisine gösterilir: Eğer o ölü cennet ehlinden ise, kendisine cennet ehli makaamlarından yeri gösterilir. Eğer ateş ehlinden ise, cehennemliklerden (yânı onların yerinden) gösterilir\".",
+   "reference": "Buhârî, 3240",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3249",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسَدَّدٌ، حَدَّثَنَا يَحْيَى بْنُ سَعِيدٍ، عَنْ سُفْيَانَ، قَالَ حَدَّثَنِي أَبُو إِسْحَاقَ، قَالَ سَمِعْتُ الْبَرَاءَ بْنَ عَازِبٍ ـ رضى الله عنهما ـ قَالَ أُتِيَ رَسُولُ اللَّهِ صلى الله عليه وسلم بِثَوْبٍ مِنْ حَرِيرٍ، فَجَعَلُوا يَعْجَبُونَ مِنْ حُسْنِهِ وَلِينِهِ، فَقَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ لَمَنَادِيلُ سَعْدِ بْنِ مُعَاذٍ فِي الْجَنَّةِ أَفْضَلُ مِنْ هَذَا ‏\"‏‏.‏",
+   "turkish": "el-Berâ ibn Azib (R) şöyle demiştir: Rasûlullah'a ipekten bir elbise getirildi. Sahâbîler bunun güzelliği ve yumuşaklığından hayret edip beğendiler. Bunun üzerine Rasûlullah (S): \"Elbette Sa'd ibn Muâz'ın cennetteki mendilleri bundan daha faziletlidir\" buyurdu.",
+   "reference": "Buhârî, 3249",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3257",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سَعِيدُ بْنُ أَبِي مَرْيَمَ، حَدَّثَنَا مُحَمَّدُ بْنُ مُطَرِّفٍ، قَالَ حَدَّثَنِي أَبُو حَازِمٍ، عَنْ سَهْلِ بْنِ سَعْدٍ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ فِي الْجَنَّةِ ثَمَانِيَةُ أَبْوَابٍ، فِيهَا باب يُسَمَّى الرَّيَّانَ لاَ يَدْخُلُهُ إِلاَّ الصَّائِمُونَ ‏\"‏‏.‏",
+   "turkish": "Sehl ibn Sa'd (R) şöyle demiştir: Peygamber (S): \"Cennette sekiz kapı vardır. Bunların içinde bir kapı Reyyân (= Suya kanmış kişi) diye isimlendirilir. Buradan cennete yalnız oruç tutanlar girer\" buyurmuştur.",
+   "reference": "Buhârî, 3257",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3277",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا يَحْيَى بْنُ بُكَيْرٍ، حَدَّثَنَا اللَّيْثُ، قَالَ حَدَّثَنِي عُقَيْلٌ، عَنِ ابْنِ شِهَابٍ، قَالَ حَدَّثَنِي ابْنُ أَبِي أَنَسٍ، مَوْلَى التَّيْمِيِّينَ أَنَّ أَبَاهُ، حَدَّثَهُ أَنَّهُ، سَمِعَ أَبَا هُرَيْرَةَ ـ رضى الله عنه ـ يَقُولُ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ إِذَا دَخَلَ رَمَضَانُ فُتِّحَتْ أَبْوَابُ الْجَنَّةِ، وَغُلِّقَتْ أَبْوَابُ جَهَنَّمَ، وَسُلْسِلَتِ الشَّيَاطِينُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S): \"Ramazân girdiğinde cennet kapıları açılır, cehennem kapıları da kapanır, bütün şeytânlar da zincire vurulur\" buyurdu.",
+   "reference": "Buhârî, 3277",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3289",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَاصِمُ بْنُ عَلِيٍّ، حَدَّثَنَا ابْنُ أَبِي ذِئْبٍ، عَنْ سَعِيدٍ الْمَقْبُرِيِّ، عَنْ أَبِيهِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ التَّثَاؤُبُ مِنَ الشَّيْطَانِ، فَإِذَا تَثَاءَبَ أَحَدُكُمْ فَلْيَرُدَّهُ مَا اسْتَطَاعَ، فَإِنَّ أَحَدَكُمْ إِذَا قَالَ هَا‏.‏ ضَحِكَ الشَّيْطَانُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Esnemek şeytândandır. Sizden biriniz esneyeceği zaman gücü yettiği kadar onu karşılayıp reddetsin. Çünkü sizin biriniz (esnerken aşırı giderek) hâaa deyince, şeytân güler\".",
+   "reference": "Buhârî, 3289",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3318",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا نَصْرُ بْنُ عَلِيٍّ، أَخْبَرَنَا عَبْدُ الأَعْلَى، حَدَّثَنَا عُبَيْدُ اللَّهِ بْنُ عُمَرَ، عَنْ نَافِعٍ، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ دَخَلَتِ امْرَأَةٌ النَّارَ فِي هِرَّةٍ رَبَطَتْهَا، فَلَمْ تُطْعِمْهَا، وَلَمْ تَدَعْهَا تَأْكُلُ مِنْ خِشَاشِ الأَرْضِ ‏\"‏‏.‏ قَالَ وَحَدَّثَنَا عُبَيْدُ اللَّهِ عَنْ سَعِيدٍ الْمَقْبُرِيِّ عَنْ أَبِي هُرَيْرَةَ عَنِ النَّبِيِّ صلى الله عليه وسلم مِثْلَهُ‏.‏",
+   "turkish": "İbn Umer (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Bir kadın, dünyâda bir kediyi bağlayıp habsetmiş, onu yedirmemiş ve onu yerin haşerelerinden yemesi için de salıvermemiş olduğundan ötürü ateşe girmiştir.\"",
+   "reference": "Buhârî, 3318",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3336",
+   "kind": "hadith",
+   "arabic": "قَالَ قَالَ اللَّيْثُ عَنْ يَحْيَى بْنِ سَعِيدٍ، عَنْ عَمْرَةَ، عَنْ عَائِشَةَ، رضى الله عنها قَالَتْ سَمِعْتُ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ الأَرْوَاحُ جُنُودٌ مُجَنَّدَةٌ، فَمَا تَعَارَفَ مِنْهَا ائْتَلَفَ، وَمَا تَنَاكَرَ مِنْهَا اخْتَلَفَ ‏\"‏‏.‏ وَقَالَ يَحْيَى بْنُ أَيُّوبَ حَدَّثَنِي يَحْيَى بْنُ سَعِيدٍ بِهَذَا‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Ben Peygamber(S)'den işittim, şöyle buyuruyordu: \"Ruhlar (sınıf sınıf, zümre zümre) toplanmış cemâatlerdir. Bundan ötürü içlerinden birbirleriyle tanışanlar, sevişip anlaşmışlardır. Aralarında birbirleriyle birleşemeyen (yâhud zıdlaşanlar) ise -dünyâda- ihtilâfa düşmüşler, anlaşamamışlardır.\"",
+   "reference": "Buhârî, 3336",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3390",
+   "kind": "hadith",
+   "arabic": "أَخْبَرَنِي عَبْدَةُ، حَدَّثَنَا عَبْدُ الصَّمَدِ، عَنْ عَبْدِ الرَّحْمَنِ، عَنْ أَبِيهِ، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ الْكَرِيمُ ابْنُ الْكَرِيمِ ابْنِ الْكَرِيمِ ابْنِ الْكَرِيمِ يُوسُفُ بْنُ يَعْقُوبَ بْنِ إِسْحَاقَ بْنِ إِبْرَاهِيمَ عَلَيْهِمِ السَّلاَمُ ‏\"‏‏.‏",
+   "turkish": "İbn Umer (R) şöyle demiştir: Peygamber (S): \"Kerîm oğlu, Kerîm oğlu, Kerîm oğlu Kerîm, İbrâhîm oğlu İshâk oğlu Ya'kûb oğlu Yûsuf aleyhi's-selâmdır\" buyurmuştur.",
+   "reference": "Buhârî, 3390",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3412",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسَدَّدٌ، حَدَّثَنَا يَحْيَى، عَنْ سُفْيَانَ، قَالَ حَدَّثَنِي الأَعْمَشُ،‏.‏ حَدَّثَنَا أَبُو نُعَيْمٍ، حَدَّثَنَا سُفْيَانُ، عَنِ الأَعْمَشِ، عَنْ أَبِي وَائِلٍ، عَنْ عَبْدِ اللَّهِ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏\"‏ لاَ يَقُولَنَّ أَحَدُكُمْ إِنِّي خَيْرٌ مِنْ يُونُسَ ‏\"‏‏.‏ زَادَ مُسَدَّدٌ ‏\"‏ يُونُسَ بْنِ مَتَّى ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Mes'ûd (R) şöyle demiştir: Peygamber (S): \"Sizden hiçbiriniz sakın benim Yûnus'tan hayırlı olduğumu söylemesin\" buyurmuştur.",
+   "reference": "Buhârî, 3412",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3413",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا حَفْصُ بْنُ عُمَرَ، حَدَّثَنَا شُعْبَةُ، عَنْ قَتَادَةَ، عَنْ أَبِي الْعَالِيَةِ، عَنِ ابْنِ عَبَّاسٍ ـ رضى الله عنهما ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ مَا يَنْبَغِي لِعَبْدٍ أَنْ يَقُولَ إِنِّي خَيْرٌ مِنْ يُونُسَ بْنِ مَتَّى ‏\"‏‏.‏ وَنَسَبَهُ إِلَى أَبِيهِ‏.‏",
+   "turkish": "İbn Abbâs (R) şöyle demiştir: Peygamber (S): \"Hiçbir kul için: Ben muhakkak Yûnus ibn Mettâ'dan hayırlıyım, demesi uygun değildir\" buyurmuş ve Yûnus'u babası Mettâ'ya nisbet etmiştir.",
+   "reference": "Buhârî, 3413",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3417",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مُحَمَّدٍ، حَدَّثَنَا عَبْدُ الرَّزَّاقِ، أَخْبَرَنَا مَعْمَرٌ، عَنْ هَمَّامٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ خُفِّفَ عَلَى دَاوُدَ ـ عَلَيْهِ السَّلاَمُ ـ الْقُرْآنُ، فَكَانَ يَأْمُرُ بِدَوَابِّهِ فَتُسْرَجُ، فَيَقْرَأُ الْقُرْآنَ قَبْلَ أَنْ تُسْرَجَ دَوَابُّهُ، وَلاَ يَأْكُلُ إِلاَّ مِنْ عَمَلِ يَدِهِ ‏\"‏‏.‏ رَوَاهُ مُوسَى بْنُ عُقْبَةَ عَنْ صَفْوَانَ، عَنْ عَطَاءِ بْنِ يَسَارٍ، عَنْ أَبِي هُرَيْرَةَ، عَنِ النَّبِيِّ صلى الله عليه وسلم‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Dâvûd Peygamber'e (Zebur'u) okumak kolaylaştırıldı. Dâvûd kendisinin binek hayvanlarının sefere hazırlanmasını emrederdi de onlar eğerlenirdi. Bunlar eğerlenmezden evvel Zebur'u okurdu. Dâvûd yalnız kendi elinin emeğinden yer idi.\"",
+   "reference": "Buhârî, 3417",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3425",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي عُمَرُ بْنُ حَفْصٍ، حَدَّثَنَا أَبِي، حَدَّثَنَا الأَعْمَشُ، حَدَّثَنَا إِبْرَاهِيمُ التَّيْمِيُّ، عَنْ أَبِيهِ، عَنْ أَبِي ذَرٍّ ـ رضى الله عنه ـ قَالَ قُلْتُ يَا رَسُولَ اللَّهِ‏.‏ أَىُّ مَسْجِدٍ وُضِعَ أَوَّلُ قَالَ ‏\"‏ الْمَسْجِدُ الْحَرَامُ ‏\"‏‏.‏ قُلْتُ ثُمَّ أَىٌّ قَالَ ‏\"‏ ثُمَّ الْمَسْجِدُ الأَقْصَى ‏\"‏‏.‏ قُلْتُ كَمْ كَانَ بَيْنَهُمَا قَالَ ‏\"‏ أَرْبَعُونَ ‏\"‏‏.‏ ثُمَّ قَالَ ‏\"‏ حَيْثُمَا أَدْرَكَتْكَ الصَّلاَةُ فَصَلِّ، وَالأَرْضُ لَكَ مَسْجِدٌ ‏\"‏‏.‏",
+   "turkish": "Ebû Zerr (R) şöyle demiştir: Ben bir kerresinde: Yâ Rasûlallah, ilk konulan mescid hangisidir? dedim. Rasûlullah: \"el-Mescidu'l-Harâm\" buyurdu. Ben: Sonra hangisi? dedim. Rasûlullah (S): \"Sonra el-Mescidu'l-Aksa\" buyurdu. Ben: Bu iki mescidin kuruluşu arasında ne kadar zaman vardır? dedim. \"Kırk sene\" buyurdu, sonra şunu söyledi: \"Sana namaz her nerede yetişirse, sen namazı orada kıl, bütün yeryüzü senin için bir mesciddir\".",
+   "reference": "Buhârî, 3425",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3443",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ سِنَانٍ، حَدَّثَنَا فُلَيْحُ بْنُ سُلَيْمَانَ، حَدَّثَنَا هِلاَلُ بْنُ عَلِيٍّ، عَنْ عَبْدِ الرَّحْمَنِ بْنِ أَبِي عَمْرَةَ، عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ أَنَا أَوْلَى النَّاسِ بِعِيسَى ابْنِ مَرْيَمَ فِي الدُّنْيَا وَالآخِرَةِ، وَالأَنْبِيَاءُ إِخْوَةٌ لِعَلاَّتٍ، أُمَّهَاتُهُمْ شَتَّى، وَدِينُهُمْ وَاحِدٌ ‏\"‏‏.‏ وَقَالَ إِبْرَاهِيمُ بْنُ طَهْمَانَ عَنْ مُوسَى بْنِ عُقْبَةَ، عَنْ صَفْوَانَ بْنِ سُلَيْمٍ، عَنْ عَطَاءِ بْنِ يَسَارٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم‏.‏",
+   "turkish": "Ebû Hureyre şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Ben Meryem oğlu İsa'ya dünyâ ve âhirette insanların en yakınıyım. Esasen peygamberler babaları bir kardeştirler, anaları ayrı ayrıdır, dînleri birdir\".",
+   "reference": "Buhârî, 3443",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3461",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو عَاصِمٍ الضَّحَّاكُ بْنُ مَخْلَدٍ، أَخْبَرَنَا الأَوْزَاعِيُّ، حَدَّثَنَا حَسَّانُ بْنُ عَطِيَّةَ، عَنْ أَبِي كَبْشَةَ، عَنْ عَبْدِ اللَّهِ بْنِ عَمْرٍو، أَنَّ النَّبِيَّ صلى الله عليه وسلم قَالَ ‏ \"‏ بَلِّغُوا عَنِّي وَلَوْ آيَةً، وَحَدِّثُوا عَنْ بَنِي إِسْرَائِيلَ وَلاَ حَرَجَ، وَمَنْ كَذَبَ عَلَىَّ مُتَعَمِّدًا فَلْيَتَبَوَّأْ مَقْعَدَهُ مِنَ النَّارِ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Amr (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Benim tarafımdan (teblîğ edilen Kur'ân'dan) bir âyet olsun halka ulaştırınız. İsrâîl oğulları'ndan da (ibretli kıssalar) haber verebilirsiniz. Bunda darlık yoktur. Her kim (benim söylemediğim birşeyi söyledi diye) bile bile bana yalan isnâd ederse, o da cehennemdeki yerine yerleşmeye hazırlansın.\"",
+   "reference": "Buhârî, 3461",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3469",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ الْعَزِيزِ بْنُ عَبْدِ اللَّهِ، حَدَّثَنَا إِبْرَاهِيمُ بْنُ سَعْدٍ، عَنْ أَبِيهِ، عَنْ أَبِي سَلَمَةَ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ إِنَّهُ قَدْ كَانَ فِيمَا مَضَى قَبْلَكُمْ مِنَ الأُمَمِ مُحَدَّثُونَ، وَإِنَّهُ إِنْ كَانَ فِي أُمَّتِي هَذِهِ مِنْهُمْ، فَإِنَّهُ عُمَرُ بْنُ الْخَطَّابِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Şu muhakkak ki, sizden evvel geçen ümmetler içinde (Allah tarafından) kendilerine haber ilham olunan kimseler vardı. Şu da muhakkak ki, eğer benim şu ümmetim içinde onlardan bir kimse bulunursa şübhesiz o Umer ibnu'l-Hattâb'dır\".",
+   "reference": "Buhârî, 3469",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3484",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ، حَدَّثَنَا شُعْبَةُ، عَنْ مَنْصُورٍ، قَالَ سَمِعْتُ رِبْعِيَّ بْنَ حِرَاشٍ، يُحَدِّثُ عَنْ أَبِي مَسْعُودٍ، قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ إِنَّ مِمَّا أَدْرَكَ النَّاسُ مِنْ كَلاَمِ النُّبُوَّةِ إِذَا لَمْ تَسْتَحِي فَاصْنَعْ مَا شِئْتَ ‏\"‏‏.‏",
+   "turkish": "Ebû Mes'ûd (R) şöyle demiştir: Peygamber (S) şöyle buyurdu: \"Utanmazsan dilediğin şeyi yap! sözü, peygamberlerin kelâmından, (onların ittifakla teblîğ edip de) insanların eriştiği eskimez bir düstûrdur\".",
+   "reference": "Buhârî, 3484",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3549",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَحْمَدُ بْنُ سَعِيدٍ أَبُو عَبْدِ اللَّهِ، حَدَّثَنَا إِسْحَاقُ بْنُ مَنْصُورٍ، حَدَّثَنَا إِبْرَاهِيمُ بْنُ يُوسُفَ، عَنْ أَبِيهِ، عَنْ أَبِي إِسْحَاقَ، قَالَ سَمِعْتُ الْبَرَاءَ، يَقُولُ كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم أَحْسَنَ النَّاسِ وَجْهًا وَأَحْسَنَهُ خَلْقًا، لَيْسَ بِالطَّوِيلِ الْبَائِنِ وَلاَ بِالْقَصِيرِ‏.‏",
+   "turkish": "el-Berâ ibn Âzib (R) şöyle diyordu: Rasûlullah (S) sîmâca insanların en güzeli idi. (Ahlâk i'tibâriyle de en güzeli idi.) Vücûd yaratılışı cihetiyle de insanların (insan tiplerinin) en güzeli idi. O ne çok uzundu, ne de kısa boylu idi.",
+   "reference": "Buhârî, 3549",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3559",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدَانُ، عَنْ أَبِي حَمْزَةَ، عَنِ الأَعْمَشِ، عَنْ أَبِي وَائِلٍ، عَنْ مَسْرُوقٍ، عَنْ عَبْدِ اللَّهِ بْنِ عَمْرٍو ـ رضى الله عنهما ـ قَالَ لَمْ يَكُنِ النَّبِيُّ صلى الله عليه وسلم فَاحِشًا وَلاَ مُتَفَحِّشًا وَكَانَ يَقُولُ ‏ \"‏ إِنَّ مِنْ خِيَارِكُمْ أَحْسَنَكُمْ أَخْلاَقًا ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Amr (R): Peygamber (S) sözünde, fiil ve hareketinde taşkınlık yapıcı seciyede değildi. Taşkınlığı zorlanarak da yapıcı değildi, demiştir. Abdullah herkese: İyi biliniz ki, sizin en güzel huylunuz, en hayırlı olanınızdır, der idi.",
+   "reference": "Buhârî, 3559",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3561",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سُلَيْمَانُ بْنُ حَرْبٍ، حَدَّثَنَا حَمَّادٌ، عَنْ ثَابِتٍ، عَنْ أَنَسٍ ـ رضى الله عنه ـ قَالَ مَا مَسِسْتُ حَرِيرًا وَلاَ دِيبَاجًا أَلْيَنَ مِنْ كَفِّ النَّبِيِّ صلى الله عليه وسلم، وَلاَ شَمِمْتُ رِيحًا قَطُّ أَوْ عَرْفًا قَطُّ أَطْيَبَ مِنْ رِيحِ أَوْ عَرْفِ النَّبِيِّ صلى الله عليه وسلم‏.‏",
+   "turkish": "Enes ibn Mâlik (R): Ben hayâtımda Peygamber(S)'in elinden daha yumuşak hiçbir ipeğe, hiçbir dîbâca el sürmedim. Yine ben ömrümde Peygamber'in kokusundan daha hoş, daha temiz bir koku da asla koklamadım, demiştir.",
+   "reference": "Buhârî, 3561",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3656",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسْلِمُ بْنُ إِبْرَاهِيمَ، حَدَّثَنَا وُهَيْبٌ، حَدَّثَنَا أَيُّوبُ، عَنْ عِكْرِمَةَ، عَنِ ابْنِ عَبَّاسٍ ـ رضى الله عنهما ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ وَلَوْ كُنْتُ مُتَّخِذًا مِنْ أُمَّتِي خَلِيلاً لاَتَّخَذْتُ، أَبَا بَكْرٍ وَلَكِنْ أَخِي وَصَاحِبِي ‏\"‏‏.‏",
+   "turkish": "İbn Abbâs(R)'tan: Peygamber(S): \"Ümmetimden birini sevgisi samîmi ve silinmesi kaabil olmayan bir dost edinecek olsaydım, hiç şüphesiz Ebû Bekr'i edinirdim. Fakat o benim dîn kardeşim ve (hazarda, seferde) sahibim, arkadaşımdır\" buyurmuştur.",
+   "reference": "Buhârî, 3656",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3802",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي مُحَمَّدُ بْنُ بَشَّارٍ، حَدَّثَنَا غُنْدَرٌ، حَدَّثَنَا شُعْبَةُ، عَنْ أَبِي إِسْحَاقَ، قَالَ سَمِعْتُ الْبَرَاءَ ـ رضى الله عنه ـ يَقُولُ أُهْدِيَتْ لِلنَّبِيِّ صلى الله عليه وسلم حُلَّةُ حَرِيرٍ، فَجَعَلَ أَصْحَابُهُ يَمَسُّونَهَا وَيَعْجَبُونَ مِنْ لِينِهَا فَقَالَ ‏ \"‏ أَتَعْجَبُونَ مِنْ لِينِ هَذِهِ لَمَنَادِيلُ سَعْدِ بْنِ مُعَاذٍ خَيْرٌ مِنْهَا ‏\"‏‏.‏ أَوْ أَلْيَنُ‏.‏ رَوَاهُ قَتَادَةُ وَالزُّهْرِيُّ سَمِعَا أَنَسًا عَنِ النَّبِيِّ صلى الله عليه وسلم‏.‏",
+   "turkish": "el-Berâ ibnu Âzib (R) şöyle demiştir: Peygamber'e ipek bir takım elbise hediye edildi. Sahâbîler o elbiseye elleriyle dokunmaya ve yumuşaklığına hayret etmeye başladılar. Bunun üzerine Peygamber (S): \"Sizler bu ipek elbisenin yumuşaklığına şaşıp hayret mi ediyorsunuz? (Allah'a yemîn ederim) Sa'd ibn Muâz'ın (cennetteki) mendilleri muhakkak bundan daha hayırlıdır yâhud daha yumuşaktır\" buyurdu.",
+   "reference": "Buhârî, 3802",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3805",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَلِيُّ بْنُ مُسْلِمٍ، حَدَّثَنَا حَبَّانُ، حَدَّثَنَا هَمَّامٌ، أَخْبَرَنَا قَتَادَةُ، عَنْ أَنَسٍ ـ رضى الله عنه ـ أَنَّ رَجُلَيْنِ، خَرَجَا مِنْ عِنْدِ النَّبِيِّ صلى الله عليه وسلم فِي لَيْلَةٍ مُظْلِمَةٍ، وَإِذَا نُورٌ بَيْنَ أَيْدِيهِمَا حَتَّى تَفَرَّقَا، فَتَفَرَّقَ النُّورُ مَعَهُمَا‏.‏ وَقَالَ مَعْمَرٌ عَنْ ثَابِتٍ عَنْ أَنَسٍ أَنَّ أُسَيْدَ بْنَ حُضَيْرٍ وَرَجُلاً مِنَ الأَنْصَارِ‏.‏ قَالَ حَمَّادٌ أَخْبَرَنَا ثَابِتٌ عَنْ أَنَسٍ كَانَ أُسَيْدُ بْنُ حُضَيْرٍ وَعَبَّادُ بْنُ بِشْرٍ عِنْدَ النَّبِيِّ صلى الله عليه وسلم‏.‏",
+   "turkish": "Enes (R) şöyle demiştir: İki zât bir karanlık gecede Peygamber'in yanından (evlerine doğru) çıktılar. Birden önlerinde bir nûr meydana geldi. Nihayet onlar birbirinden ayrıldıklarında o nûr da onlardan, herbiriyle beraber olmak üzere, ikiye ayrıldı.",
+   "reference": "Buhârî, 3805",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3822",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِسْحَاقُ الْوَاسِطِيُّ، حَدَّثَنَا خَالِدٌ، عَنْ بَيَانٍ، عَنْ قَيْسٍ، قَالَ سَمِعْتُهُ يَقُولُ قَالَ جَرِيرُ بْنُ عَبْدِ اللَّهِ ـ رضى الله عنه مَا حَجَبَنِي رَسُولُ اللَّهِ صلى الله عليه وسلم مُنْذُ أَسْلَمْتُ، وَلاَ رَآنِي إِلاَّ ضَحِكَ‏.‏",
+   "turkish": "Cerîr ibn Abdillah (R): Ben İslâm'a girdiğimden beri Rasûlullah beni huzuruna girmekten men' etmedi ve beni her gördüğünde muhakkak gülümsedi, demiştir.",
+   "reference": "Buhârî, 3822",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-3922",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُوسَى بْنُ إِسْمَاعِيلَ، حَدَّثَنَا هَمَّامٌ، عَنْ ثَابِتٍ، عَنْ أَنَسٍ، عَنْ أَبِي بَكْرٍ ـ رضى الله عنه ـ قَالَ كُنْتُ مَعَ النَّبِيِّ صلى الله عليه وسلم فِي الْغَارِ فَرَفَعْتُ رَأْسِي، فَإِذَا أَنَا بِأَقْدَامِ الْقَوْمِ، فَقُلْتُ يَا نَبِيَّ اللَّهِ، لَوْ أَنَّ بَعْضَهُمْ طَأْطَأَ بَصَرَهُ رَآنَا‏.‏ قَالَ ‏ \"‏ اسْكُتْ يَا أَبَا بَكْرٍ، اثْنَانِ اللَّهُ ثَالِثُهُمَا ‏\"‏‏.‏",
+   "turkish": "Ebû Bekr (R) şöyle demiştir: Ben Peygamber(S)'le beraber mağaranın içinde bulunurken başımı yukarıya kaldırdığım zaman üstümüzde bizi aramağa çıkan müşriklerin ayaklarını gördüm de: Ey Allah'ın Peygamberi! Bunlardan bâzısı gözünü aşağıya eğmiş olsa, muhakkak bizi görecektir, dedim. O: \"Sus yâ Ebâ Bekr! Biz, üçüncüleri Allah olan iki kişiyiz!\" buyurdu.",
+   "reference": "Buhârî, 3922",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-4563",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَحْمَدُ بْنُ يُونُسَ ـ أُرَاهُ قَالَ ـ حَدَّثَنَا أَبُو بَكْرٍ، عَنْ أَبِي حَصِينٍ، عَنْ أَبِي الضُّحَى، عَنِ ابْنِ عَبَّاسٍ، ‏{‏حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ‏}‏ قَالَهَا إِبْرَاهِيمُ عَلَيْهِ السَّلاَمُ حِينَ أُلْقِيَ فِي النَّارِ، وَقَالَهَا مُحَمَّدٌ صلى الله عليه وسلم حِينَ قَالُوا ‏{‏إِنَّ النَّاسَ قَدْ جَمَعُوا لَكُمْ فَاخْشَوْهُمْ فَزَادَهُمْ إِيمَانًا وَقَالُوا حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ‏}‏",
+   "turkish": "İbn Abbâs (R): \"Hasbunallâhu ve ni'me'l-vekîl=Allah bize yetişir, O ne güzel vekildir\" cümlesini İbrâhîm Peygamber, Nemrûd ateşi içine atıldığı zaman söyledi. Ve yine bu cümleyi Muhammed (S) ile sahâbîleri de: \"Halk kendilerine; (Düşmanlarınız olan) insanlar size karşı ordu topladılar, o hâlde onlardan korkun, dedikleri zaman bu söz onların îmânını artırdı ve: Allah bize yeter, O ne güzel vekildir, dediler\".",
+   "reference": "Buhârî, 4563",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-4686",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا صَدَقَةُ بْنُ الْفَضْلِ، أَخْبَرَنَا أَبُو مُعَاوِيَةَ، حَدَّثَنَا بُرَيْدُ بْنُ أَبِي بُرْدَةَ، عَنْ أَبِي بُرْدَةَ، عَنْ أَبِي مُوسَى ـ رضى الله عنه ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ إِنَّ اللَّهَ لَيُمْلِي لِلظَّالِمِ حَتَّى إِذَا أَخَذَهُ لَمْ يُفْلِتْهُ ‏\"‏‏.‏ قَالَ ثُمَّ قَرَأَ ‏{‏وَكَذَلِكَ أَخْذُ رَبِّكَ إِذَا أَخَذَ الْقُرَى وَهْىَ ظَالِمَةٌ إِنَّ أَخْذَهُ أَلِيمٌ شَدِيدٌ‏}‏",
+   "turkish": "Ebû Mûsâ (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Allah zâlime muhakkak ki mühlet verir verir de, onu yakalayacağı zaman göz açtırmadan ansızın yakalar\". Ebû Mûsâ dedi ki: Bundan sonra Rasûlullah şu âyeti okudu: \"Rabbinin yakalayışı -ahâlisi zulmeder hâlde bulunan memleketleri yakaladığı zaman- işte böyle olur. Şübhesiz ki O'nun çarpması pek elem vericidir, pek çetindir.\"",
+   "reference": "Buhârî, 4686",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-4959",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ بَشَّارٍ، حَدَّثَنَا غُنْدَرٌ، حَدَّثَنَا شُعْبَةُ، سَمِعْتُ قَتَادَةَ، عَنْ أَنَسِ بْنِ مَالِكٍ ـ رضى الله عنه ـ قَالَ النَّبِيُّ صلى الله عليه وسلم لأُبَىٍّ‏.‏ ‏\"‏ إِنَّ اللَّهَ أَمَرَنِي أَنْ أَقْرَأَ عَلَيْكَ ‏{‏لَمْ يَكُنِ الَّذِينَ كَفَرُوا‏}‏ ‏\"‏‏.‏ قَالَ وَسَمَّانِي قَالَ ‏\"‏ نَعَمْ ‏\"‏‏.‏ فَبَكَى‏.‏",
+   "turkish": "Enes (R) şöyle demiştir: Peygamber (S), Ubeyy'e hitaben şöyle: \"Allah bana sana karşı Kur'ân'ı okumamı emretti\" dedi. Ubeyy: Allah benim ismimi Sana açıkça andı mı? diye sordu. Peygamber: \"Allah senin ismini bana açıkça söyledi\" buyurdu. Bunun üzerine Ubeyy ağlamağa başladı.",
+   "reference": "Buhârî, 4959",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-4967",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا الْحَسَنُ بْنُ الرَّبِيعِ، حَدَّثَنَا أَبُو الأَحْوَصِ، عَنِ الأَعْمَشِ، عَنْ أَبِي الضُّحَى، عَنْ مَسْرُوقٍ، عَنْ عَائِشَةَ ـ رضى الله عنها ـ قَالَتْ مَا صَلَّى النَّبِيُّ صلى الله عليه وسلم صَلاَةً بَعْدَ أَنْ نَزَلَتْ عَلَيْهِ ‏{‏إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ‏}‏ إِلاَّ يَقُولُ فِيهَا ‏\"‏ سُبْحَانَكَ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي ‏\"‏‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Peygamber (S) kendisine \"İzâ câe nasrullâhi ve'l-fethu\" indikten sonra kıldığı her namazda muhakkak \"Subhâneke Rabbena ve bi-hamdike, Allâhumme'ğfir lî\" derdi.",
+   "reference": "Buhârî, 4967",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5009",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو نُعَيْمٍ، حَدَّثَنَا سُفْيَانُ، عَنْ مَنْصُورٍ، عَنْ إِبْرَاهِيمَ، عَنْ عَبْدِ الرَّحْمَنِ بْنِ يَزِيدَ، عَنْ أَبِي مَسْعُودٍ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ مَنْ قَرَأَ بِالآيَتَيْنِ مِنْ آخِرِ سُورَةِ الْبَقَرَةِ فِي لَيْلَةٍ كَفَتَاهُ‏\"‏‏.‏",
+   "turkish": "Ebû Mes'ûd (R) şöyle dedi: Peygamber (S): \"Her kim bir gecede el-Bakara Sûresi'nin sonundan iki âyeti okursa, artık ona o gece (ibâdet etmek, o gece âfetlerden ve şeytân şerrlerinden emîn olmak üzere) kifayet eder\" buyurdu.",
+   "reference": "Buhârî, 5009",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5028",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو نُعَيْمٍ، حَدَّثَنَا سُفْيَانُ، عَنْ عَلْقَمَةَ بْنِ مَرْثَدٍ، عَنْ أَبِي عَبْدِ الرَّحْمَنِ السُّلَمِيِّ، عَنْ عُثْمَانَ بْنِ عَفَّانَ، قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ إِنَّ أَفْضَلَكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ ‏\"‏‏.‏",
+   "turkish": "Usmân (R) şöyle demiştir: Peygamber (S): \"Sizin en hayırlınız Kur'ân'ı öğrenen ve öğretendir\" buyurdu.",
+   "reference": "Buhârî, 5028",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5173",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، أَخْبَرَنَا مَالِكٌ، عَنْ نَافِعٍ، عَنْ عَبْدِ اللَّهِ بْنِ عُمَرَ ـ رضى الله عنهما ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ إِذَا دُعِيَ أَحَدُكُمْ إِلَى الْوَلِيمَةِ فَلْيَأْتِهَا ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Umer (R) şöyle demiştir: Rasûlullah (S): \"Sizden biriniz düğün aşına da'vet olunduğu zaman hemen ona gitsin\" buyurmuştur.",
+   "reference": "Buhârî, 5173",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5377",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي عَبْدُ الْعَزِيزِ بْنُ عَبْدِ اللَّهِ، قَالَ حَدَّثَنِي مُحَمَّدُ بْنُ جَعْفَرٍ، عَنْ مُحَمَّدِ بْنِ عَمْرِو بْنِ حَلْحَلَةَ الدِّيلِيِّ، عَنْ وَهْبِ بْنِ كَيْسَانَ أَبِي نُعَيْمٍ، عَنْ عُمَرَ بْنِ أَبِي سَلَمَةَ ـ وَهْوَ ابْنُ أُمِّ سَلَمَةَ ـ زَوْجِ النَّبِيِّ صلى الله عليه وسلم قَالَ أَكَلْتُ يَوْمًا مَعَ رَسُولِ اللَّهِ صلى الله عليه وسلم طَعَامًا فَجَعَلْتُ آكُلُ مِنْ نَوَاحِي الصَّحْفَةِ فَقَالَ لِي رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ كُلْ مِمَّا يَلِيكَ ‏\"‏‏.‏",
+   "turkish": "Peygamber'in zevcesi Ümmü Seleme'nin oğlu olan Umer ibn Ebî Seleme (R) şöyle demiştir: Bir gün Rasûlullah(S)'ın beraberinde bir yemek yedim ve yemek tabağının her tarafından yemeğe başladım. Bunun üzerine Rasûlullah (S) bana: \"Sana yakın olan yerden ye!\" buyurdu.",
+   "reference": "Buhârî, 5377",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5409",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ كَثِيرٍ، أَخْبَرَنَا سُفْيَانُ، عَنِ الأَعْمَشِ، عَنْ أَبِي حَازِمٍ، عَنْ أَبِي هُرَيْرَةَ، قَالَ مَا عَابَ النَّبِيُّ صلى الله عليه وسلم طَعَامًا قَطُّ، إِنِ اشْتَهَاهُ أَكَلَهُ، وَإِنْ كَرِهَهُ تَرَكَهُ‏.‏",
+   "turkish": "Ebû Hureyre (R): Peygamber (S) hiçbir yemeği hiçbir zaman ayıplamamış, yermemiştir. O eğer iştahı varsa yemeği yerdi, hoşlanmazsa bırakır yemezdi, demiştir.",
+   "reference": "Buhârî, 5409",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5431",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي إِسْحَاقُ بْنُ إِبْرَاهِيمَ الْحَنْظَلِيُّ، عَنْ أَبِي أُسَامَةَ، عَنْ هِشَامٍ، قَالَ أَخْبَرَنِي أَبِي، عَنْ عَائِشَةَ ـ رضى الله عنها ـ قَالَتْ كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم يُحِبُّ الْحَلْوَاءَ وَالْعَسَلَ‏.‏",
+   "turkish": "Âişe (R): Rasûlullah (S) helvayı ve balı severdi, demiştir.",
+   "reference": "Buhârî, 5431",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5448",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو نُعَيْمٍ، حَدَّثَنَا مُحَمَّدُ بْنُ طَلْحَةَ، عَنْ زُبَيْدٍ، عَنْ مُجَاهِدٍ، قَالَ سَمِعْتُ ابْنَ عُمَرَ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏مِنَ الشَّجَرِ شَجَرَةٌ تَكُونُ مِثْلَ الْمُسْلِمِ، وَهْىَ النَّخْلَةُ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Umer (R) şöyle demiştir: Peygamber (S): \"Ağaçlardan bir ağaç vardır ki, bereketinin çokluğunda müslümân kimse gibi olur, o da hurma ağacıdır\" buyurmuştur.",
+   "reference": "Buhârî, 5448",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5640",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو الْيَمَانِ الْحَكَمُ بْنُ نَافِعٍ، أَخْبَرَنَا شُعَيْبٌ، عَنِ الزُّهْرِيِّ، قَالَ أَخْبَرَنِي عُرْوَةُ بْنُ الزُّبَيْرِ، أَنَّ عَائِشَةَ ـ رضى الله عنها ـ زَوْجَ النَّبِيِّ صلى الله عليه وسلم قَالَتْ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَا مِنْ مُصِيبَةٍ تُصِيبُ الْمُسْلِمَ إِلاَّ كَفَّرَ اللَّهُ بِهَا عَنْهُ، حَتَّى الشَّوْكَةِ يُشَاكُهَا ‏\"‏‏.‏",
+   "turkish": "Peygamber'in zevcesi Âişe (R) şöyle dedi: Rasûlullah (S) şöyle buyurdu: \"Müslümâna batacak bir dikene varıncaya kadar herhangi bir musibet isabet ederse, Allah muhakkak o musibete karşılık, onun bir günâhını keffâretleyip örter.\"",
+   "reference": "Buhârî, 5640",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5642",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي عَبْدُ اللَّهِ بْنُ مُحَمَّدٍ، حَدَّثَنَا عَبْدُ الْمَلِكِ بْنُ عَمْرٍو، حَدَّثَنَا زُهَيْرُ بْنُ مُحَمَّدٍ، عَنْ مُحَمَّدِ بْنِ عَمْرِو بْنِ حَلْحَلَةَ، عَنْ عَطَاءِ بْنِ يَسَارٍ، عَنْ أَبِي سَعِيدٍ الْخُدْرِيِّ، وَعَنْ أَبِي هُرَيْرَةَ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ مَا يُصِيبُ الْمُسْلِمَ مِنْ نَصَبٍ وَلاَ وَصَبٍ وَلاَ هَمٍّ وَلاَ حُزْنٍ وَلاَ أَذًى وَلاَ غَمٍّ حَتَّى الشَّوْكَةِ يُشَاكُهَا، إِلاَّ كَفَّرَ اللَّهُ بِهَا مِنْ خَطَايَاهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Saîd el-Hudrî (R) ile Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Müslümâna, vücûduna batacak bir dikene varıncaya kadar yorgunluk, hastalık, gelecekten kederlenme, geçmişten hüzünlenme, başkalarından gelen eza ve iç sıkıntısı isabet ederse, Allah muhakkak bu musibetleri sebebiyle o müslümânın günâhlarından bir kısmını keffâretleyip örter.\"",
+   "reference": "Buhârî, 5642",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5644",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِبْرَاهِيمُ بْنُ الْمُنْذِرِ، قَالَ حَدَّثَنِي مُحَمَّدُ بْنُ فُلَيْحٍ، قَالَ حَدَّثَنِي أَبِي، عَنْ هِلاَلِ بْنِ عَلِيٍّ، مِنْ بَنِي عَامِرِ بْنِ لُؤَىٍّ عَنْ عَطَاءِ بْنِ يَسَارٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَثَلُ الْمُؤْمِنِ كَمَثَلِ الْخَامَةِ مِنَ الزَّرْعِ مِنْ حَيْثُ أَتَتْهَا الرِّيحُ كَفَأَتْهَا، فَإِذَا اعْتَدَلَتْ تَكَفَّأُ بِالْبَلاَءِ، وَالْفَاجِرُ كَالأَرْزَةِ صَمَّاءَ مُعْتَدِلَةً حَتَّى يَقْصِمَهَا اللَّهُ إِذَا شَاءَ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Mü'min kişinin benzeri, bir sap üzerinde biten ekin gibidir. Hangi taraftan ona rüzgâr esip gelirse, rüzgâr onu eğer. Doğrulduğu zaman rüzgâr belâsı ile yine eğilir (fakat yıkılmayıp doğrulur, doğru kalır). Haktan yüz çeviren fâcir kişinin benzeri de sert ve düz çam gibidir ki, Allah onu dilediği vakit (bir defada) söküp kırıncaya kadar dimdik olmakta devam eder\".",
+   "reference": "Buhârî, 5644",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5645",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، أَخْبَرَنَا مَالِكٌ، عَنْ مُحَمَّدِ بْنِ عَبْدِ اللَّهِ بْنِ عَبْدِ الرَّحْمَنِ بْنِ أَبِي صَعْصَعَةَ، أَنَّهُ قَالَ سَمِعْتُ سَعِيدَ بْنَ يَسَارٍ أَبَا الْحُبَابِ، يَقُولُ سَمِعْتُ أَبَا هُرَيْرَةَ، يَقُولُ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُصِبْ مِنْهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle diyordu: Rasûlullah (S): \"Allah kime hayır murâd ederse ona musibet verir\" buyurdu.",
+   "reference": "Buhârî, 5645",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5744",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي أَحْمَدُ بْنُ أَبِي رَجَاءٍ، حَدَّثَنَا النَّضْرُ، عَنْ هِشَامِ بْنِ عُرْوَةَ، قَالَ أَخْبَرَنِي أَبِي، عَنْ عَائِشَةَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم كَانَ يَرْقِي يَقُولُ ‏ \"‏ امْسَحِ الْبَاسَ رَبَّ النَّاسِ، بِيَدِكَ الشِّفَاءُ، لاَ كَاشِفَ لَهُ إِلاَّ أَنْتَ ‏\"‏‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Rasûlullah (S) şu duayı söyleyerek rukye yapardı: \"Hastalığı sil, ey insanların Rabb'i! Şifâ ancak Sen'in elindedir. Onu Sen'den başka kaldıracak yoktur!\"",
+   "reference": "Buhârî, 5744",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5755",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مُحَمَّدٍ، أَخْبَرَنَا هِشَامٌ، أَخْبَرَنَا مَعْمَرٌ، عَنِ الزُّهْرِيِّ، عَنْ عُبَيْدِ اللَّهِ بْنِ عَبْدِ اللَّهِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏\"‏ لاَ طِيَرَةَ، وَخَيْرُهَا الْفَأْلُ ‏\"‏‏.‏ قَالَ وَمَا الْفَأْلُ يَا رَسُولَ اللَّهِ قَالَ ‏\"‏ الْكَلِمَةُ الصَّالِحَةُ يَسْمَعُهَا أَحَدُكُمْ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Ben Rasûlullah(S)'tan: \"Eşyada uğursuzluk yoktur; tiyerenin hayırlısı tefe'üldür\" buyururken işittim. Mecliste bulunanlar: Tefe'ül nedir yâ Rasûlallah? diye sordular. Rasûlullah: \"Sizin birinizin işiteceği güzel sözdür\" buyurdu.",
+   "reference": "Buhârî, 5755",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5784",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَحْمَدُ بْنُ يُونُسَ، حَدَّثَنَا زُهَيْرٌ، حَدَّثَنَا مُوسَى بْنُ عُقْبَةَ، عَنْ سَالِمِ بْنِ عَبْدِ اللَّهِ، عَنْ أَبِيهِ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏\"‏ مَنْ جَرَّ ثَوْبَهُ خُيَلاَءَ لَمْ يَنْظُرِ اللَّهُ إِلَيْهِ يَوْمَ الْقِيَامَةِ ‏\"‏‏.‏ قَالَ أَبُو بَكْرٍ يَا رَسُولَ اللَّهِ إِنَّ أَحَدَ شِقَّىْ إِزَارِي يَسْتَرْخِي، إِلاَّ أَنْ أَتَعَاهَدَ ذَلِكَ مِنْهُ‏.‏ فَقَالَ النَّبِيُّ صلى الله عليه وسلم ‏\"‏ لَسْتَ مِمَّنْ يَصْنَعُهُ خُيَلاَءَ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Umer (R) şöyle demiştir: Peygamber (S): \"Büyüklenerek izârını (uzatıp yerde) sürükleyen kimseye Allah kıyamet günü (merhamet bakışıyle) bakmaz\" buyurmuştur. Ebû Bekr es-Sıddîk: Yâ Rasûlallah! Benim izârımın yanlarından birisi -ben onu sürünmekten koruyup dikkat etmezsem- muhakkak sarkar (yerde sürünür), dedi. Peygamber de ona: \"Sen bu sarkıtmayı büyüklenmek için yapanlardan değilsin\" buyurdu.",
+   "reference": "Buhârî, 5784",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5789",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ، حَدَّثَنَا شُعْبَةُ، حَدَّثَنَا مُحَمَّدُ بْنُ زِيَادٍ، قَالَ سَمِعْتُ أَبَا هُرَيْرَةَ، يَقُولُ قَالَ النَّبِيُّ ـ أَوْ قَالَ أَبُو الْقَاسِمِ ـ صلى الله عليه وسلم ‏ \"‏ بَيْنَمَا رَجُلٌ يَمْشِي فِي حُلَّةٍ، تُعْجِبُهُ نَفْسُهُ مُرَجِّلٌ جُمَّتَهُ، إِذْ خَسَفَ اللَّهُ بِهِ، فَهْوَ يَتَجَلَّلُ إِلَى يَوْمِ الْقِيَامَةِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) -yâhud: Ebû'l-Kaasım (S)- şöyle buyurdu: \"Bir adam takım elbisesi içinde, kendini beğenmiş ve başının saçlarını omuzlarına kadar sarkıtmış hâlde çalımlı çalımlı yolda yürüdüğü sırada, Allah onu birden yere geçiriverdi de, artık o kimse kıyamet gününe kadar kalmak üzere yerin içine doğru gömülüp gidiyordu\".",
+   "reference": "Buhârî, 5789",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5973",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَحْمَدُ بْنُ يُونُسَ، حَدَّثَنَا إِبْرَاهِيمُ بْنُ سَعْدٍ، عَنْ أَبِيهِ، عَنْ حُمَيْدِ بْنِ عَبْدِ الرَّحْمَنِ، عَنْ عَبْدِ اللَّهِ بْنِ عَمْرٍو ـ رضى الله عنهما ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏\"‏ إِنَّ مِنْ أَكْبَرِ الْكَبَائِرِ أَنْ يَلْعَنَ الرَّجُلُ وَالِدَيْهِ ‏\"‏‏.‏ قِيلَ يَا رَسُولَ اللَّهِ وَكَيْفَ يَلْعَنُ الرَّجُلُ وَالِدَيْهِ قَالَ ‏\"‏ يَسُبُّ الرَّجُلُ أَبَا الرَّجُلِ، فَيَسُبُّ أَبَاهُ، وَيَسُبُّ أَمَّهُ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Amr (R) şöyle demiştir: Rasûlullah (S): \"Büyük günâhların en büyüğünden birisi, kişinin anasına babasına la'net etmesidir\" buyurdu. Kendisine orada bulunanlar tarafından: Yâ Rasûlallah! İnsan anasına babasına nasıl la'net eder? denildi. Rasûlullah: \"O kimse birisinin babasına söver, o da karşılık olarak onun babasına söver; yine o kişi birisinin anasına söver, o da karşılık olarak onun anasına söver\" buyurdu.",
+   "reference": "Buhârî, 5973",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5984",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا يَحْيَى بْنُ بُكَيْرٍ، حَدَّثَنَا اللَّيْثُ، عَنْ عُقَيْلٍ، عَنِ ابْنِ شِهَابٍ، أَنَّ مُحَمَّدَ بْنَ جُبَيْرِ بْنِ مُطْعِمٍ، قَالَ إِنَّ جُبَيْرَ بْنَ مُطْعِمٍ أَخْبَرَهُ أَنَّهُ، سَمِعَ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ لاَ يَدْخُلُ الْجَنَّةَ قَاطِعٌ ‏\"‏‏.‏",
+   "turkish": "Cubeyr ibn Mut'im (R), Peygamber(S)'den \"Hısımlarla ilgilenmeyi kesen (ve bunu halâl sayan) kimse cennete girmez\" buyururken işittiğini haber vermiştir.",
+   "reference": "Buhârî, 5984",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-5985",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي إِبْرَاهِيمُ بْنُ الْمُنْذِرِ، حَدَّثَنَا مُحَمَّدُ بْنُ مَعْنٍ، قَالَ حَدَّثَنِي أَبِي، عَنْ سَعِيدِ بْنِ أَبِي سَعِيدٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ مَنْ سَرَّهُ أَنْ يُبْسَطَ لَهُ فِي رِزْقِهِ، وَأَنْ يُنْسَأَ لَهُ فِي أَثَرِهِ، فَلْيَصِلْ رَحِمَهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Ben Rasûlullah(S)'tan işittim, şöyle buyuruyordu: \"Her kimi rızkında kendisi lehine bollatma yapılması ve ecelinde yine kendi lehine geri bırakılma yapılması sevindirirse, o kimse hısımlarıyle ilgilenip hısımlık bağını ekleyip dursun.\"",
+   "reference": "Buhârî, 5985",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6000",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا الْحَكَمُ بْنُ نَافِعٍ، أَخْبَرَنَا شُعَيْبٌ، عَنِ الزُّهْرِيِّ، أَخْبَرَنَا سَعِيدُ بْنُ الْمُسَيَّبِ، أَنَّ أَبَا هُرَيْرَةَ، قَالَ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ جَعَلَ اللَّهُ الرَّحْمَةَ مِائَةَ جُزْءٍ، فَأَمْسَكَ عِنْدَهُ تِسْعَةً وَتِسْعِينَ جُزْءًا، وَأَنْزَلَ فِي الأَرْضِ جُزْءًا وَاحِدًا، فَمِنْ ذَلِكَ الْجُزْءِ يَتَرَاحَمُ الْخَلْقُ، حَتَّى تَرْفَعَ الْفَرَسُ حَافِرَهَا عَنْ وَلَدِهَا خَشْيَةَ أَنْ تُصِيبَهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Ben Rasûlullah(S)'tan işittim, şöyle buyuruyordu: \"Allah Taâlâ rahmetini yüz parça yaptı da doksandokuz parçasını kendi yanında tuttu, bir parçasını yeryüzüne indirdi. İşte bu bir parça rahmet sebebiyle bütün mahlûklar birbirine acırlar (sevişirler). Hattâ kısrak (yavrusunu emzirirken) dokunur korkusuyla bir ayağının tırnağını yukarı kaldırır\".",
+   "reference": "Buhârî, 6000",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6005",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ عَبْدِ الْوَهَّابِ، قَالَ حَدَّثَنِي عَبْدُ الْعَزِيزِ بْنُ أَبِي حَازِمٍ، قَالَ حَدَّثَنِي أَبِي قَالَ، سَمِعْتُ سَهْلَ بْنَ سَعْدٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ أَنَا وَكَافِلُ الْيَتِيمِ، فِي الْجَنَّةِ هَكَذَا ‏\"‏‏.‏ وَقَالَ بِإِصْبَعَيْهِ السَّبَّابَةِ وَالْوُسْطَى‏.‏",
+   "turkish": "Sehl ibn Sa'd (R) şöyle demiştir: Peygamber (S): \"Ben, yetim işine bakan kimse ile beraber cennette şöyle bulunacağız\" buyurmuş da şehâdet parmağı ve orta parmağı ile işaret edip göstermiştir.",
+   "reference": "Buhârî, 6005",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6011",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو نُعَيْمٍ، حَدَّثَنَا زَكَرِيَّاءُ، عَنْ عَامِرٍ، قَالَ سَمِعْتُهُ يَقُولُ سَمِعْتُ النُّعْمَانَ بْنَ بَشِيرٍ، يَقُولُ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ تَرَى الْمُؤْمِنِينَ فِي تَرَاحُمِهِمْ وَتَوَادِّهِمْ وَتَعَاطُفِهِمْ كَمَثَلِ الْجَسَدِ إِذَا اشْتَكَى عُضْوًا تَدَاعَى لَهُ سَائِرُ جَسَدِهِ بِالسَّهَرِ وَالْحُمَّى ‏\"‏‏.‏",
+   "turkish": "en-Nu'mân ibn Beşîr (R) şöyle diyordu: Rasûlullah (S) şöyle buyurdu: \"Bütün mü'minleri birbirlerine merhamette, mahabbette, lütufta ve yardımlaşma hususlarında sanki bir vücûd misâli görürsün! O vücûdun bir organı hastalanınca, vücûdun diğer kısımları birbirlerini hasta organın elemine -uykusuzlukla harekete- ortak olmaya çağırırlar.\"",
+   "reference": "Buhârî, 6011",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6012",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو الْوَلِيدِ، حَدَّثَنَا أَبُو عَوَانَةَ، عَنْ قَتَادَةَ، عَنْ أَنَسِ بْنِ مَالِكٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ مَا مِنْ مُسْلِمٍ غَرَسَ غَرْسًا فَأَكَلَ مِنْهُ إِنْسَانٌ أَوْ دَابَّةٌ إِلاَّ كَانَ لَهُ صَدَقَةً ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Peygamber (S): \"İslâm camiasından bir müslümân bir ağaç diker de onun mahsûlünden bir insan, yâhud bir hayvan yerse, muhakkak o yenilen şey, ağacı diken kimse için bir sadaka olur.\"",
+   "reference": "Buhârî, 6012",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6014",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا إِسْمَاعِيلُ بْنُ أَبِي أُوَيْسٍ، قَالَ حَدَّثَنِي مَالِكٌ، عَنْ يَحْيَى بْنِ سَعِيدٍ، قَالَ أَخْبَرَنِي أَبُو بَكْرِ بْنُ مُحَمَّدٍ، عَنْ عَمْرَةَ، عَنْ عَائِشَةَ ـ رضى الله عنها ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ مَا زَالَ يُوصِينِي جِبْرِيلُ بِالْجَارِ حَتَّى ظَنَنْتُ أَنَّهُ سَيُوَرِّثُهُ ‏\"‏‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Peygamber (S): \"Cibril hiç durmadan komşu hakkına hürmet olunmasını bana vasiyyet ederdi. (Bu vasiyyeti o kadar çok yapmıştı ki) hattâ ben yakında Cibril (Allah'ın emriyle) komşuyu komşuya mirasçı yapacak sandım\" buyurmuştur.",
+   "reference": "Buhârî, 6014",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6021",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَلِيُّ بْنُ عَيَّاشٍ، حَدَّثَنَا أَبُو غَسَّانَ، قَالَ حَدَّثَنِي مُحَمَّدُ بْنُ الْمُنْكَدِرِ، عَنْ جَابِرِ بْنِ عَبْدِ اللَّهِ ـ رضى الله عنهما ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ كُلُّ مَعْرُوفٍ صَدَقَةٌ ‏\"‏‏.‏",
+   "turkish": "Câbir ibn Abdillah (R) şöyle demiştir: Peygamber (S): \"Her ma'rûf sadakadır\" buyurmuştur.",
+   "reference": "Buhârî, 6021",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6038",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُوسَى بْنُ إِسْمَاعِيلَ، سَمِعَ سَلاَّمَ بْنَ مِسْكِينٍ، قَالَ سَمِعْتُ ثَابِتًا، يَقُولُ حَدَّثَنَا أَنَسٌ ـ رضى الله عنه ـ قَالَ خَدَمْتُ النَّبِيَّ صلى الله عليه وسلم عَشْرَ سِنِينَ، فَمَا قَالَ لِي أُفٍّ‏.‏ وَلاَ لِمَ صَنَعْتَ وَلاَ أَلاَّ صَنَعْتَ‏.‏",
+   "turkish": "Enes ibn Mâlik (R): Ben Peygamber'e on sene hizmet ettim. Bana (bir kerre bile canı sıkılıp da) \"Öff\" demedi, \"Niçin böyle yaptın?\" da demedi, \"Keşki böyle yapsaydın!\" da demedi, demiştir.",
+   "reference": "Buhârî, 6038",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6046",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ سِنَانٍ، حَدَّثَنَا فُلَيْحُ بْنُ سُلَيْمَانَ، حَدَّثَنَا هِلاَلُ بْنُ عَلِيٍّ، عَنْ أَنَسٍ، قَالَ لَمْ يَكُنْ رَسُولُ اللَّهِ صلى الله عليه وسلم فَاحِشًا وَلاَ لَعَّانًا وَلاَ سَبَّابًا، كَانَ يَقُولُ عِنْدَ الْمَعْتَبَةِ ‏ \"‏ مَا لَهُ، تَرِبَ جَبِينُهُ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Peygamber (S) sövücü, aşırı söz ve harekette bulunucu ve la'net edici değildi. O bizden birine darıldığında sâdece \"Ona ne oldu? Alnı toprak olası!\" der idi.",
+   "reference": "Buhârî, 6046",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6056",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو نُعَيْمٍ، حَدَّثَنَا سُفْيَانُ، عَنْ مَنْصُورٍ، عَنْ إِبْرَاهِيمَ، عَنْ هَمَّامٍ، قَالَ كُنَّا مَعَ حُذَيْفَةَ فَقِيلَ لَهُ إِنَّ رَجُلاً يَرْفَعُ الْحَدِيثَ إِلَى عُثْمَانَ‏.‏ فَقَالَ حُذَيْفَةُ سَمِعْتُ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ لاَ يَدْخُلُ الْجَنَّةَ قَتَّاتٌ ‏\"‏‏.‏",
+   "turkish": "Hemmâm ibnu'l-Hâris şöyle demiştir: Bizler Huzeyfe ibnu'l-Yemân'ın beraberinde oturuyorduk. Huzeyfe'ye: Bir adam bu hadîsi Usmân ibn Affân'a yükseltiyor, denildi. Huzeyfe o sözü söyleyene hitaben: Ben Peygamber (S)'den \"Koğuculuk eden fesâdçı kimse cennete girmez\" buyururken işittim, dedi.",
+   "reference": "Buhârî, 6056",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6060",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ صَبَّاحٍ، حَدَّثَنَا إِسْمَاعِيلُ بْنُ زَكَرِيَّاءَ، حَدَّثَنَا بُرَيْدُ بْنُ عَبْدِ اللَّهِ بْنِ أَبِي بُرْدَةَ، عَنْ أَبِي بُرْدَةَ، عَنْ أَبِي مُوسَى، قَالَ سَمِعَ النَّبِيُّ صلى الله عليه وسلم رَجُلاً يُثْنِي عَلَى رَجُلٍ وَيُطْرِيهِ فِي الْمِدْحَةِ فَقَالَ ‏ \"‏ أَهْلَكْتُمْ ـ أَوْ قَطَعْتُمْ ـ ظَهْرَ الرَّجُلِ ‏\"‏‏.‏",
+   "turkish": "Ebû Mûsâ el-Eş'arî (R) şöyle dedi: Peygamber (S) bir kimsenin bir adamı övdüğünü ve övmede uzatıp aşırı gittiğini işitti de: \"Siz bu adamı helak ettiniz -yâhud: Bu adamın sırtını yardınız!\" buyurdu.",
+   "reference": "Buhârî, 6060",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6064",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا بِشْرُ بْنُ مُحَمَّدٍ، أَخْبَرَنَا عَبْدُ اللَّهِ، أَخْبَرَنَا مَعْمَرٌ، عَنْ هَمَّامِ بْنِ مُنَبِّهٍ، عَنْ أَبِي هُرَيْرَةَ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ إِيَّاكُمْ وَالظَّنَّ، فَإِنَّ الظَّنَّ أَكْذَبُ الْحَدِيثِ، وَلاَ تَحَسَّسُوا، وَلاَ تَجَسَّسُوا، وَلاَ تَحَاسَدُوا، وَلاَ تَدَابَرُوا، وَلاَ تَبَاغَضُوا، وَكُونُوا عِبَادَ اللَّهِ إِخْوَانًا ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Sizleri zandan sakındırırım. Çünkü zanla söylenen sözler, yalanı daha çok olanıdır. Birbirinizin eksikliğini görmeye ve işitmeye çalışmayınız, husûsî ve mahrem hayâtınızı da araştırmayınız. Birbirinize hased etmeyiniz, birbirinize arkanızı çevirip küsmeyiniz, birbirinize buğz ve düşmanlık da etmeyiniz. Ey Allah'ın kulları, birbirinizle kardeşler (mesabesinde) olunuz!\"",
+   "reference": "Buhârî, 6064",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6077",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، أَخْبَرَنَا مَالِكٌ، عَنِ ابْنِ شِهَابٍ، عَنْ عَطَاءِ بْنِ يَزِيدَ اللَّيْثِيِّ، عَنْ أَبِي أَيُّوبَ الأَنْصَارِيِّ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ لاَ يَحِلُّ لِرَجُلٍ أَنْ يَهْجُرَ أَخَاهُ فَوْقَ ثَلاَثِ لَيَالٍ، يَلْتَقِيَانِ فَيُعْرِضُ هَذَا وَيُعْرِضُ هَذَا، وَخَيْرُهُمَا الَّذِي يَبْدَأُ بِالسَّلاَمِ ‏\"‏‏.‏",
+   "turkish": "Ebû Eyyûb Hâlid ibn Zeyd el-Ensârî (R) şöyle demiştir: Rasûlullah (S) şöyle buyurmuştur: \"Bir kimsenin dîn kardeşini üç geceden fazla küs bırakması halâl olmaz. Öyle bir küslük ki, iki mü'min birbirine kavuştukları zaman birisi yüzünü şu tarafa çevirir, öbürüsü de öteki tarafa çevirir. Hâlbuki iki mü'minin hayırlısı, şu önce selâm vermeye başlayandır\".",
+   "reference": "Buhârî, 6077",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6094",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عُثْمَانُ بْنُ أَبِي شَيْبَةَ، حَدَّثَنَا جَرِيرٌ، عَنْ مَنْصُورٍ، عَنْ أَبِي وَائِلٍ، عَنْ عَبْدِ اللَّهِ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ، وَإِنَّ الرَّجُلَ لَيَصْدُقُ حَتَّى يَكُونَ صِدِّيقًا، وَإِنَّ الْكَذِبَ يَهْدِي إِلَى الْفُجُورِ، وَإِنَّ الْفُجُورَ يَهْدِي إِلَى النَّارِ، وَإِنَّ الرَّجُلَ لَيَكْذِبُ، حَتَّى يُكْتَبَ عِنْدَ اللَّهِ كَذَّابًا ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Mes'ûd (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Doğruluk insanı hâlis iyiliğe götürür, hâlis iyilik de cennete kılavuzluk eder. İnsan doğruluk ede ede nihayet bu seciyyesiyle sıddîk olur. Yalancılık da insanı fucûra, şerre götürür. Şerr de cehenneme götürür. İnsan yalancılık ede ede nihayet Allah katında bir kezzâb (yânî çok yalancı bir kimse sıfatıyle) yazılır\".",
+   "reference": "Buhârî, 6094",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6102",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدَانُ، أَخْبَرَنَا عَبْدُ اللَّهِ، أَخْبَرَنَا شُعْبَةُ، عَنْ قَتَادَةَ، سَمِعْتُ عَبْدَ اللَّهِ ـ هُوَ ابْنُ أَبِي عُتْبَةَ مَوْلَى أَنَسٍ ـ عَنْ أَبِي سَعِيدٍ الْخُدْرِيِّ، قَالَ كَانَ النَّبِيُّ صلى الله عليه وسلم أَشَدَّ حَيَاءً مِنَ الْعَذْرَاءِ فِي خِدْرِهَا، فَإِذَا رَأَى شَيْئًا يَكْرَهُهُ عَرَفْنَاهُ فِي وَجْهِهِ‏.‏",
+   "turkish": "Ebû Saîd el-Hudrî (R): Peygamber (S) haya yönünden kendi köşesinde oturan bakir kızdan daha çok utangaç idi. İstemediği birşeyi gördüğü zaman biz O'nu yüzünden tanır, anlardık, demiştir.",
+   "reference": "Buhârî, 6102",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6114",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، أَخْبَرَنَا مَالِكٌ، عَنِ ابْنِ شِهَابٍ، عَنْ سَعِيدِ بْنِ الْمُسَيَّبِ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurmuştur: \"Çok kuvvetli pehlivan, birçok güreşçileri yere serip gâlib olan değildir. Asıl kuvvetli pehlivan, öfkelendiği sırada nefsine mâlik (ve irâdesine hâkim) olan kimsedir.\"",
+   "reference": "Buhârî, 6114",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6116",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي يَحْيَى بْنُ يُوسُفَ، أَخْبَرَنَا أَبُو بَكْرٍ ـ هُوَ ابْنُ عَيَّاشٍ ـ عَنْ أَبِي حَصِينٍ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَجُلاً، قَالَ لِلنَّبِيِّ صلى الله عليه وسلم أَوْصِنِي‏.‏ قَالَ ‏\"‏ لاَ تَغْضَبْ ‏\"‏‏.‏ فَرَدَّدَ مِرَارًا، قَالَ ‏\"‏ لاَ تَغْضَبْ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Bir adam Peygamber(S)'e: Bana bir nasîhat tavsiye et! dileğinde bulundu. Peygamber ona: \"Gadablanma!\" buyurdu. Bunun üzerine o kişi Peygamber'den tekrar tekrar nasîhat tavsiye etmesini istedi, her defasında Peygamber ona \"Gadablanma!\" öğüdünü verdi.",
+   "reference": "Buhârî, 6116",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6125",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ، حَدَّثَنَا شُعْبَةُ، عَنْ أَبِي التَّيَّاحِ، قَالَ سَمِعْتُ أَنَسَ بْنَ مَالِكٍ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ يَسِّرُوا وَلاَ تُعَسِّرُوا، وَسَكِّنُوا وَلاَ تُنَفِّرُوا ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R): Peygamber (S): \"Kolaylaştırınız, zorlaştırmayınız; sükûnete kavuşturunuz, ürkütüp nefret ettirmeyiniz!\" buyurdu, demiştir.",
+   "reference": "Buhârî, 6125",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6136",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مُحَمَّدٍ، حَدَّثَنَا ابْنُ مَهْدِيٍّ، حَدَّثَنَا سُفْيَانُ، عَنْ أَبِي حَصِينٍ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلاَ يُؤْذِ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Allah'a ve son güne îmân eden kişi komşusuna eza etmesin, Allah'a ve son güne îmân eden her kişi konuğuna ikram etsin. Allah'a ve son güne îmân eden her kişi hayır söylesin yâhud sussun!\"",
+   "reference": "Buhârî, 6136",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6170",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو نُعَيْمٍ، حَدَّثَنَا سُفْيَانُ، عَنِ الأَعْمَشِ، عَنْ أَبِي وَائِلٍ، عَنْ أَبِي مُوسَى، قَالَ قِيلَ لِلنَّبِيِّ صلى الله عليه وسلم الرَّجُلُ يُحِبُّ الْقَوْمَ وَلَمَّا يَلْحَقْ بِهِمْ قَالَ ‏ \"‏ الْمَرْءُ مَعَ مَنْ أَحَبَّ ‏\"‏‏.‏ تَابَعَهُ أَبُو مُعَاوِيَةَ وَمُحَمَّدُ بْنُ عُبَيْدٍ‏.‏",
+   "turkish": "Ebû Mûsâ el-Eş'arî (R) şöyle demiştir: Peygamber'e: Bir kimse henüz kendilerine kavuşmadığı bir topluluğu seviyor! denildi. Peygamber: \"Kişi sevdiği kimse ile beraberdir\" buyurdu.",
+   "reference": "Buhârî, 6170",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6198",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ الْعَلاَءِ، حَدَّثَنَا أَبُو أُسَامَةَ، عَنْ بُرَيْدِ بْنِ عَبْدِ اللَّهِ بْنِ أَبِي بُرْدَةَ، عَنْ أَبِي بُرْدَةَ، عَنْ أَبِي مُوسَى، قَالَ وُلِدَ لِي غُلاَمٌ، فَأَتَيْتُ بِهِ النَّبِيَّ صلى الله عليه وسلم فَسَمَّاهُ إِبْرَاهِيمَ، فَحَنَّكَهُ بِتَمْرَةٍ، وَدَعَا لَهُ بِالْبَرَكَةِ، وَدَفَعَهُ إِلَىَّ، وَكَانَ أَكْبَرَ وَلَدِ أَبِي مُوسَى‏.‏",
+   "turkish": "Ebû Mûsâ (R) şöyle dedi: Benim bir oğlum doğdu, ben hemen onu alıp Peygamber (S)'e götürdüm. Peygamber oğluma \"İbrâhîm\" adını verdi, bir hurmayı çiğnem yapıp çocuğun damağını ovaladı, ona bereketle duâ etti ve bana verdi. İşte bu İbrâhîm, Ebû Musa'nın en büyük oğlu idi.",
+   "reference": "Buhârî, 6198",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6201",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو الْيَمَانِ، أَخْبَرَنَا شُعَيْبٌ، عَنِ الزُّهْرِيِّ، قَالَ حَدَّثَنِي أَبُو سَلَمَةَ بْنُ عَبْدِ الرَّحْمَنِ، أَنَّ عَائِشَةَ ـ رضى الله عنها ـ زَوْجَ النَّبِيِّ صلى الله عليه وسلم قَالَتْ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ يَا عَائِشَ هَذَا جِبْرِيلُ يُقْرِئُكِ السَّلاَمَ ‏\"‏‏.‏ قُلْتُ وَعَلَيْهِ السَّلاَمُ وَرَحْمَةُ اللَّهِ‏.‏ قَالَتْ وَهْوَ يَرَى مَا لاَ نَرَى‏.‏",
+   "turkish": "Peygamber'in zevcesi Âişe (R) şöyle demiştir: Rasûlullah (S) bana: \"Yâ Âişe! Bu yanımdaki Cibril'dir. Sana selâm okuyor!\" buyurdu. Ben de: Selâm ve Allah'ın rahmeti onun üzerine de olsun! dedim. Âişe: Peygamber (S), bizim görmediğimiz şeyi görürdü, demiştir.",
+   "reference": "Buhârî, 6201",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6209",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا آدَمُ، حَدَّثَنَا شُعْبَةُ، عَنْ ثَابِتٍ الْبُنَانِيِّ، عَنْ أَنَسِ بْنِ مَالِكٍ، قَالَ كَانَ النَّبِيُّ صلى الله عليه وسلم فِي مَسِيرٍ لَهُ فَحَدَا الْحَادِي، فَقَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ ارْفُقْ يَا أَنْجَشَةُ، وَيْحَكَ، بِالْقَوَارِيرِ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Peygamber (S) bir seferinde yol alırken Habeşli bir deve sürücüsü güzel sesiyle kadınların bindikleri develeri hızlı bir şekilde yürüttü. Bunun üzerine Peygamber ona hitaben: \"Yâ Enceşe, yumuşak ol! Yazık sana! Camları (yânî cam gibi nâzik olan kadınları) hızlı yürütme!\" buyurdu.",
+   "reference": "Buhârî, 6209",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6224",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مَالِكُ بْنُ إِسْمَاعِيلَ، حَدَّثَنَا عَبْدُ الْعَزِيزِ بْنُ أَبِي سَلَمَةَ، أَخْبَرَنَا عَبْدُ اللَّهِ بْنُ دِينَارٍ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ إِذَا عَطَسَ أَحَدُكُمْ فَلْيَقُلِ الْحَمْدُ لِلَّهِ‏.‏ وَلْيَقُلْ لَهُ أَخُوهُ أَوْ صَاحِبُهُ يَرْحَمُكَ اللَّهُ‏.‏ فَإِذَا قَالَ لَهُ يَرْحَمُكَ اللَّهُ‏.‏ فَلْيَقُلْ يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Sizin biriniz aksırdığı zaman 'el-Hamdu lillâh' desin. Mü'min kardeşi veya arkadaşı da ona 'Yerhamuke'llâhu (= Allah sana merhamet eylesin)' diye duâ ile mukaabelede bulunsun. Ona 'Yerhamuke'llâhu' dediği zaman, öteki de bu teşmîte cevâb olarak 'Yehdîkumu'llâhu ve yuslihu bâlekum (= Allah sizlere hidâyet eylesin ve hâlinizi, işinizi de iyileştirsin)' duasını söylesin!\"",
+   "reference": "Buhârî, 6224",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6232",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدٌ، أَخْبَرَنَا مَخْلَدٌ، أَخْبَرَنَا ابْنُ جُرَيْجٍ، قَالَ أَخْبَرَنِي زِيَادٌ، أَنَّهُ سَمِعَ ثَابِتًا، مَوْلَى عَبْدِ الرَّحْمَنِ بْنِ زَيْدٍ أَنَّهُ سَمِعَ أَبَا هُرَيْرَةَ، يَقُولُ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ يُسَلِّمُ الرَّاكِبُ عَلَى الْمَاشِي، وَالْمَاشِي عَلَى الْقَاعِدِ، وَالْقَلِيلُ عَلَى الْكَثِيرِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S): \"Binekli olan yaya yürüyene, yaya yürüyen oturana, az da çoğa selâm verir\" buyurdu.",
+   "reference": "Buhârî, 6232",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6338",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسَدَّدٌ، حَدَّثَنَا إِسْمَاعِيلُ، أَخْبَرَنَا عَبْدُ الْعَزِيزِ، عَنْ أَنَسٍ ـ رضى الله عنه ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ إِذَا دَعَا أَحَدُكُمْ فَلْيَعْزِمِ الْمَسْأَلَةَ، وَلاَ يَقُولَنَّ اللَّهُمَّ إِنْ شِئْتَ فَأَعْطِنِي‏.‏ فَإِنَّهُ لاَ مُسْتَكْرِهَ لَهُ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Rasûlullah (S): \"Sizin herhangi biriniz duâ ettiği zaman, Allah'tan istemeyi kesin yapsın. Sakın 'Yâ Allah! İstersen bana (atıyye) ver' demesin. Şu muhakkak ki, Allah için hiçbir zorlayıcı yoktur!\" buyurdu.",
+   "reference": "Buhârî, 6338",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6340",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، أَخْبَرَنَا مَالِكٌ، عَنِ ابْنِ شِهَابٍ، عَنْ أَبِي عُبَيْدٍ، مَوْلَى ابْنِ أَزْهَرَ عَنْ أَبِي هُرَيْرَةَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ يُسْتَجَابُ لأَحَدِكُمْ مَا لَمْ يَعْجَلْ يَقُولُ دَعَوْتُ فَلَمْ يُسْتَجَبْ لِي ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S): \"Sizden herbirinizin duasına acele etmediği takdirde icabet olunur: İnsan (acele edip): 'Dua ettim de kabul olunmadı' der\" buyurmuştur.",
+   "reference": "Buhârî, 6340",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6359",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سُلَيْمَانُ بْنُ حَرْبٍ، حَدَّثَنَا شُعْبَةُ، عَنْ عَمْرِو بْنِ مُرَّةَ، عَنِ ابْنِ أَبِي أَوْفَى، قَالَ كَانَ إِذَا أَتَى رَجُلٌ النَّبِيَّ صلى الله عليه وسلم بِصَدَقَتِهِ قَالَ ‏\"‏ اللَّهُمَّ صَلِّ عَلَيْهِ‏\"‏ فَأَتَاهُ أَبِي بِصَدَقَتِهِ فَقَالَ ‏\"‏ اللَّهُمَّ صَلِّ عَلَى آلِ أَبِي أَوْفَى‏\"‏",
+   "turkish": "Abdullah ibn Ebî Evfâ (R) şöyle demiştir: Peygamber(S)'in âdeti, bir kimse O'na kendi sadakasını getirdiği zaman: \"Allâhumme salli aleyhi (-Yâ Allah, ona salât eyle)!\" diye salât ederdi. Babam Ebû Evfâ da sadakasını getirdi, ona da: \"Allâhumme salli alâ âli Ebî Evfâ ( = Yâ Allah, Ebû Evfâ ailesi üzerine salât eyle)!\" diye duâ etti.",
+   "reference": "Buhârî, 6359",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6381",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو زَيْدٍ، سَعِيدُ بْنُ الرَّبِيعِ حَدَّثَنَا شُعْبَةُ، عَنْ قَتَادَةَ، قَالَ سَمِعْتُ أَنَسًا ـ رضى الله عنه ـ قَالَ قَالَتْ أُمُّ سُلَيْمٍ أَنَسٌ خَادِمُكَ‏.‏ قَالَ ‏ \"‏ اللَّهُمَّ أَكْثِرْ مَالَهُ وَوَلَدَهُ، وَبَارِكْ لَهُ فِيمَا أَعْطَيْتَهُ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Enes'in annesi Ümmü Suleym (R): Yâ Rasûlallah! Enes Sen'in hizmetçindir, onun için Allah'a duâ ediver! demiş. Rasûlullah (S) da: \"Allâhumme eksir mâlehû ve veledehû ve bârik lehû fî mâ a'teytehû (- Yâ Allah! Onun malını ve çocuğunu çoğalt! Ona verdiğin ni'metlerinde kendisi için bereket ihsan edip mübarek kıl)!\" diye duâ etmiştir.",
+   "reference": "Buhârî, 6381",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6405",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مَسْلَمَةَ، عَنْ مَالِكٍ، عَنْ سُمَىٍّ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ مَنْ قَالَ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ‏.‏ فِي يَوْمٍ مِائَةَ مَرَّةٍ حُطَّتْ خَطَايَاهُ، وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S): \"Her kim günde yüz kerre 'Subhânallahi ve bi-hamdihi (= Allah'ı tesbîh ve hamdederim)' derse, o kimsenin (Allah hakkı olan) günâhları -deniz köpüğü kadar çok olsa bile- kendisinden indirilip affedilir\" buyurmuştur.",
+   "reference": "Buhârî, 6405",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6407",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ الْعَلاَءِ، حَدَّثَنَا أَبُو أُسَامَةَ، عَنْ بُرَيْدِ بْنِ عَبْدِ اللَّهِ، عَنْ أَبِي بُرْدَةَ، عَنْ أَبِي مُوسَى ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ مَثَلُ الَّذِي يَذْكُرُ رَبَّهُ وَالَّذِي لاَ يَذْكُرُ مَثَلُ الْحَىِّ وَالْمَيِّتِ ‏\"‏‏.‏",
+   "turkish": "Ebû Mûsâ el-Eş'arî (R) şöyle demiştir: Peygamber (S): \"Rabb'ini zikreden kimse ile zikretmeyen kimsenin benzeri, diri ile ölü gibidir\" buyurdu.",
+   "reference": "Buhârî, 6407",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6412",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا الْمَكِّيُّ بْنُ إِبْرَاهِيمَ، أَخْبَرَنَا عَبْدُ اللَّهِ بْنُ سَعِيدٍ ـ هُوَ ابْنُ أَبِي هِنْدٍ ـ عَنْ أَبِيهِ، عَنِ ابْنِ عَبَّاسٍ ـ رضى الله عنهما ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ، الصِّحَّةُ وَالْفَرَاغُ ‏\"‏‏.‏ قَالَ عَبَّاسٌ الْعَنْبَرِيُّ حَدَّثَنَا صَفْوَانُ بْنُ عِيسَى، عَنْ عَبْدِ اللَّهِ بْنِ سَعِيدِ بْنِ أَبِي هِنْدٍ، عَنْ أَبِيهِ، سَمِعْتُ ابْنَ عَبَّاسٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم مِثْلَهُ‏.‏",
+   "turkish": "İbn Abbâs (R): Peygamber (S): \"Sağlık ve boş vakit, insanlardan pekçoğunun bunlardan faydalanmak hususunda aldandıkları iki büyük ni'mettir\" buyurdu, demiştir.",
+   "reference": "Buhârî, 6412",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6416",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَلِيُّ بْنُ عَبْدِ اللَّهِ، حَدَّثَنَا مُحَمَّدُ بْنُ عَبْدِ الرَّحْمَنِ أَبُو الْمُنْذِرِ الطُّفَاوِيُّ، عَنْ سُلَيْمَانَ الأَعْمَشِ، قَالَ حَدَّثَنِي مُجَاهِدٌ، عَنْ عَبْدِ اللَّهِ بْنِ عُمَرَ ـ رضى الله عنهما ـ قَالَ أَخَذَ رَسُولُ اللَّهِ صلى الله عليه وسلم بِمَنْكِبِي فَقَالَ ‏ \"‏ كُنْ فِي الدُّنْيَا كَأَنَّكَ غَرِيبٌ، أَوْ عَابِرُ سَبِيلٍ ‏\"‏‏.‏ وَكَانَ ابْنُ عُمَرَ يَقُولُ إِذَا أَمْسَيْتَ فَلاَ تَنْتَظِرِ الصَّبَاحَ، وَإِذَا أَصْبَحْتَ فَلاَ تَنْتَظِرِ الْمَسَاءَ، وَخُذْ مِنْ صِحَّتِكَ لِمَرَضِكَ، وَمِنْ حَيَاتِكَ لِمَوْتِكَ‏.‏",
+   "turkish": "Abdullah ibn Umer (R) şöyle demiştir: Rasûlullah (S) benim omuzumu tuttu da bana: \"Abdullah, sen dünyâda yabancı kimse gibi yâhud yolcu gibi ol!\" buyurdu. İbn Umer de: \"(Ey mü'min!) Akşama eriştiğinde sabahı gözleyip bekleme, sabaha eriştiğinde de akşamı gözleme (işlerini zamanında yap)! Sıhhatinden bir kısmını hastalık zamanına ayır, hayâtından bir kısmını da ölümün için faydalı kıl!\" diye vasiyet ederdi.",
+   "reference": "Buhârî, 6416",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6423",
+   "kind": "hadith",
+   "arabic": "قَالَ سَمِعْتُ عِتْبَانَ بْنَ مَالِكٍ الأَنْصَارِيَّ، ثُمَّ أَحَدَ بَنِي سَالِمٍ قَالَ غَدَا عَلَىَّ رَسُولُ اللَّهِ صلى الله عليه وسلم فَقَالَ ‏ \"‏ لَنْ يُوَافِيَ عَبْدٌ يَوْمَ الْقِيَامَةِ يَقُولُ لاَ إِلَهَ إِلاَّ اللَّهُ‏.‏ يَبْتَغِي بِهِ وَجْهَ اللَّهِ، إِلاَّ حَرَّمَ اللَّهُ عَلَيْهِ النَّارَ ‏\"‏‏.‏",
+   "turkish": "Itbân ibn Mâlik el-Ensârî (R) şöyle dedi: Rasûlullah (S) gün yükseldiği zaman benim yanıma geldi, (iki rek'at nafile namaz kıldırdıktan sonra) şöyle buyurdu: \"Kıyamet gününe 'Lâ ilahe illellah' tevhidini söyleyerek ve bununla da sırf Allah'ın rızâsını isteyerek ulaşan mü'min kula, Allah muhakkak ateşi haram kılacaktır!\"",
+   "reference": "Buhârî, 6423",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6424",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا قُتَيْبَةُ، حَدَّثَنَا يَعْقُوبُ بْنُ عَبْدِ الرَّحْمَنِ، عَنْ عَمْرٍو، عَنْ سَعِيدٍ الْمَقْبُرِيِّ، عَنْ أَبِي هُرَيْرَةَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ يَقُولُ اللَّهُ تَعَالَى مَا لِعَبْدِي الْمُؤْمِنِ عِنْدِي جَزَاءٌ، إِذَا قَبَضْتُ صَفِيَّهُ مِنْ أَهْلِ الدُّنْيَا، ثُمَّ احْتَسَبَهُ إِلاَّ الْجَنَّةُ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle demiştir: \"Yüce Allah şöyle buyurur: Mü'min kulumun dünyâdaki ailesinden en sevdiği birisini elinden aldığımda, sonra o da benden ecrini istediğinde, benim katımda o kulumun mükâfatı ancak cennettir!\"",
+   "reference": "Buhârî, 6424",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6436",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو عَاصِمٍ، عَنِ ابْنِ جُرَيْجٍ، عَنْ عَطَاءٍ، قَالَ سَمِعْتُ ابْنَ عَبَّاسٍ ـ رضى الله عنهما ـ يَقُولُ سَمِعْتُ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ لَوْ كَانَ لاِبْنِ آدَمَ وَادِيَانِ مِنْ مَالٍ لاَبْتَغَى ثَالِثًا، وَلاَ يَمْلأُ جَوْفَ ابْنِ آدَمَ إِلاَّ التُّرَابُ، وَيَتُوبُ اللَّهُ عَلَى مَنْ تَابَ ‏\"‏‏.‏",
+   "turkish": "İbn Abbâs (R) şöyle diyordu: Ben Peygamber(S)'den işittim, şöyle buyuruyordu: \"Âdem oğlunun iki vâdî dolusu malı olsa, muhakkak bir üçüncüsünü ister. Âdem oğlunun iç boşluğunu (hırslı gönlünü) topraktan başka birşey dolduramaz. Allah (ihtirastan) tevbe eden kişinin tevbesini kabul eder.\"",
+   "reference": "Buhârî, 6436",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6446",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَحْمَدُ بْنُ يُونُسَ، حَدَّثَنَا أَبُو بَكْرٍ، حَدَّثَنَا أَبُو حَصِينٍ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ لَيْسَ الْغِنَى عَنْ كَثْرَةِ الْعَرَضِ، وَلَكِنَّ الْغِنَى غِنَى النَّفْسِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) \"Zenginlik mal çokluğundan meydana gelir değildir. Lâkin asıl zenginlik, insanın gönül zenginliğidir\" buyurmuştur.",
+   "reference": "Buhârî, 6446",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6464",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ الْعَزِيزِ بْنُ عَبْدِ اللَّهِ، حَدَّثَنَا سُلَيْمَانُ، عَنْ مُوسَى بْنِ عُقْبَةَ، عَنْ أَبِي سَلَمَةَ بْنِ عَبْدِ الرَّحْمَنِ، عَنْ عَائِشَةَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ سَدِّدُوا وَقَارِبُوا، وَاعْلَمُوا أَنْ لَنْ يُدْخِلَ أَحَدَكُمْ عَمَلُهُ الْجَنَّةَ، وَأَنَّ أَحَبَّ الأَعْمَالِ أَدْوَمُهَا إِلَى اللَّهِ، وَإِنْ قَلَّ ‏\"‏",
+   "turkish": "Âişe (R) şöyle demiştir: Rasûlullah (S): \"Doğru yolu tutunuz, (işleriniz ve ibâdetlerinizde) ifrat etmeyiniz. Şunu iyi biliniz ki, sizlerden hiçbirinizi kendi ameli cennete girdiremiyecektir. Amellerin Allah'a en sevgili olanı da, az olsa bile en devamlı yapılanıdır\" buyurmuştur.",
+   "reference": "Buhârî, 6464",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6465",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي مُحَمَّدُ بْنُ عَرْعَرَةَ، حَدَّثَنَا شُعْبَةُ، عَنْ سَعْدِ بْنِ إِبْرَاهِيمَ، عَنْ أَبِي سَلَمَةَ، عَنْ عَائِشَةَ ـ رضى الله عنها ـ أَنَّهَا قَالَتْ سُئِلَ النَّبِيُّ صلى الله عليه وسلم أَىُّ الأَعْمَالِ أَحَبُّ إِلَى اللَّهِ قَالَ ‏\"‏ أَدْوَمُهَا وَإِنْ قَلَّ ‏\"‏‏.‏ وَقَالَ ‏\"‏ اكْلَفُوا مِنَ الأَعْمَالِ مَا تُطِيقُونَ ‏\"‏‏.‏",
+   "turkish": "Âişe (R) şöyle demiştir: Bir kerresinde Peygamber(S)'e: Amellerin hangisi Allah'a daha sevimlidir? diye soruldu da, Peygamber: \"Az olsa da en devamlı yapılanıdır\" buyurdu ve: \"Sizler amellerden takat yetirebileceğiniz kadarını üzerinize alınız!\" tavsiyesini de ilâve etti.",
+   "reference": "Buhârî, 6465",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6472",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي إِسْحَاقُ، حَدَّثَنَا رَوْحُ بْنُ عُبَادَةَ، حَدَّثَنَا شُعْبَةُ، قَالَ سَمِعْتُ حُصَيْنَ بْنَ عَبْدِ الرَّحْمَنِ، قَالَ كُنْتُ قَاعِدًا عِنْدَ سَعِيدِ بْنِ جُبَيْرٍ فَقَالَ عَنِ ابْنِ عَبَّاسٍ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ يَدْخُلُ الْجَنَّةَ مِنْ أُمَّتِي سَبْعُونَ أَلْفًا بِغَيْرِ حِسَابٍ، هُمُ الَّذِينَ لاَ يَسْتَرْقُونَ، وَلاَ يَتَطَيَّرُونَ، وَعَلَى رَبِّهِمْ يَتَوَكَّلُونَ ‏\"‏‏.‏",
+   "turkish": "İbn Abbâs (R) şöyle demiştir: Rasûlullah (S): \"Ümmetimden yetmişbin kişi cennete hesaba çekilmeden girerler, onlar efsun yapmazlar, uçan hayvanlarla uğursuzluk olacağı görüşüne gitmezler ve her hususta Rabb'lerine güvenip dayanırlar\" buyurmuştur.",
+   "reference": "Buhârî, 6472",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6474",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ أَبِي بَكْرٍ الْمُقَدَّمِيُّ، حَدَّثَنَا عُمَرُ بْنُ عَلِيٍّ، سَمِعَ أَبَا حَازِمٍ، عَنْ سَهْلِ بْنِ سَعْدٍ، عَنْ رَسُولِ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ مَنْ يَضْمَنْ لِي مَا بَيْنَ لَحْيَيْهِ وَمَا بَيْنَ رِجْلَيْهِ أَضْمَنْ لَهُ الْجَنَّةَ ‏\"‏‏.‏",
+   "turkish": "Sehl ibn Sa'd (R) şöyle demiştir: Rasûlullah (S): \"Her kim iki çene kemiği arasındaki dilini ve iki budu arasında bulunan organını (şerrden korumayı) bana te'mîn ederse, ben de ona cenneti te'mîn ederim!\" buyurmuştur.",
+   "reference": "Buhârî, 6474",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6477",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي إِبْرَاهِيمُ بْنُ حَمْزَةَ، حَدَّثَنِي ابْنُ أَبِي حَازِمٍ، عَنْ يَزِيدَ، عَنْ مُحَمَّدِ بْنِ إِبْرَاهِيمَ، عَنْ عِيسَى بْنِ طَلْحَةَ التَّيْمِيِّ، عَنْ أَبِي هُرَيْرَةَ، سَمِعَ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ إِنَّ الْعَبْدَ لَيَتَكَلَّمُ بِالْكَلِمَةِ مَا يَتَبَيَّنُ فِيهَا، يَزِلُّ بِهَا فِي النَّارِ أَبْعَدَ مِمَّا بَيْنَ الْمَشْرِقِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R), Rasûlullah (S) şöyle buyururken işitmiştir: \"Kul bazen içinde ne olduğu belli olmayan (yânî kötülüğünü ve ne sâbit olacağını düşünmeden) bir söz söyler de, o söz sebebiyle ateşin içinde, güneşin doğduğu yer ile battığı yer arasından daha uzak bir derinliğe kayıp gider!\"",
+   "reference": "Buhârî, 6477",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6508",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي مُحَمَّدُ بْنُ الْعَلاَءِ، حَدَّثَنَا أَبُو أُسَامَةَ، عَنْ بُرَيْدٍ، عَنْ أَبِي بُرْدَةَ، عَنْ أَبِي مُوسَى، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ مَنْ أَحَبَّ لِقَاءَ اللَّهِ أَحَبَّ اللَّهُ لِقَاءَهُ، وَمَنْ كَرِهَ لِقَاءَ اللَّهِ كَرِهَ اللَّهُ لِقَاءَهُ ‏\"‏‏.‏",
+   "turkish": "Ebû Mûsâ (R) şöyle demiştir: Peygamber (S): \"Her kim Allah'a kavuşmayı severse, Allah da ona kavuşmayı sever. Her kim de Allah'a kavuşmayı sevmezse, Allah da onunla buluşmayı istemez\" buyurmuştur.",
+   "reference": "Buhârî, 6508",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6563",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سُلَيْمَانُ بْنُ حَرْبٍ، حَدَّثَنَا شُعْبَةُ، عَنْ عَمْرٍو، عَنْ خَيْثَمَةَ، عَنْ عَدِيِّ بْنِ حَاتِمٍ، أَنَّ النَّبِيَّ صلى الله عليه وسلم ذَكَرَ النَّارَ فَأَشَاحَ بِوَجْهِهِ فَتَعَوَّذَ مِنْهَا، ثُمَّ ذَكَرَ النَّارَ فَأَشَاحَ بِوَجْهِهِ فَتَعَوَّذَ مِنْهَا، ثُمَّ قَالَ ‏ \"‏ اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ، فَمَنْ لَمْ يَجِدْ فَبِكَلِمَةٍ طَيِّبَةٍ ‏\"‏‏.‏",
+   "turkish": "Adiyy ibn Hâtim (R) şöyle demiştir: Peygamber (S) ateşi zikredip yüzünü geri çekti ve sakındı da, ondan taavvuz edip Allah'a sığındı. Sonra yine ateşi zikretti, yüzünü geri çekip sakındı, yine ateşten taavvuz edip Allah'a sığındı. Sonra: \"Sizler tek hurmanın yarısıyle, bunu da bulamayan güzel bir sözle olsun ateşten korununuz\" buyurdu.",
+   "reference": "Buhârî, 6563",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6569",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو الْيَمَانِ، أَخْبَرَنَا شُعَيْبٌ، حَدَّثَنَا أَبُو الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ، قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ لاَ يَدْخُلُ أَحَدٌ الْجَنَّةَ إِلاَّ أُرِيَ مَقْعَدَهُ مِنَ النَّارِ، لَوْ أَسَاءَ، لِيَزْدَادَ شُكْرًا، وَلاَ يَدْخُلُ النَّارَ أَحَدٌ إِلاَّ أُرِيَ مَقْعَدَهُ مِنَ الْجَنَّةِ، لَوْ أَحْسَنَ، لِيَكُونَ عَلَيْهِ حَسْرَةً ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) dedi ki: Peygamber (S) şöyle buyurdu: \"Cennete girecek herbir kişiye, dünyâda iken kötü amel yapmış olduğu takdirde cehennemdeki oturağı kendisine muhakkak gösterilecektir. Bu da şükrünün artması içindir. Cehenneme girecek herbir kimseye de, dünyâda iken güzel işler işlemiş olaydı cennetten olacak oturağı kendisine muhakkak gösterilecektir. Bu da kendisi aleyhine bir hasret olması içindir!\"",
+   "reference": "Buhârî, 6569",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6575",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي يَحْيَى بْنُ حَمَّادٍ، حَدَّثَنَا أَبُو عَوَانَةَ، عَنْ سُلَيْمَانَ، عَنْ شَقِيقٍ، عَنْ عَبْدِ اللَّهِ، عَنِ النَّبِيِّ صلى الله عليه وسلم ‏ \"‏ أَنَا فَرَطُكُمْ، عَلَى الْحَوْضِ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Mes'ûd (R) şöyle demiştir: Peygamber (S): \"Ben havz başına sizden önce varacak olan öncünüzüm\" buyurmuştur.",
+   "reference": "Buhârî, 6575",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6579",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سَعِيدُ بْنُ أَبِي مَرْيَمَ، حَدَّثَنَا نَافِعُ بْنُ عُمَرَ، عَنِ ابْنِ أَبِي مُلَيْكَةَ، قَالَ قَالَ عَبْدُ اللَّهِ بْنُ عَمْرٍو قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ حَوْضِي مَسِيرَةُ شَهْرٍ، مَاؤُهُ أَبْيَضُ مِنَ اللَّبَنِ، وَرِيحُهُ أَطْيَبُ مِنَ الْمِسْكِ، وَكِيزَانُهُ كَنُجُومِ السَّمَاءِ، مَنْ شَرِبَ مِنْهَا فَلاَ يَظْمَأُ أَبَدًا ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Amr (R) şöyle demiştir: Peygamber (S) şöyle buyurdu: \"Benim havzım (açıları müsâvî olarak) bir aylık yol genişliğindedir. Onun suyu sütten daha beyaz, kokusu miskten daha hoştur. Bardakları da gökyüzünün yıldızları gibi çoktur. Her kim ondan içerse, o kimse artık ebediyyen susamaz.\"",
+   "reference": "Buhârî, 6579",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6581",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو الْوَلِيدِ، حَدَّثَنَا هَمَّامٌ، عَنْ قَتَادَةَ، عَنْ أَنَسٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم‏.‏ وَحَدَّثَنَا هُدْبَةُ بْنُ خَالِدٍ، حَدَّثَنَا هَمَّامٌ، حَدَّثَنَا قَتَادَةُ، حَدَّثَنَا أَنَسُ بْنُ مَالِكٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ بَيْنَمَا أَنَا أَسِيرُ فِي الْجَنَّةِ إِذَا أَنَا بِنَهَرٍ حَافَتَاهُ قِبَابُ الدُّرِّ الْمُجَوَّفِ قُلْتُ مَا هَذَا يَا جِبْرِيلُ قَالَ هَذَا الْكَوْثَرُ الَّذِي أَعْطَاكَ رَبُّكَ‏.‏ فَإِذَا طِينُهُ ـ أَوْ طِيبُهُ ـ مِسْكٌ أَذْفَرُ ‏\"‏‏.‏ شَكَّ هُدْبَةُ‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Peygamber (S) şöyle buyurmuştur: \"Ben cennette yürüdüğüm sırada bir nehir gördüm, iki tarafında inciden oyulmuş kubbeler vardı. Yâ Cibril! Bu nedir? diye sordum. Cibril: Bu nehir, Rabb'inin Sana vermiş olduğu Kevser'dir, diye cevâb verdi. Ben gördüm ki, onun toprağı -yâhud kokusu- keskin ve temiz misk idi\".",
+   "reference": "Buhârî, 6581",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6637",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي إِبْرَاهِيمُ بْنُ مُوسَى، أَخْبَرَنَا هِشَام ٌ ـ هُوَ ابْنُ يُوسُفَ ـ عَنْ مَعْمَرٍ، عَنْ هَمَّامٍ، عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ أَبُو الْقَاسِمِ صلى الله عليه وسلم ‏ \"‏ وَالَّذِي نَفْسُ مُحَمَّدٍ بِيَدِهِ لَوْ تَعْلَمُونَ مَا أَعْلَمُ لَبَكَيْتُمْ كَثِيرًا، وَلَضَحِكْتُمْ قَلِيلاً ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Ebû'l-Kaasım (S): \"Muhammed'in nefsi elinde bulunan (Allah)a yemîn ederim ki, eğer sizler benim bilmekte olduğum şeyleri bilir olsaydınız, muhakkak çok ağlar ve elbette az gülerdiniz!\" buyurdu.",
+   "reference": "Buhârî, 6637",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6644",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي إِسْحَاقُ، أَخْبَرَنَا حَبَّانُ، حَدَّثَنَا هَمَّامٌ، حَدَّثَنَا قَتَادَةُ، حَدَّثَنَا أَنَسُ بْنُ مَالِكٍ ـ رضى الله عنه ـ أَنَّهُ سَمِعَ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ أَتِمُّوا الرُّكُوعَ وَالسُّجُودَ، فَوَالَّذِي نَفْسِي بِيَدِهِ إِنِّي لأَرَاكُمْ مِنْ بَعْدِ ظَهْرِي إِذَا مَا رَكَعْتُمْ وَإِذَا مَا سَجَدْتُمْ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Kendisi Peygamber(S)'den işitmiştir: \"(Namazda) rukû'u ve sücûdu tam yapınız. Nefsim elinde bulunan (Allah)'a yemîn ederim ki, ben, sizler rukû'a vardığınız zaman da, sücûda vardığınız zaman da sırtımın arkasından sizleri muhakkak görmekteyim\" buyuruyordu.",
+   "reference": "Buhârî, 6644",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6853",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدَانُ، أَخْبَرَنَا عَبْدُ اللَّهِ، أَخْبَرَنَا يُونُسُ، عَنِ الزُّهْرِيِّ، أَخْبَرَنِي عُرْوَةُ، عَنْ عَائِشَةَ ـ رضى الله عنها ـ قَالَتْ مَا انْتَقَمَ رَسُولُ اللَّهِ صلى الله عليه وسلم لِنَفْسِهِ فِي شَىْءٍ يُؤْتَى إِلَيْهِ حَتَّى تُنْتَهَكَ مِنْ حُرُمَاتِ اللَّهِ فَيَنْتَقِمَ لِلَّهِ‏.‏",
+   "turkish": "Âişe (R): Rasûlullah (S) kendisine getirilen hiçbirşey hususunda, Allah'ın haramlarından birine saygısızlık edilmedikçe, kendi nefsi için intikaam almamıştır. Haramlardan birine saygısızlık edildiğinde de Allah için intikaam alırdı, demiştir.",
+   "reference": "Buhârî, 6853",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6941",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ عَبْدِ اللَّهِ بْنِ حَوْشَبٍ الطَّائِفِيُّ، حَدَّثَنَا عَبْدُ الْوَهَّابِ، حَدَّثَنَا أَيُّوبُ، عَنْ أَبِي قِلاَبَةَ، عَنْ أَنَسٍ ـ رضى الله عنه ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ ثَلاَثٌ مَنْ كُنَّ فِيهِ وَجَدَ حَلاَوَةَ الإِيمَانِ أَنْ يَكُونَ اللَّهُ وَرَسُولُهُ أَحَبَّ إِلَيْهِ مِمَّا سِوَاهُمَا، وَأَنْ يُحِبَّ الْمَرْءَ لاَ يُحِبُّهُ إِلاَّ لِلَّهِ، وَأَنْ يَكْرَهَ أَنْ يَعُودَ فِي الْكُفْرِ، كَمَا يَكْرَهُ أَنْ يُقْذَفَ فِي النَّارِ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Kimde üç şey bulunursa, îmânın tatlılığını tatmış olur: Allah ile Rasûlü kendisine başkalarından daha sevgili olmak; bir kimseyi sevmek fakat yalnız Allah için sevmek; (Allah onu küfürden kurtardıktan sonra) yine küfre dönmekten ateşe atılacakmışçasına hoşlanmamak.\"",
+   "reference": "Buhârî, 6941",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6993",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدَانُ، أَخْبَرَنَا عَبْدُ اللَّهِ، عَنْ يُونُسَ، عَنِ الزُّهْرِيِّ، حَدَّثَنِي أَبُو سَلَمَةَ، أَنَّ أَبَا هُرَيْرَةَ، قَالَ سَمِعْتُ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ مَنْ رَآنِي فِي الْمَنَامِ فَسَيَرَانِي فِي الْيَقَظَةِ، وَلاَ يَتَمَثَّلُ الشَّيْطَانُ بِي ‏\"‏‏.‏ قَالَ أَبُو عَبْدِ اللَّهِ قَالَ ابْنُ سِيرِينَ إِذَا رَآهُ فِي صُورَتِهِ‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Ben Peygamber(S)'den işittim, şöyle buyuruyordu: \"Her kim beni ru'yasında görürse, muhakkak o, uyanık bir hâlde beni görecektir. Çünkü şeytân bana benzer bir surete giremez!\"",
+   "reference": "Buhârî, 6993",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-6994",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُعَلَّى بْنُ أَسَدٍ، حَدَّثَنَا عَبْدُ الْعَزِيزِ بْنُ مُخْتَارٍ، حَدَّثَنَا ثَابِتٌ الْبُنَانِيُّ، عَنْ أَنَسٍ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ مَنْ رَآنِي فِي الْمَنَامِ فَقَدْ رَآنِي، فَإِنَّ الشَّيْطَانَ لاَ يَتَخَيَّلُ بِي، وَرُؤْيَا الْمُؤْمِنِ جُزْءٌ مِنْ سِتَّةٍ وَأَرْبَعِينَ جُزْءًا مِنَ النُّبُوَّةِ ‏\"‏‏.‏",
+   "turkish": "Enes ibn Mâlik (R) şöyle demiştir: Peygamber (S): \"Her kim ru'yâsında beni görürse, muhakkak o, beni görmüştür. Çünkü şeytân benim kılığımla hayâle giremez. Mü'minin ru'yâsı, nübüvvetin kırkaltı cüz'ünden bir cüz'dür\" buyurdu.",
+   "reference": "Buhârî, 6994",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7179",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا قُتَيْبَةُ، حَدَّثَنَا اللَّيْثُ، عَنْ يَزِيدَ بْنِ أَبِي حَبِيبٍ، عَنْ عِرَاكٍ، عَنْ أَبِي هُرَيْرَةَ، أَنَّهُ سَمِعَ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ إِنْ شَرَّ النَّاسِ ذُو الْوَجْهَيْنِ، الَّذِي يَأْتِي هَؤُلاَءِ بِوَجْهٍ وَهَؤُلاَءِ بِوَجْهٍ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R), Rasûlullah(S)'tan: \"İnsanların en şerrlisi, ikiyüzlü olan şu kimsedir ki, şunlara bir yüzle gelir, bunlara da başka bir yüzle gelir\" buyururken işitmiştir.",
+   "reference": "Buhârî, 7179",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7202",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، أَخْبَرَنَا مَالِكٌ، عَنْ عَبْدِ اللَّهِ بْنِ دِينَارٍ، عَنْ عَبْدِ اللَّهِ بْنِ عُمَرَ ـ رضى الله عنهما ـ قَالَ كُنَّا إِذَا بَايَعْنَا رَسُولَ اللَّهِ صلى الله عليه وسلم عَلَى السَّمْعِ وَالطَّاعَةِ يَقُولُ لَنَا ‏ \"‏ فِيمَا اسْتَطَعْتَ ‏\"‏‏.‏",
+   "turkish": "Abdullah ibn Umer (R) şöyle demiştir: Bizler Rasûlullah(S)'a, emirlerini dinlemek ve itaat etmek üzere bey'at ettiğimiz zaman, O bizlere (şefkat ederek): \"Gücünüzün yettiği kadar\" buyururdu.",
+   "reference": "Buhârî, 7202",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7204",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا يَعْقُوبُ بْنُ إِبْرَاهِيمَ، حَدَّثَنَا هُشَيْمٌ، أَخْبَرَنَا سَيَّارٌ، عَنِ الشَّعْبِيِّ، عَنْ جَرِيرِ بْنِ عَبْدِ اللَّهِ، قَالَ بَايَعْتُ النَّبِيَّ صلى الله عليه وسلم عَلَى السَّمْعِ وَالطَّاعَةِ، فَلَقَّنَنِي، فِيمَا اسْتَطَعْتُ، وَالنُّصْحِ لِكُلِّ مُسْلِمٍ‏.‏",
+   "turkish": "Cerîr ibn Abdillah el-Becelî (R) şöyle demiştir: Ben Peygamber (S) ile emir ve nehiylerini dinlemek ve itaat etmek üzere bey'at ettim, O da bana: \"Gücümün yettiği kadar\" kaydını söylememi telkîn buyurdu. Bir de ben Peygamber'e herbir müslümâna hayırhah olmak üzerine de bey'at ettim.",
+   "reference": "Buhârî, 7204",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7255",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا سُلَيْمَانُ بْنُ حَرْبٍ، حَدَّثَنَا شُعْبَةُ، عَنْ خَالِدٍ، عَنْ أَبِي قِلاَبَةَ، عَنْ أَنَسٍ ـ رضى الله عنه ـ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ لِكُلِّ أُمَّةٍ أَمِينٌ، وَأَمِينُ هَذِهِ الأُمَّةِ أَبُو عُبَيْدَةَ ‏\"‏‏.‏",
+   "turkish": "Enes (R) şöyle demiştir: Peygamber (S): \"Her peygamberin, ümmetinin güvendiği emîn bir kimsesi vardır. Ve şu bizim ümmetimizin emîni de Ebû Ubeyde'dir\" buyurmuştur.",
+   "reference": "Buhârî, 7255",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7376",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُحَمَّدٌ، أَخْبَرَنَا أَبُو مُعَاوِيَةَ، عَنِ الأَعْمَشِ، عَنْ زَيْدِ بْنِ وَهْبٍ، وَأَبِي، ظَبْيَانَ عَنْ جَرِيرِ بْنِ عَبْدِ اللَّهِ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ لاَ يَرْحَمُ اللَّهُ مَنْ لاَ يَرْحَمُ النَّاسَ ‏\"‏‏.‏",
+   "turkish": "Cerîr ibn Abdillah (R): Rasûlullah (S): \"Allah insanlara merhamet etmeyene merhamet etmez\" buyurdu, demiştir.",
+   "reference": "Buhârî, 7376",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7394",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسْلِمٌ، حَدَّثَنَا شُعْبَةُ، عَنْ عَبْدِ الْمَلِكِ، عَنْ رِبْعِيٍّ، عَنْ حُذَيْفَةَ، قَالَ كَانَ النَّبِيُّ صلى الله عليه وسلم إِذَا أَوَى إِلَى فِرَاشِهِ قَالَ ‏\"‏ اللَّهُمَّ بِاسْمِكَ أَحْيَا وَأَمُوتُ ‏\"‏‏.‏ وَإِذَا أَصْبَحَ قَالَ ‏\"‏ الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ ‏\"‏‏.‏",
+   "turkish": "Huzeyfe (R) şöyle demiştir: Peygamber (S) yatağına girdiği zaman \"Allâhumme bismike ahyâ ve emûtu (= Allah'ım, Sen'in isminle dirilir ve ölürüm -uyanır ve uyurum-)\" der, sabaha girdiği zaman da \"el-Hamdu lillâhi'llezî ahyânâ ba'demâ emûtenâ ve ileyhi'n-nuşûr ( = Hamd bizleri öldükten sonra dirilten ve öldükten sonra -ba's için- dirilmemiz de -böylece- O'na âid olan Allah'a mahsûstur)\" diye hamdederdi.",
+   "reference": "Buhârî, 7394",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7474",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو الْيَمَانِ، أَخْبَرَنَا شُعَيْبٌ، عَنِ الزُّهْرِيِّ، حَدَّثَنِي أَبُو سَلَمَةَ بْنُ عَبْدِ الرَّحْمَنِ، أَنَّ أَبَا هُرَيْرَةَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ لِكُلِّ نَبِيٍّ دَعْوَةٌ، فَأُرِيدُ إِنْ شَاءَ اللَّهُ أَنْ أَخْتَبِيَ دَعْوَتِي شَفَاعَةً لأُمَّتِي يَوْمَ الْقِيَامَةِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S) şöyle buyurdu: \"Her peygamberin (kabul edilecek) bir duası vardır. Ben duamı inşâallah kıyamet günü ümmetime şefaat etmek için saklamak istiyorum.\"",
+   "reference": "Buhârî, 7474",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7498",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُعَاذُ بْنُ أَسَدٍ، أَخْبَرَنَا عَبْدُ اللَّهِ، أَخْبَرَنَا مَعْمَرٌ، عَنْ هَمَّامِ بْنِ مُنَبِّهٍ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ قَالَ اللَّهُ أَعْدَدْتُ لِعِبَادِي الصَّالِحِينَ مَا لاَ عَيْنٌ رَأَتْ، وَلاَ أُذُنٌ سَمِعَتْ، وَلاَ خَطَرَ عَلَى قَلْبِ بَشَرٍ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S) şöyle demiştir: \"Allah Taâlâ: Ben iyi kullarım için hiçbir gözün görmediği, hiçbir kulağın işitmediği ve hiçbir beşer kalbine gelmeyen birtakım ni'metler hazırladım, buyurdu.\"",
+   "reference": "Buhârî, 7498",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7505",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو الْيَمَانِ، أَخْبَرَنَا شُعَيْبٌ، حَدَّثَنَا أَبُو الزِّنَادِ، عَنِ الأَعْرَجِ، عَنْ أَبِي هُرَيْرَةَ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ ‏ \"‏ قَالَ اللَّهُ أَنَا عِنْدَ ظَنِّ عَبْدِي بِي ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Rasûlullah (S): \"Allah Taâlâ: Ben kulumun beni zannı yanındayım, buyurdu\" demiştir.",
+   "reference": "Buhârî, 7505",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7537",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا مُسَدَّدٌ، عَنْ يَحْيَى، عَنِ التَّيْمِيِّ، عَنْ أَنَسِ بْنِ مَالِكٍ، عَنْ أَبِي هُرَيْرَةَ، قَالَ ـ رُبَّمَا ذَكَرَ النَّبِيَّ صلى الله عليه وسلم ـ قَالَ ‏ \"‏ إِذَا تَقَرَّبَ الْعَبْدُ مِنِّي شِبْرًا تَقَرَّبْتُ مِنْهُ ذِرَاعًا وَإِذَا تَقَرَّبَ مِنِّي ذِرَاعًا تَقَرَّبْتُ مِنْهُ بَاعًا أَوْ بُوعًا ‏\"‏‏.‏ وَقَالَ مُعْتَمِرٌ سَمِعْتُ أَبِي، سَمِعْتُ أَنَسًا، ‏{‏عَنْ أَبِي هُرَيْرَةَ،‏}‏ عَنِ النَّبِيِّ صلى الله عليه وسلم يَرْوِيهِ عَنْ رَبِّهِ، عَزَّ وَجَلَّ‏.‏",
+   "turkish": "Ebû Hureyre (R), Peygamber(S)'i zikretti de şöyle buyurdu, dedi: \"(Yüce Allah şöyle buyurdu:) Kul bana bir karış yaklaştığı zaman, ben ona bir arşın yaklaşırım. Kul bana bir arşın yaklaştığı zaman ben ona bir kulaç yaklaşırım.\"",
+   "reference": "Buhârî, 7537",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7544",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي إِبْرَاهِيمُ بْنُ حَمْزَةَ، حَدَّثَنِي ابْنُ أَبِي حَازِمٍ، عَنْ يَزِيدَ، عَنْ مُحَمَّدِ بْنِ إِبْرَاهِيمَ، عَنْ أَبِي سَلَمَةَ، عَنْ أَبِي هُرَيْرَةَ، أَنَّهُ سَمِعَ النَّبِيَّ صلى الله عليه وسلم يَقُولُ ‏ \"‏ مَا أَذِنَ اللَّهُ لِشَىْءٍ مَا أَذِنَ لِنَبِيٍّ حَسَنِ الصَّوْتِ بِالْقُرْآنِ يَجْهَرُ بِهِ ‏\"‏‏.‏",
+   "turkish": "Ebû Hureyre (R), Peygamber(S)'den şöyle buyururken işitmiştir: \"Allah Taâlâ hiçbirşeyi, bir peygamberin Kur'ân'ı açıktan, güzel sesiyle okumasını dinlediği kadar dinlemedi.\"",
+   "reference": "Buhârî, 7544",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7551",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنَا أَبُو مَعْمَرٍ، حَدَّثَنَا عَبْدُ الْوَارِثِ، قَالَ يَزِيدُ حَدَّثَنِي مُطَرِّفُ بْنُ عَبْدِ اللَّهِ، عَنْ عِمْرَانَ، قَالَ قُلْتُ يَا رَسُولَ اللَّهِ فِيمَا يَعْمَلُ الْعَامِلُونَ قَالَ ‏ \"‏ كُلٌّ مُيَسَّرٌ لِمَا خُلِقَ لَهُ ‏\"‏‏.‏",
+   "turkish": "İmrân ibn Husayn (R) şöyle demiştir: Ben: Yâ Rasûlallah! (Cennetlik, cehennemlik ezelde belli olunca) çalışanlar neye çalışıyorlar? diye sordum. Rasûlullah (S): \"Herkes niçin yaratıldıysa, ona kolaylaştırılıp hazırlanmıştır\" buyurdu.",
+   "reference": "Buhârî, 7551",
+   "attribution": "Sahîh-i Buhârî"
+  },
+  {
+   "id": "h-bukhari-7563",
+   "kind": "hadith",
+   "arabic": "حَدَّثَنِي أَحْمَدُ بْنُ إِشْكَابٍ، حَدَّثَنَا مُحَمَّدُ بْنُ فُضَيْلٍ، عَنْ عُمَارَةَ بْنِ الْقَعْقَاعِ، عَنْ أَبِي زُرْعَةَ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ كَلِمَتَانِ حَبِيبَتَانِ إِلَى الرَّحْمَنِ، خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ ‏\"‏ ‏.‏",
+   "turkish": "Ebû Hureyre (R) şöyle demiştir: Peygamber (S): \"Subhânallâhi ve bi-hamdihi, Subhânallâhi'l-Azîm; Rahmân'a sevgili, dile hafif, mizanda ağır olan iki kelimedir\" buyurdu.",
+   "reference": "Buhârî, 7563",
+   "attribution": "Sahîh-i Buhârî"
+  }
+ ]
+}

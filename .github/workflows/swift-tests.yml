@@ -1,0 +1,26 @@
+name: Swift Tests
+
+on:
+  pull_request:
+    paths: ['Packages/**', '.github/workflows/swift-tests.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: swift-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift sürümü
+        run: swift --version
+      - name: Paket testleri
+        run: |
+          for p in CoreKit PrayerTimesKit ContentKit IlhamUI; do
+            echo "::group::$p"
+            (cd Packages/$p && swift test) || exit 1
+            echo "::endgroup::"
+          done
