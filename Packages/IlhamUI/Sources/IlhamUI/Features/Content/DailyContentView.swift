@@ -16,7 +16,7 @@ struct DailyContentView: View {
                 Picker("Görünüm", selection: $tab) {
                     Text("Bugün").tag(Tab.today)
                     Text("Keşfet").tag(Tab.browse)
-                    Text("Favoriler").tag(Tab.favorites)
+                    Text("Kaydettiklerim").tag(Tab.favorites)
                 }
                 .pickerStyle(.segmented)
                 .padding([.horizontal, .top])
@@ -32,7 +32,7 @@ struct DailyContentView: View {
                         favorites: model.favorites
                     )
                 case .favorites:
-                    FavoritesListView(items: model.contentItems, favorites: model.favorites)
+                    FavoritesListView(items: model.contentItems, favorites: model.favorites, collections: model.collections)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -85,7 +85,8 @@ private struct TodayContentView: View {
                             ContentCard(
                                 item: item,
                                 isFavorite: model.favorites.isFavorite(item.id),
-                                onToggleFavorite: { model.favorites.toggle(item.id) }
+                                onToggleFavorite: { model.favorites.toggle(item.id) },
+                                collections: model.collections
                             )
                         }
                     }
@@ -101,6 +102,7 @@ struct ContentCard: View {
     let item: ContentItem
     let isFavorite: Bool
     let onToggleFavorite: () -> Void
+    var collections: CollectionsModel?
 
     var body: some View {
         IlhamCard(padding: 20) {
@@ -108,6 +110,9 @@ struct ContentCard: View {
                 HStack {
                     OverlineText(item.kind.dailyTitle)
                     Spacer()
+                    if let collections {
+                        CollectionButton(item: item, collections: collections)
+                    }
                     FavoriteButton(isFavorite: isFavorite, action: onToggleFavorite)
                 }
                 ContentTextBlock(item: item)

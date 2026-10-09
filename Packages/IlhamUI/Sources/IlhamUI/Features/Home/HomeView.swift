@@ -124,7 +124,8 @@ struct HomeView: View {
             ContentCard(
                 item: verse,
                 isFavorite: model.favorites.isFavorite(verse.id),
-                onToggleFavorite: { model.favorites.toggle(verse.id) }
+                onToggleFavorite: { model.favorites.toggle(verse.id) },
+                collections: model.collections
             )
         }
     }

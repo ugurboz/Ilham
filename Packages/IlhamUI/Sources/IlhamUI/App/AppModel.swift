@@ -17,6 +17,7 @@ public final class AppModel {
     public let zikirmatik: ZikirmatikModel
     public let favorites: FavoritesModel
     public let dailyGoal: DailyGoalModel
+    public let collections: CollectionsModel
 
     @ObservationIgnored let notificationScheduling: any NotificationScheduling
     @ObservationIgnored let now: @Sendable () -> Date
@@ -88,6 +89,7 @@ public final class AppModel {
         zikirmatik = ZikirmatikModel(store: store)
         favorites = FavoritesModel(store: store, now: now)
         dailyGoal = DailyGoalModel(store: store, now: now)
+        collections = CollectionsModel(store: store)
         notificationPreferences = NotificationPreferences.load(from: store)
         contentDisplayPreference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
         let appearance = store.load(AppearanceState.self, from: AppearanceState.fileName)
