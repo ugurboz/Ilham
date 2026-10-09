@@ -1,0 +1,84 @@
+import ContentKit
+import CoreKit
+import Foundation
+import Observation
+
+/// Kur'an okuma durumu: kaldığı yer ve yer imleri. Cihazda (App Group) tutulur.
+public struct QuranReadingState: VersionedStorable, Equatable {
+    public static let currentSchemaVersion = 1
+    public static let fileName = "quran-reading.json"
+
+    public struct Position: Codable, Equatable, Hashable, Sendable {
+        public var surah: Int
+        public var verse: Int
+    }
+
+    public struct Bookmark: Codable, Equatable, Hashable, Sendable {
+        public var position: Position
+        public var savedAt: Date
+    }
+
+    public var lastRead: Position?
+    public var bookmarks: [Bookmark] = []
+
+    public init() {}
+}
+
+@MainActor
+@Observable
+public final class QuranModel {
+    public private(set) var state: QuranReadingState
+    public private(set) var meal: QuranMeal?
+    public private(set) var loadFailed = false
+    @ObservationIgnored private let store: AppGroupStore
+    @ObservationIgnored private let now: @Sendable () -> Date
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
+
+    public init(store: AppGroupStore, now: @escaping @Sendable () -> Date = { Date() }) {
+        self.store = store
+        self.now = now
+        state = store.load(QuranReadingState.self, from: QuranReadingState.fileName) ?? QuranReadingState()
+    }
+
+    /// Meal (~1 MB) ilk açılışta arka planda bir kez çözülür.
+    public func load() async {
+        guard meal == nil else { return }
+        do {
+            meal = try await Task.detached(priority: .userInitiated) { try QuranMeal.bundled() }.value
+        } catch {
+            loadFailed = true
+        }
+    }
+
+    /// Okunan yer; diske kısa bir gecikmeyle yazılır (kaydırırken her satırda yazmamak için).
+    public func markRead(surah: Int, verse: Int) {
+        let position = QuranReadingState.Position(surah: surah, verse: verse)
+        guard state.lastRead != position else { return }
+        state.lastRead = position
+        saveTask?.cancel()
+        saveTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            self?.save()
+        }
+    }
+
+    public func isBookmarked(surah: Int, verse: Int) -> Bool {
+        state.bookmarks.contains { $0.position == .init(surah: surah, verse: verse) }
+    }
+
+    public func toggleBookmark(surah: Int, verse: Int) {
+        let position = QuranReadingState.Position(surah: surah, verse: verse)
+        if let index = state.bookmarks.firstIndex(where: { $0.position == position }) {
+            state.bookmarks.remove(at: index)
+        } else {
+            state.bookmarks.insert(.init(position: position, savedAt: now()), at: 0)
+        }
+        save()
+    }
+
+    public func save() {
+        saveTask?.cancel()
+        try? store.save(state, to: QuranReadingState.fileName)
+    }
+}

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Uygulamanın kök görünümü: dört sekme (Bugün, İçerik, Namaz, Ayarlar) + ilk açılış tanıtımı.
+/// Uygulamanın kök görünümü: beş sekme (Bugün, İçerik, Kur'an, Namaz, Ayarlar) + ilk açılış tanıtımı.
 ///
 /// `model.start()` ilk görünümde, `model.sceneBecameActive()` sahne öne geldiğinde otomatik çağrılır;
 /// app target'ın ayrıca çağırması gerekmez (ikisi de tekrar çağrıya dayanıklıdır).
@@ -10,7 +10,8 @@ public struct AppRootView: View {
     @State private var selectedTab = Self.initialTab
 
     public enum Tab: Int, Hashable {
-        case today, content, namaz, settings
+        // Ham değerler DEBUG başlatma argümanında kullanılır; yeni sekme sona eklenir.
+        case today, content, namaz, settings, quran
     }
 
     public init(model: AppModel) {
@@ -26,6 +27,9 @@ public struct AppRootView: View {
             DailyContentView(model: model)
                 .tabItem { Label("İçerik", systemImage: "book") }
                 .tag(Tab.content)
+            QuranView(model: model.quran)
+                .tabItem { Label("Kur'an", systemImage: "text.book.closed") }
+                .tag(Tab.quran)
             NamazView(model: model)
                 .tabItem { Label("Namaz", systemImage: "hands.and.sparkles") }
                 .tag(Tab.namaz)
