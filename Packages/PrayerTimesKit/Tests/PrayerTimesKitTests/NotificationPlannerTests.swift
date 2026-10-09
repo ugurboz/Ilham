@@ -117,3 +117,19 @@ private let start: Date = {
                                          preferences: off, now: now)
     #expect(!quiet.contains { $0.title == "Kadir Gecesi" })
 }
+
+@Test func prayerNotificationsCarryActionsAndDay() {
+    var preferences = NotificationPreferences(enabledPrayers: [.yatsi, .gunes])
+    preferences.update(.yatsi) { $0.reminderMinutes = 10 }
+    let plain = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 1)), districtName: "İstanbul",
+                                         preferences: preferences, now: start)
+    let yatsi = plain.first { $0.title == "Yatsı" }
+    #expect(yatsi?.categoryIdentifier == NotificationPlanner.prayerCategory)
+    #expect(yatsi?.userInfo == ["prayer": "yatsi", "day": "2026-10-05"])
+    #expect(plain.first { $0.title == "Güneş" }?.categoryIdentifier == nil)
+    #expect(plain.first { $0.title.hasPrefix("Yatsı vaktine") }?.categoryIdentifier == nil)
+
+    let withKaza = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 1)), districtName: "İstanbul",
+                                            preferences: preferences, now: start, offersKazaAction: true)
+    #expect(withKaza.first { $0.title == "Yatsı" }?.categoryIdentifier == NotificationPlanner.prayerWithKazaCategory)
+}
