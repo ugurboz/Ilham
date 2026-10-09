@@ -26,6 +26,14 @@ public final class LocationDistrictResolver: NSObject {
         [.denied, .restricted].contains(manager.authorizationStatus)
     }
 
+    public var isAuthorized: Bool {
+        #if os(macOS)
+        manager.authorizationStatus == .authorizedAlways
+        #else
+        [.authorizedWhenInUse, .authorizedAlways].contains(manager.authorizationStatus)
+        #endif
+    }
+
     public func resolve(in catalog: DistrictCatalog) async throws -> DistrictCatalog.District {
         let location = try await requestLocation()
         let placemark = try await CLGeocoder().reverseGeocodeLocation(location, preferredLocale: Locale(identifier: "tr_TR")).first

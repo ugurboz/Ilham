@@ -20,7 +20,8 @@ extension AppModel {
         now: Date,
         snippets: [String] = [],
         religiousSnippets: [ReligiousDay: String] = [:],
-        religiousDays: [ReligiousDayOccurrence]? = nil
+        religiousDays: [ReligiousDayOccurrence]? = nil,
+        extra: [PlannedNotification] = []
     ) -> NotificationDecision {
         guard authorization == .authorized, case let .ready(_, schedule, _) = state else { return .removeAll }
         let planned = NotificationPlanner.plan(
@@ -30,7 +31,8 @@ extension AppModel {
             now: now,
             snippets: snippets,
             religiousSnippets: religiousSnippets,
-            religiousDays: religiousDays
+            religiousDays: religiousDays,
+            extra: extra
         )
         return planned.isEmpty ? .removeAll : .replace(planned)
     }
@@ -59,7 +61,9 @@ extension AppModel {
             now: now(),
             snippets: Self.notificationSnippets(from: contentItems),
             religiousSnippets: ReligiousDayContent.snippets(from: contentItems),
-            religiousDays: religiousDays
+            religiousDays: religiousDays,
+            extra: notificationPreferences.remindsDailyGoal
+                ? Self.dailyGoalReminders(now: now(), todayComplete: dailyGoal.today.isComplete) : []
         )
         guard decision != lastNotificationDecision else { return }
         switch decision {
@@ -74,6 +78,32 @@ extension AppModel {
                 lastNotificationDecision = nil // bir dahaki fırsatta yeniden denensin
             }
         }
+    }
+
+    /// Günlük hedef hatırlatmaları: önümüzdeki günlerde 21:00 (Türkiye saati). Bugünün hedefi tamamlandıysa bugünkü
+    /// atlanır; işaretleme değişince kuyruk yeniden kurulur.
+    nonisolated static func dailyGoalReminders(now: Date, todayComplete: Bool, days: Int = 7) -> [PlannedNotification] {
+        let calendar = DailyGoalModel.calendar
+        let today = calendar.startOfDay(for: now)
+        return (0..<days).compactMap { offset -> PlannedNotification? in
+            if offset == 0 && todayComplete { return nil }
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today),
+                  let fire = calendar.date(bySettingHour: 21, minute: 0, second: 0, of: day), fire > now else { return nil }
+            return PlannedNotification(
+                identifier: "\(NotificationPlanner.identifierPrefix)hedef.\(DailyGoalModel.key(for: day))",
+                fireDate: fire,
+                title: "Günün ayeti ve hadisi",
+                body: "Bugünün ayeti ve hadisi seni bekliyor. Okuyup işaretleyince serin devam eder.",
+                isSilent: true
+            )
+        }
+    }
+
+    public func setDailyGoalReminder(_ enabled: Bool) async {
+        var preferences = notificationPreferences
+        preferences.remindsDailyGoal = enabled
+        updatePreferences(preferences)
+        await rescheduleNotifications()
     }
 
     /// Veri hattının yayınladığı (kontrol edilmiş) dini günler; henüz indirilmediyse `nil`.

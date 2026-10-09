@@ -32,6 +32,10 @@ Diyanet resmi sayfa ─┐                  ┌─ manifest.json   (killSwitch, 
 emushaf (~32 gün) ───┘                  └─ times/<id>.json (gün bazında utcOffsetMinutes ile vakitler)
 ```
 
+- Kaynaklar `data-pipeline/config.json` → `sources` ile seçilir: `primary` (resmi Diyanet sayfası), `fallbacks`
+  (birincil bir ilçede başarısız olursa sırayla denenen API'ler), `check` (her hafta değişen örnek ilçelerde 0 dk
+  karşılaştırma). Yeni API eklemek: `fetcher.py` sonundaki "kaynak kaydı" açıklaması. Derleme durursa veya
+  uyarı çıkarsa (kapsam < `minCoverageDaysAlert` gün, yedek kullanıldı) workflow `veri-uyarisi` etiketli issue açar.
 - Birincil kaynak namazvakitleri.diyanet.gov.tr (resmi sayfa, ilçe başına tek istek); emushaf yansısı ile ortak
   günlerde dakikası dakikasına karşılaştırılır. Yayınlanan tablo bugünden başlayan kesintisiz kısımdır
   (aralık ayında aylık tablo yıllık tabloya bağlanınca ufuk ~1 yıla çıkar).
@@ -82,4 +86,6 @@ python3 data-pipeline/make_seed.py   # yayından önce: uygulamaya gömülü İs
 - Kur'an Arapça metni: [Tanzil Project](https://tanzil.net) (değiştirilmeden, atıf ile).
 - Günün Ayeti: `python3 data-pipeline/content/build_verses.py` → `Packages/ContentKit/Sources/ContentKit/Resources/verses.json`
   (referanslar `data-pipeline/content/verse_refs.txt`; lisanslar `Resources/CONTENT_LICENSES.md`, meal için hukuki teyit bekleniyor).
+- Dualar: `python3 data-pipeline/content/build_duas.py` → `Resources/duas.json` (Kur'an duaları Tanzil'den,
+  Peygamber'in duaları hadis veri setinden; liste `data-pipeline/content/dua_refs.txt`).
 - Günün Hadisi: `python3 data-pipeline/content/build_hadiths.py` → `Resources/hadiths.json` (Buhârî/Müslim, fawazahmed0/hadith-api; referanslar `data-pipeline/content/hadith_refs.txt`; Türkçe çeviri için hukuki teyit gerekli).

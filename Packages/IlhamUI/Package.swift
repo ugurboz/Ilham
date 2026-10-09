@@ -19,7 +19,8 @@ let package = Package(
                 .product(name: "CoreKit", package: "CoreKit"),
                 .product(name: "PrayerTimesKit", package: "PrayerTimesKit"),
                 .product(name: "ContentKit", package: "ContentKit")
-            ]
+            ],
+            resources: [.copy("Resources/Fonts")]
         ),
         .testTarget(
             name: "IlhamUITests",

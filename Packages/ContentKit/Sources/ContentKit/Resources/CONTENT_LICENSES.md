@@ -101,6 +101,12 @@ değiştirilmelidir (`build_verses.py` içinde `TRANSLATION_ID`/`TRANSLATION_URL
 - Kaynak: https://tanzil.net/res/text/metadata/quran-data.xml (`copyright="(C) 2008-2009 Tanzil.info" license="cc-by"`)
 - Kullanım: sure başına ayet sayısı (referans doğrulaması). Uygulamaya gömülmez.
 
+## 4b. Dualar (`duas.json`)
+
+Kur'an duaları ayetlerle aynı kaynaktan (Tanzil Uthmani metni ve tr.yazir meali, aynı atıf) `build_duas.py` ile
+alınır; Peygamber'in (S) duaları `hadiths.json`'daki Buhârî kayıtlarıdır (bkz. 5. bölüm). Liste:
+`data-pipeline/content/dua_refs.txt`.
+
 ## 5. Hadisler (Sahîh-i Buhârî)
 
 > **Güncel durum (2026-10-09):** Türkçe hadis metinleri artık Mehmed Sofuoğlu'nun *Sahîh-i Buhârî ve Tercemesi*
@@ -108,7 +114,7 @@ değiştirilmelidir (`build_verses.py` içinde `TRANSLATION_ID`/`TRANSLATION_URL
 > alınmıştır; uygulamada mütercim atfı gösterilmez (`attribution`: `Sahîh-i Buhârî`). Metinler
 > `data-pipeline/content/bukhari_tr.json` dosyasındadır: tercümeden kelimesi kelimesine alınmış, yalnızca isnad
 > çıkarılmış, dipnot işaretleri ve kesin OCR hataları temizlenmiştir; başa yalnızca "<Sahâbî> (R) şöyle demiştir:"
-> kalıbı eklenebilir. Kaynakta bulunamayan ya da bozuk olan 16 hadis çıkarıldı; veri seti 126 hadistir.
+> kalıbı eklenebilir. Kaynakta bulunamayan ya da bozuk olan 16 hadis çıkarıldı (126 hadis); 2026-10-09'da Sofuoğlu metninden 76 hadis daha eklendi (agy ile ayıklandı, kaynağa karşı kelime kelime doğrulandı); veri seti 202 hadistir.
 > Arapça metin aşağıdaki fawazahmed0/hadith-api kaynağından gelmeye devam eder. Bu bölümün geri kalanı önceki
 > Türkçe kaynağa ait tarihî kayıttır.
 

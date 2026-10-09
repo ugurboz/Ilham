@@ -25,7 +25,7 @@ struct AppModelTests {
         let model = makeModel(notifications: notifications)
         await model.start()
         #expect(model.refreshErrorMessage == nil)
-        let plan = await notifications.lastPlan ?? []
+        let plan = (await notifications.lastPlan ?? []).filter { !$0.identifier.contains(".hedef.") } // akşam hatırlatmaları hariç
         #expect(plan.count == NotificationPlanner.maxPrayerNotifications + 1) // + yenileme hatırlatması
         #expect(!plan.contains { $0.title == Prayer.gunes.displayName })
         #expect(plan.first?.title == Prayer.ogle.displayName) // 06:00'da güneş geçilir, sıradaki öğle
