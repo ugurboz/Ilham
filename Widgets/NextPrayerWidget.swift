@@ -21,6 +21,10 @@ struct NextPrayerEntry: TimelineEntry {
     var date: Date { snapshot.date }
 }
 
+private struct CompletionBox<Value>: @unchecked Sendable {
+    let call: (Value) -> Void
+}
+
 struct NextPrayerProvider: TimelineProvider {
     func placeholder(in context: Context) -> NextPrayerEntry {
         Self.makeEntries(repository: PrayerDataRepository(), now: .now).entries[0]
@@ -31,7 +35,9 @@ struct NextPrayerProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NextPrayerEntry>) -> Void) {
-        nonisolated(unsafe) let completion = completion
+        // WidgetKit tamamlama bloğu Sendable değil; her çağrıda bir kez çağrıldığı için kutuya alınır
+        // (eski derleyiciler `nonisolated(unsafe)` yakalamayı `sending` kapanışa geçirmeyi kabul etmiyor).
+        let box = CompletionBox(call: completion)
         Task {
             let repository = PrayerDataRepository()
             await repository.installSeedIfNeeded()
@@ -41,7 +47,7 @@ struct NextPrayerProvider: TimelineProvider {
                 _ = try? await repository.refresh()
             }
             let (entries, reloadAt) = Self.makeEntries(repository: repository, now: .now)
-            completion(Timeline(entries: entries, policy: .after(reloadAt)))
+            box.call(Timeline(entries: entries, policy: .after(reloadAt)))
         }
     }
 
