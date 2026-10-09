@@ -18,6 +18,7 @@ public final class AppModel {
     public let favorites: FavoritesModel
     public let dailyGoal: DailyGoalModel
     public let collections: CollectionsModel
+    public let kaza: KazaModel
 
     @ObservationIgnored let notificationScheduling: any NotificationScheduling
     @ObservationIgnored let now: @Sendable () -> Date
@@ -90,6 +91,7 @@ public final class AppModel {
         favorites = FavoritesModel(store: store, now: now)
         dailyGoal = DailyGoalModel(store: store, now: now)
         collections = CollectionsModel(store: store)
+        kaza = KazaModel(store: store, now: now)
         notificationPreferences = NotificationPreferences.load(from: store)
         contentDisplayPreference = store.load(ContentDisplayPreference.self, from: ContentDisplayPreference.fileName) ?? .default
         let appearance = store.load(AppearanceState.self, from: AppearanceState.fileName)

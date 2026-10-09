@@ -1,0 +1,299 @@
+import SwiftUI
+
+private let turkish = Locale(identifier: "tr_TR")
+private func number(_ value: Int) -> String { value.formatted(.number.locale(turkish)) }
+private func longDate(_ date: Date) -> String {
+    date.formatted(Date.FormatStyle(locale: turkish).month(.wide).year())
+}
+
+/// Kaza takibi: vakit sayaçları, bugün kılınanlar, plan ve oruç.
+struct KazaView: View {
+    let model: KazaModel
+    @State private var isSetupPresented = false
+    @State private var isPlanPresented = false
+
+    var body: some View {
+        Group {
+            if model.state.isSetUp {
+                content
+            } else {
+                ContentUnavailableView {
+                    Label("Kaza takibi", systemImage: "calendar.badge.clock")
+                } description: {
+                    Text("Kılamadığınız namaz ve oruçları hesaplayıp kıldıkça düşelim. Veriler yalnızca bu cihazda tutulur.")
+                } actions: {
+                    Button("Başla") { isSetupPresented = true }
+                        .buttonStyle(.borderedProminent)
+                }
+                .ilhamScreenBackground()
+            }
+        }
+        .navigationTitle("Kaza")
+        .toolbar {
+            if model.state.isSetUp {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Düzenle") { isSetupPresented = true }
+                }
+            }
+        }
+        .sheet(isPresented: $isSetupPresented) { KazaSetupView(model: model) }
+        .sheet(isPresented: $isPlanPresented) { KazaPlanView(model: model) }
+    }
+
+    private var content: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                summary
+                IlhamCard(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(KazaState.Vakit.allCases, id: \.self) { vakit in
+                            if model.state.remaining[vakit] != nil || model.todayCount(vakit) > 0 {
+                                KazaRow(title: vakit.title, note: vakit.note, remaining: model.state.remaining[vakit] ?? 0,
+                                        today: model.todayCount(vakit), buttonTitle: "Kıldım") { model.pray(vakit) }
+                                Divider().padding(.leading, 16)
+                            }
+                        }
+                        KazaRow(title: "Oruç", note: "gün", remaining: model.state.remainingFasts, today: model.todayFasts,
+                                buttonTitle: "Tuttum") { model.fasted() }
+                    }
+                }
+                HStack(spacing: 10) {
+                    Button("Geri al", systemImage: "arrow.uturn.backward") { model.undo() }
+                        .disabled(model.state.lastAction == nil)
+                    Button("Planla", systemImage: "calendar") { isPlanPresented = true }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                Text("Sayılar vakit adedidir, rekat değil. Hesap tahminîdir; kesin bilgi için müftülüğe danışabilirsiniz.")
+                    .font(IlhamTypography.caption)
+                    .foregroundStyle(IlhamColor.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding()
+        }
+        .ilhamScreenBackground()
+        .sensoryFeedback(.increase, trigger: model.todayTotal)
+    }
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("TOPLAM KALAN")
+                .font(IlhamTypography.overline)
+                .tracking(1.2)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(number(model.totalRemaining))
+                    .font(IlhamTypography.hero(size: 40))
+                Text("vakit")
+            }
+            Text("Bugün \(model.todayTotal) kaza kıldınız")
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+            if let date = model.finishDate(perDay: model.state.perVakitPerDay) {
+                Text("Her vakitte \(model.state.perVakitPerDay) kaza ile \(longDate(date))'de biter.")
+                    .font(IlhamTypography.caption)
+            }
+            if let last = model.state.lastActionAt {
+                Text("Son işlem: \(last.formatted(Date.FormatStyle(locale: turkish).day().month().hour().minute()))")
+                    .font(IlhamTypography.caption)
+                    .opacity(0.85)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [IlhamColor.heroGradientStart, IlhamColor.heroGradientEnd],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct KazaRow: View {
+    let title: String
+    let note: String
+    let remaining: Int
+    let today: Int
+    let buttonTitle: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline)
+                Text(note).font(IlhamTypography.caption).foregroundStyle(IlhamColor.secondaryText)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(number(remaining)).font(.headline.monospacedDigit())
+                Text("bugün \(today)")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(today > 0 ? IlhamColor.accent : IlhamColor.secondaryText)
+            }
+            Button(buttonTitle, action: action)
+                .buttonStyle(.bordered)
+                .disabled(remaining == 0)
+                .accessibilityLabel("\(title) kazası: \(buttonTitle)")
+        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: 62)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// Plan: her vakitte günde kaç kaza kılınırsa ne zaman biter.
+private struct KazaPlanView: View {
+    let model: KazaModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(1...5, id: \.self) { perDay in
+                        Button {
+                            model.setPlan(perVakitPerDay: perDay)
+                            dismiss()
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Her vakitte \(perDay) kaza").foregroundStyle(.primary)
+                                    if let date = model.finishDate(perDay: perDay) {
+                                        Text("\(duration(perDay)) · \(longDate(date))")
+                                            .font(IlhamTypography.caption)
+                                            .foregroundStyle(IlhamColor.secondaryText)
+                                    }
+                                }
+                                Spacer()
+                                if model.state.perVakitPerDay == perDay {
+                                    Image(systemName: "checkmark").foregroundStyle(IlhamColor.accent)
+                                }
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("Süre, en çok kazası kalan vakte göre hesaplanır. Vitir, yatsıyla birlikte kılınır.")
+                }
+                .listRowBackground(IlhamColor.listRow)
+            }
+            .scrollContentBackground(.hidden)
+            .ilhamScreenBackground()
+            .navigationTitle("Plan")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Kapat") { dismiss() } } }
+        }
+    }
+
+    private func duration(_ perDay: Int) -> String {
+        let days = KazaEstimator.daysToFinish(remaining: model.state.remaining, perDay: perDay)
+        let years = days / 365, months = (days % 365) / 30
+        if years > 0 { return months > 0 ? "\(years) yıl \(months) ay" : "\(years) yıl" }
+        return months > 0 ? "\(months) ay" : "\(days) gün"
+    }
+}
+
+/// Kurulum: tarihlerden tahmin, sonra elle düzeltme.
+struct KazaSetupView: View {
+    let model: KazaModel
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var puberty = Calendar.current.date(byAdding: .year, value: -10, to: Date()) ?? Date()
+    @State private var start = Date()
+    @State private var isFemale = false
+    @State private var periodDays = 6
+    @State private var includesVitir = true
+    @State private var counts: [KazaState.Vakit: Int] = [:]
+    @State private var fasts = 0
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker("Buluğ tarihi", selection: $puberty, in: ...Date(), displayedComponents: .date)
+                    DatePicker("Namaza başladığım tarih", selection: $start, in: puberty...Date(), displayedComponents: .date)
+                } footer: {
+                    Text("Buluğ çağının ne zaman başladığını bilmiyorsanız Diyanet'in ilmihaline bakabilir ya da müftülüğe danışabilirsiniz.")
+                }
+                Section {
+                    Picker("Cinsiyet", selection: $isFemale) {
+                        Text("Erkek").tag(false)
+                        Text("Kadın").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    if isFemale {
+                        Stepper("Ayda ortalama özel gün: \(periodDays)", value: $periodDays, in: 0...15)
+                    }
+                    Toggle("Vitir (Hanefî)", isOn: $includesVitir)
+                } footer: {
+                    Text(isFemale ? "Özel günlerin namazı kaza edilmez, orucu kaza edilir." : "Hanefî mezhebinde vitir vaciptir ve kazası gerekir.")
+                }
+                Section("Hesaplanan · düzeltebilirsiniz") {
+                    ForEach(KazaState.Vakit.allCases.filter { includesVitir || $0 != .vitir }, id: \.self) { vakit in
+                        CountField(title: vakit.title, value: binding(vakit))
+                    }
+                    CountField(title: "Oruç (gün)", value: $fasts)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .ilhamScreenBackground()
+            .navigationTitle("Kaza hesabı")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Kaydet") {
+                        var final = counts
+                        if !includesVitir { final[.vitir] = nil }
+                        model.setUp(perVakit: final, fasts: fasts)
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear(perform: load)
+            .onChange(of: [puberty, start]) { recalculate() }
+            .onChange(of: isFemale) { recalculate() }
+            .onChange(of: periodDays) { recalculate() }
+            .onChange(of: includesVitir) { recalculate() }
+        }
+    }
+
+    private func binding(_ vakit: KazaState.Vakit) -> Binding<Int> {
+        Binding(get: { counts[vakit] ?? 0 }, set: { counts[vakit] = max(0, $0) })
+    }
+
+    private func load() {
+        if model.state.isSetUp {
+            counts = model.state.remaining
+            fasts = model.state.remainingFasts
+            includesVitir = model.state.remaining[.vitir] != nil
+        } else {
+            recalculate()
+        }
+    }
+
+    private func recalculate() {
+        let result = KazaEstimator.estimate(.init(puberty: puberty, start: start, isFemale: isFemale,
+                                                   periodDaysPerMonth: periodDays, includesVitir: includesVitir))
+        var values: [KazaState.Vakit: Int] = [:]
+        for vakit in KazaState.Vakit.allCases where includesVitir || vakit != .vitir { values[vakit] = result.perVakit }
+        counts = values
+        fasts = result.fasts
+    }
+}
+
+private struct CountField: View {
+    let title: String
+    @Binding var value: Int
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            TextField(title, value: $value, format: .number)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 120)
+                #if os(iOS)
+                .keyboardType(.numberPad)
+                #endif
+        }
+    }
+}
