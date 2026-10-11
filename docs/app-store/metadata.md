@@ -71,7 +71,7 @@ The app is in Turkish. Not affiliated with Diyanet.
 ## URL'ler
 
 - Gizlilik politikası: https://ugurboz.github.io/Ilham/privacy.html
-- Destek URL'si (App Store bir web adresi ister): https://github.com/ugurboz/Ilham/issues · e-posta: iletisim.ugurboz@gmail.com, ufukrahmangulten@gmail.com (uygulamada Ayarlar > İletişim ve destek)
+- Destek URL'si (App Store bir web adresi ister): https://ugurboz.github.io/Ilham/support.html · e-posta: iletisim.ugurboz@gmail.com, ufukrahmangulten@gmail.com (uygulamada Ayarlar > İletişim ve destek)
 
 ## Review Notes
 
