@@ -16,7 +16,7 @@ Ilham/
 │   ├── ContentKit/      #   ayet modeli, paketli Günün Ayeti veri seti
 │   └── IlhamUI/         #   SwiftUI ekranları, AppModel, tasarım sistemi
 ├── data-pipeline/       # Python: vakitleri çeker, 0 dk çapraz doğrular, yayınlar
-│   ├── content/         #   Günün Ayeti veri seti üreticisi (Tanzil)
+│   ├── content/         #   Günün ayeti, dualar, hadisler ve Kur'an veri seti üreticileri (Diyanet)
 │   └── site/            #   gizlilik politikası (yayına kopyalanır)
 └── docs/app-store/      # App Store metinleri ve inceleme notları
 ```
@@ -83,9 +83,10 @@ python3 data-pipeline/make_seed.py   # yayından önce: uygulamaya gömülü İs
 ## Veri ve içerik
 
 - Vakitler: Diyanet İşleri Başkanlığı takvimi referans alınır; resmi kurum bağlantısı yoktur.
-- Kur'an Arapça metni: [Tanzil Project](https://tanzil.net) (değiştirilmeden, atıf ile).
+- Kur'an Arapça metni: Diyanet İşleri Başkanlığı, Kur'an-ı Kerim (Word) — `python3 data-pipeline/content/build_quran_arabic.py`
+  → `data-pipeline/content/quran_diyanet_ar.json`; uygulamada Diyanet'in mushaf yazı tipiyle (Shaikh Hamdullah Mushaf) gösterilir.
 - Günün Ayeti: `python3 data-pipeline/content/build_verses.py` → `Packages/ContentKit/Sources/ContentKit/Resources/verses.json`
-  (referanslar `data-pipeline/content/verse_refs.txt`; lisanslar `Resources/CONTENT_LICENSES.md`, meal için hukuki teyit bekleniyor).
-- Dualar: `python3 data-pipeline/content/build_duas.py` → `Resources/duas.json` (Kur'an duaları Tanzil'den,
+  (referanslar `data-pipeline/content/verse_refs.txt`; lisanslar `Resources/CONTENT_LICENSES.md`).
+- Dualar: `python3 data-pipeline/content/build_duas.py` → `Resources/duas.json` (Kur'an duaları Diyanet metni ve mealinden,
   Peygamber'in duaları hadis veri setinden; liste `data-pipeline/content/dua_refs.txt`).
 - Günün Hadisi: `python3 data-pipeline/content/build_hadiths.py` → `Resources/hadiths.json` (Buhârî/Müslim, fawazahmed0/hadith-api; referanslar `data-pipeline/content/hadith_refs.txt`; Türkçe çeviri için hukuki teyit gerekli).

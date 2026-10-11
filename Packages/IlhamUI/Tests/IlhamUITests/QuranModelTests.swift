@@ -21,6 +21,19 @@ struct QuranModelTests {
         #expect(!reopened.isBookmarked(surah: 2, verse: 255))
     }
 
+    @Test func textModePersistsAndOldFilesDefaultToTurkish() throws {
+        let store = makeStore()
+        let model = QuranModel(store: store)
+        #expect(model.state.textMode == .turkish)
+        model.setTextMode(.arabic)
+        #expect(QuranModel(store: store).state.textMode == .arabic)
+        #expect(QuranReadingState.TextMode.both.showsArabic && QuranReadingState.TextMode.both.showsTurkish)
+        // Metin seçimi eklenmeden önce kaydedilmiş dosya.
+        let legacy = #"{"lastRead":{"surah":2,"verse":5},"bookmarks":[]}"#
+        let state = try JSONDecoder().decode(QuranReadingState.self, from: Data(legacy.utf8))
+        #expect(state.textMode == .turkish && state.lastRead == .init(surah: 2, verse: 5))
+    }
+
     @Test func loadsBundledMeal() async {
         let model = QuranModel(store: makeStore())
         await model.load()

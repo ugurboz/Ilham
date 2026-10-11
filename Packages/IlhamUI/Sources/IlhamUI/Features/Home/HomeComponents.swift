@@ -1,7 +1,7 @@
 import PrayerTimesKit
 import SwiftUI
 
-/// Ana ekranın üstündeki hat: Kaf 50:1 (Tanzil Uthmani metni), Aref Ruqaa ile altın (açıkta bronz) geçişle.
+/// Ana ekranın üstündeki hat: Kaf 50:1, Aref Ruqaa ile altın (açıkta bronz) geçişle.
 /// Süs amaçlıdır; ekran okuyucudan gizlenir.
 struct CalligraphyHeader: View {
     static let text = "قٓ ۚ وَٱلْقُرْءَانِ ٱلْمَجِيدِ"

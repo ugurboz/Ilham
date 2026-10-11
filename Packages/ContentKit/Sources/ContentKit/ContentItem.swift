@@ -8,7 +8,7 @@ public enum ContentKind: String, Codable, Sendable {
 public struct ContentItem: Codable, Sendable, Equatable, Identifiable {
     public let id: String
     public let kind: ContentKind
-    /// Arapça asıl metin (ayetlerde Tanzil, hadislerde hadith-api; değiştirilmeden).
+    /// Arapça asıl metin (ayetlerde Diyanet'in Kur'an-ı Kerim metni, hadislerde hadith-api; değiştirilmeden).
     public let arabic: String?
     /// Türkçe meal/çeviri.
     public let turkish: String

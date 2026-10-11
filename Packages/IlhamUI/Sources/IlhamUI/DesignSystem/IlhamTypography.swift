@@ -10,7 +10,7 @@ public enum IlhamTypography {
     public static let bodyEmphasis = Font.body.weight(.semibold)
     public static let caption = Font.footnote
     public static let overline = Font.caption.weight(.semibold)
-    /// Ayetlerin Arapçası: gömülü Amiri (yüklenemezse sistem yazı tipi), Dynamic Type ile ölçeklenir.
+    /// Ayetlerin Arapçası: Diyanet'in mushaf yazı tipi (yüklenemezse sistem yazı tipi), Dynamic Type ile ölçeklenir.
     public static let arabic = Font.custom(IlhamFonts.arabicName, size: 26, relativeTo: .title2)
     /// Okuma metinleri (meal, hadis): sistemin serif ailesi.
     public static let reading = Font.system(.title3, design: .serif)

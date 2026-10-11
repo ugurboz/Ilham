@@ -160,11 +160,22 @@ struct PrayerGuideView: View {
         .navigationTitle(guide.title)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Picker("Duruşlar", selection: $isFemale) {
-                    Text("Erkek").tag(false)
-                    Text("Kadın").tag(true)
+                // Araç çubuğundaki menü stilli Picker iOS 26'da başlığı itip boş, geniş bir kapsüle dönüşüyordu;
+                // sabit etiketli bir Menu kullanılır.
+                Menu {
+                    Picker("Duruşlar", selection: $isFemale) {
+                        Label("Erkek", systemImage: "figure.stand").tag(false)
+                        Label("Kadın", systemImage: "figure.stand.dress").tag(true)
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: isFemale ? "figure.stand.dress" : "figure.stand")
+                        Text(isFemale ? "Kadın" : "Erkek")
+                    }
+                    .fixedSize()
                 }
-                .pickerStyle(.menu)
+                .accessibilityLabel("Duruşlar: \(isFemale ? "Kadın" : "Erkek")")
             }
         }
         .onChange(of: unitIndex) { stepIndex = 0 }

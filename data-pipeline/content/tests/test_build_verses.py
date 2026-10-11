@@ -12,25 +12,18 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import build_verses as bv  # noqa: E402
 
-ARABIC_XML = """<?xml version="1.0" encoding="utf-8" ?>
-<!--
-# PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK
-#====================================================================
-#  Tanzil Quran Text (test)
-#====================================================================
--->
-<quran>
-  <sura index="1" name="S1">
-    <aya index="1" text="a-1-1" />
-    <aya index="2" text="a-1-2" />
-    <aya index="3" text="a-1-3" />
-  </sura>
-  <sura index="2" name="S2">
-    <aya index="1" text="a-2-1" bismillah="besmele" />
-    <aya index="2" text="a-2-2 &amp; x" />
-  </sura>
-</quran>
-"""
+# Diyanet Arapça metni biçimi (quran_diyanet_ar.json): sure 1 üç, diğerleri iki ayet.
+ARABIC_JSON = {"surahs": [{"number": i, "name": f"S{i}",
+                           "verses": [f"a-{i}-{n}" for n in range(1, (4 if i == 1 else 3))]} for i in range(1, 115)]}
+
+
+def arabic(tmp_path=None):
+    if tmp_path is None:
+        return {(sr["number"], n): t for sr in ARABIC_JSON["surahs"] for n, t in enumerate(sr["verses"], 1)}
+    path = tmp_path / "ar.json"
+    path.write_text(json.dumps(ARABIC_JSON, ensure_ascii=False))
+    return bv.load_arabic(str(path))
+
 
 # Diyanet meali biçimi: {sure: [(ilk, son, metin)]}; 1:2-3 birlikte çevrilmiş tek kayıttır.
 def diyanet():
@@ -42,9 +35,6 @@ def test_load_diyanet(tmp_path):
     path.write_text(json.dumps({"surahs": [{"number": 1, "verses": [{"from": 1, "to": 2, "text": "x"}]}]}))
     assert bv.load_diyanet(str(path)) == {1: [(1, 2, "x")]}
 
-METADATA_XML = "<quran><suras>" + "".join(
-    f'<sura index="{i}" ayas="{3 if i == 1 else 2}" />' for i in range(1, 115)
-) + "</suras></quran>"
 
 WIKI = "{| class=\"wikitable\"\n|-\n! No !! Sure\n" + "".join(
     f"|-\n| {i} || [[S{i} Suresi|Sure{i}]] \n| {3 if i == 1 else 2} || 1 || anlam || Mekke\n| 1\n| \n"
@@ -53,7 +43,7 @@ WIKI = "{| class=\"wikitable\"\n|-\n! No !! Sure\n" + "".join(
 
 
 def counts():
-    return bv.parse_quran_metadata(METADATA_XML)
+    return bv.ayah_counts(arabic())
 
 
 # ---------------------------------------------------------------- referanslar
@@ -89,17 +79,16 @@ def test_validate_refs_rejects_overlap():
 
 # ---------------------------------------------------------------- kaynak dosyaları
 
-def test_parse_tanzil_xml_excludes_bismillah_and_unescapes():
-    verses = bv.parse_tanzil_xml(ARABIC_XML)
-    assert verses[(2, 1)] == "a-2-1"
-    assert verses[(2, 2)] == "a-2-2 & x"
-    assert len(verses) == 5
+def test_load_arabic_and_counts(tmp_path):
+    verses = arabic(tmp_path)
+    assert verses[(2, 1)] == "a-2-1" and verses[(1, 3)] == "a-1-3"
+    assert len(verses) == 3 + 113 * 2
+    assert bv.ayah_counts(verses)[1] == 3
 
 
-def test_parse_copyright_block():
-    assert bv.parse_copyright_block(ARABIC_XML).startswith("# PLEASE DO NOT REMOVE")
-    with pytest.raises(bv.BuildError):
-        bv.parse_copyright_block("<quran/>")
+def test_ayah_counts_requires_all_surahs():
+    with pytest.raises(bv.BuildError, match="114"):
+        bv.ayah_counts({(1, 1): "x"})
 
 
 def test_parse_surah_names():
@@ -118,13 +107,13 @@ def build(refs_text, turkish=None):
     turkish = turkish or diyanet()
     refs = bv.parse_refs(refs_text)
     bv.validate_refs(refs, counts())
-    return bv.build_items(refs, bv.parse_tanzil_xml(ARABIC_XML), turkish, bv.parse_surah_names(WIKI, counts()))
+    return bv.build_items(refs, arabic(), turkish, bv.parse_surah_names(WIKI, counts()))
 
 
 def test_build_items_joins_ranges_and_sorts():
     items = build("2:1-2\n1:1")
     assert [i["id"] for i in items] == ["v-1-1", "v-2-1-2"]
-    assert items[1]["arabic"] == "a-2-1 a-2-2 & x"
+    assert items[1]["arabic"] == "a-2-1 a-2-2"
     assert items[1]["turkish"] == "t-2-1 t-2-2"
     assert items[1]["reference"] == "Sure2 2:1-2"
     assert items[1]["kind"] == "verse"

@@ -1,18 +1,45 @@
 # İçerik Kaynakları ve Lisanslar
 
-Bu klasördeki `verses.json`, `data-pipeline/content/build_verses.py` tarafından aşağıdaki kaynaklardan
-otomatik üretilir. Metinler elle yazılmaz veya değiştirilmez; yalnızca baş/son boşluk kırpılır ve bir
-aralıktaki ayetler tek boşlukla art arda eklenir. Uygulama içinde "Kaynaklar / Lisanslar" ekranında bu
-bilgiler ve tanzil.net bağlantısı gösterilmelidir.
+Bu klasördeki `verses.json` ve `duas.json`, `data-pipeline/content/build_verses.py` / `build_duas.py` tarafından
+aşağıdaki kaynaklardan otomatik üretilir. Metinler elle yazılmaz veya değiştirilmez; yalnızca baş/son boşluk kırpılır ve
+bir aralıktaki ayetler tek boşlukla art arda eklenir. Uygulamada Ayarlar > Kaynaklar ve lisanslar ekranında gösterilir.
+
+**2026-10-11'den beri Kur'an'ın Arapça metni ve meali yalnızca Diyanet İşleri Başkanlığı yayınlarından gelir (bölüm 0 ve
+2b); Tanzil'den hiçbir metin uygulamada yoktur.** Bölüm 1, 2 ve 4 tarihî kayıttır.
 
 `hadiths.json` ("Günün Hadisi") ise `data-pipeline/content/build_hadiths.py` tarafından üretilir; kaynak ve
 lisans durumu aşağıda 5. bölümdedir (**hukuki teyit gerekli**).
 
-Son kontrol: 2026-10-07 (ayetler), 2026-10-08 (hadisler).
+Son kontrol: 2026-10-11 (ayetlerin Arapçası Diyanet'e geçti), 2026-10-08 (hadisler).
 
 ---
 
+## 0. Arapça Kur'an metni — Diyanet İşleri Başkanlığı
+
+- Kaynak: Diyanet İşleri Başkanlığı, Kur'an Yolu > Yayınlar > "Kur'an-ı Kerim (Word)"
+  (https://kuran.diyanet.gov.tr/Yayinlar, dosya: https://kuran.diyanet.gov.tr/Content/dosyalar/kuran.docx).
+  © T.C. Diyanet İşleri Başkanlığı.
+- Üretici: `data-pipeline/content/build_quran_arabic.py` → `data-pipeline/content/quran_diyanet_ar.json` (114 sure, 6236 ayet;
+  kaynak dosyanın SHA-256'sı JSON'da). Metin kelimesi kelimesine alınır; yalnızca ayet sonu numaraları (﴿n﴾) ayırıcı olarak
+  çıkarılır, satır sonları tek boşluğa indirilir. Fatiha dışındaki surelerin numarasız besmelesi ayet sayılmaz.
+- Doğrulama (2026-10-11): sure başlıkları ve ayet numaraları 1..n kesintisiz; 6236 ayetin tamamı önceki Tanzil metniyle
+  kelime sayısı bakımından aynı ayete denk gelir (tek fark Fatiha 1: Diyanet besmeleyi ﷽ tek karakteriyle yazar).
+- Kullanıldığı yerler: günün ayeti (`verses.json`), dualar (`duas.json`) ve Kur'an okuma ekranı (`quran.json`, her meal
+  bloğunun `arabic` alanı; `build_quran_bundle.py`). Okuma ekranında Türkçe / Arapça / İkisi seçilebilir.
+- Sayfada kullanım şartı yazmamaktadır; proje sahibinin kararıyla (2026-10-11) kullanılır.
+
+### Mushaf yazı tipi — Shaikh Hamdullah Mushaf
+
+- Dosya: `ContentKit/Resources/Fonts/KuranKerimFontHamdullah.ttf`, aynı sayfadaki "Kur'an-ı Kerim Hamdullah" yazı tipi
+  (https://webdosya.diyanet.gov.tr/kuran/kuranikerim/dosyalar/font/KuranKerimFontHamdullah.ttf).
+- Yazı tipi dosyasındaki telif: "Copyright (c) 2011 by Muhammet Abay. All rights reserved." Diyanet, Word dosyasıyla
+  kullanılmak üzere herkese dağıtır; uygulamaya gömme için yazılı izin yoktur, proje sahibinin kararıyla (2026-10-11)
+  kullanılır. Diyanet metnindeki Türk mushafı işaretleri (ör. yatık kesre, U+06EA) Amiri gibi genel yazı tiplerinde yanlış
+  görünür; bu yüzden gereklidir. `QuranFontTests` metindeki her karakterin yazı tipinde bulunduğunu doğrular.
+
 ## 1. Arapça Kur'an metni — Tanzil Project
+
+> **2026-10-11'den beri kullanılmıyor** (yerine bölüm 0). Tarihî kayıt.
 
 - Kaynak: https://tanzil.net/download/ (Uthmani, Version 1.1, XML; sayfanın varsayılan seçenekleri)
 - İndirme adresi: `https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&alef=true&tatweel=true&quranType=uthmani&outType=xml&agree=true`
@@ -118,13 +145,14 @@ referans olarak gösterilir (ör. Âl-i İmrân 3:16-17).
 
 ## 4. Kur'an metaverisi — Tanzil
 
+> **2026-10-11'den beri kullanılmıyor**: ayet sayıları Diyanet Arapça metninden sayılır.
+
 - Kaynak: https://tanzil.net/res/text/metadata/quran-data.xml (`copyright="(C) 2008-2009 Tanzil.info" license="cc-by"`)
 - Kullanım: sure başına ayet sayısı (referans doğrulaması). Uygulamaya gömülmez.
 
 ## 4b. Dualar (`duas.json`)
 
-Kur'an duaları ayetlerle aynı kaynaktan (Tanzil Uthmani metni ve 2026-10-09'dan beri Diyanet meali, aynı atıf)
-`build_duas.py` ile alınır; Peygamber'in (S) duaları `hadiths.json`'daki Buhârî kayıtlarıdır (bkz. 5. bölüm). Liste:
+Kur'an duaları ayetlerle aynı kaynaktan (Diyanet Arapça metni ve Diyanet meali, aynı atıf) `build_duas.py` ile alınır; Peygamber'in (S) duaları `hadiths.json`'daki Buhârî kayıtlarıdır (bkz. 5. bölüm). Liste:
 `data-pipeline/content/dua_refs.txt`.
 
 ## 5. Hadisler (Sahîh-i Buhârî)

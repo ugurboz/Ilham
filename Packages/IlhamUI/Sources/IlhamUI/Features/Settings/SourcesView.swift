@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Kaynaklar ve lisanslar. Tanzil kullanım şartı gereği kaynak açıkça yazılır ve tanzil.net'e bağlantı verilir
-/// (bkz. ContentKit/Resources/CONTENT_LICENSES.md).
+/// Kaynaklar ve lisanslar (bkz. ContentKit/Resources/CONTENT_LICENSES.md).
 struct SourcesView: View {
     var body: some View {
         Form {
@@ -13,11 +12,8 @@ struct SourcesView: View {
                     Text("Namaz vakitleri")
                 }
                 Section {
-                    // Tanzil kullanım şartı: kaynak açıkça belirtilmeli ve tanzil.net'e bağlantı verilmeli.
-                    link("Arapça metin: Tanzil Project", "https://tanzil.net")
-                    source("Türkçe meal", "Kur'an-ı Kerim Meâli, Diyanet İşleri Başkanlığı Yayınları · © Diyanet İşleri Başkanlığı")
-                    source("Sûre adları", "Vikipedi, \"Sureler listesi\" · CC BY-SA 4.0")
-                    link("Vikipedi sayfası", "https://tr.wikipedia.org/w/index.php?title=Sureler_listesi&oldid=37447386")
+                    source("Arapça metin ve meal", "Diyanet İşleri Başkanlığı, Kur'an-ı Kerim ve Kur'an-ı Kerim Meâli "
+                        + "· © Diyanet İşleri Başkanlığı")
                 } header: {
                     Text("Kur'an-ı Kerim")
                 }

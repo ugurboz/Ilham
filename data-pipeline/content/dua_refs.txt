@@ -1,7 +1,7 @@
 # "Dualar" bölümü — build_duas.py girdisi.
 #
 # Biçim: "[kategori-kimliği] Kategori adı" satırı yeni kategori başlatır; altında satır başına bir dua:
-#   - Kur'an: "sure:ayet" veya "sure:ayet-ayet" (Arapça ve meal Tanzil'den, ayetlerle aynı kaynak ve kontroller)
+#   - Kur'an: "sure:ayet" veya "sure:ayet-ayet" (Arapça ve meal Diyanet'ten, ayetlerle aynı kaynak ve kontroller)
 #   - Hadis: "hadis:<içerik kimliği>" (veri setindeki Buhârî kaydı, ör. hadis:h-bukhari-7394)
 # '#' sonrası yorumdur. Burada metin yazılmaz.
 #
