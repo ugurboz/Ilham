@@ -16,8 +16,8 @@ Diyanet takvimi referanslı namaz vakitleri, Kur'an meali, kaza namazı takibi, 
 
 • Namaz vakitleri: Diyanet İşleri Başkanlığı takvimi referans alınır; vakitler iki bağımsız kaynaktan alınıp dakikası dakikasına karşılaştırılır, uyuşmayan veri yayınlanmaz. İnternetsiz de çalışır.
 • Bildirimler: istediğiniz vakitler için hatırlatma, vakitten önce uyarı, farklı bildirim sesleri ya da yalnızca titreşim; bildirimden doğrudan "Kıldım" ya da "Bir kaza kıldım".
-• Widget'lar: kilit ekranı ve ana ekranda sıradaki vakit ve geri sayım.
-• Kur'an-ı Kerim meali: Diyanet meali, 114 sûre; kaldığın yerden devam, yer imleri, mealde arama.
+• Widget'lar: sıradaki vakit ve geri sayım, günün bütün vakitleri, günün ayeti ve hadisi, Ramazan'da iftar sayacı; ana ekran ve kilit ekranı için farklı boyutlar.
+• Kur'an-ı Kerim: Diyanet'in Arapça metni ve meali, 114 sûre; Türkçe, Arapça ya da ikisi birlikte okuma, kaldığın yerden devam, yer imleri, mealde arama.
 • Günün ayeti ve hadisi: Diyanet meali ve Sahîh-i Buhârî'den seçmeler.
 • Kaza takibi: doğum tarihinden buluğ (Diyanet'e göre) ve kaza hesabı, her vakit için "Kıldım" sayacı, plan ve bitiş tarihi, Ramazan'lara göre oruç kazası.
 • Namaz öğren: abdest, teyemmüm ve bütün namazlar (5 vakit, vitir, cuma, bayram, cenaze, sehiv) animasyonlu figürle adım adım; okunuşlar ve anlamları, kadın ve erkek duruşları. İçerik Diyanet İslam İlmihali'ne göredir.
