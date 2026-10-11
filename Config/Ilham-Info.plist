@@ -4,7 +4,7 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.ugurboz.ilham.refresh</string>
+		<string>com.ugurboz.ilhamapp.refresh</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>

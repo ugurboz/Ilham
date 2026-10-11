@@ -37,7 +37,7 @@ struct IlhamApp: App {
 /// bu yüzden bildirim kuyruğunun sonunda "uygulamayı açın" hatırlatması da vardır.
 enum BackgroundRefresh {
     /// Config/Ilham-Info.plist → BGTaskSchedulerPermittedIdentifiers ile aynı olmalı.
-    static let identifier = "com.ugurboz.ilham.refresh"
+    static let identifier = "com.ugurboz.ilhamapp.refresh"
 
     @MainActor
     static func schedule() {
