@@ -220,7 +220,7 @@ private struct CompactTimesGrid: View {
 
 // MARK: - Ayet ve Vakit
 
-/// Sıradaki vakit ve günün ayeti bir arada.
+/// Sıradaki vakit ve günün ayeti ya da hadisi bir arada.
 struct VerseAndPrayerWidget: Widget {
     init() {
         QuranFont.registerIfNeeded()
@@ -231,8 +231,8 @@ struct VerseAndPrayerWidget: Widget {
             VerseAndPrayerWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
         }
-        .configurationDisplayName("Ayet ve Vakit")
-        .description("Sıradaki vakit, kalan süre ve günün ayeti bir arada.")
+        .configurationDisplayName("Vakit ve Günün Ayeti")
+        .description("Sıradaki vakit, kalan süre ve günün ayeti ya da hadisi bir arada.")
         .supportedFamilies([.systemMedium, .systemLarge])
     }
 }
@@ -243,10 +243,9 @@ struct VerseAndPrayerEntry: TimelineEntry {
     var date: Date { snapshot.date }
 }
 
-/// Vakit girişleri `NextPrayerProvider` ile aynıdır; her girişe o günün ayeti eklenir.
+/// Vakit girişleri `NextPrayerProvider` ile aynıdır; her girişe o günün ayeti ya da hadisi eklenir
+/// (`DailyContentProvider` ile aynı seçim).
 struct VerseAndPrayerProvider: TimelineProvider {
-    private static let verses = ((try? ContentLibrary.bundled()) ?? ContentLibrary(version: 0, items: [])).items(of: .verse)
-
     func placeholder(in context: Context) -> VerseAndPrayerEntry {
         Self.makeEntries(repository: PrayerDataRepository(), now: .now).entries[0]
     }
@@ -264,10 +263,7 @@ struct VerseAndPrayerProvider: TimelineProvider {
         let prayers = NextPrayerProvider.makeEntries(repository: repository, now: now)
         let settings = DailyContentProvider.displaySettings()
         let entries = prayers.entries.map { entry in
-            let verse = DisplayedContentSelector.select(
-                kind: .verse, from: verses, favoriteIDs: settings.favoriteIDs, source: settings.source, on: entry.date
-            )?.item
-            return VerseAndPrayerEntry(snapshot: entry.snapshot, verse: verse)
+            VerseAndPrayerEntry(snapshot: entry.snapshot, verse: DailyContentProvider.item(on: entry.date, settings: settings))
         }
         return (entries, prayers.reloadAt)
     }
@@ -293,7 +289,7 @@ struct VerseAndPrayerWidgetView: View {
             }
             Divider().overlay(WidgetPalette.accent(colorScheme).opacity(0.3))
             if let verse = entry.verse {
-                if family == .systemLarge, let arabic = verse.arabic {
+                if family == .systemLarge, verse.kind == .verse, let arabic = verse.arabic {
                     Text(arabic)
                         .font(.custom(QuranFont.name, size: 20, relativeTo: .title3))
                         .foregroundStyle(WidgetPalette.arabic(colorScheme))
@@ -315,28 +311,31 @@ struct VerseAndPrayerWidgetView: View {
     }
 }
 
-// MARK: - İmsak ve İftar
+// MARK: - Sonraki Vakit · Ramazan'da İftar
 
-/// Bugünün imsak ve akşam (iftar) vakitleri; hangisi sıradaysa ona geri sayım. Oruç tutanlar için yıl boyu kullanılır.
+/// Ramazan'da sahur (imsak) ve iftara geri sayım, diğer aylarda sıradaki vakit. Ay, Diyanet tablosundaki hicri
+/// tarihten okunur (`Ramadan.status`); widget Ramazan girince kendiliğinden iftar sayacına döner.
 struct ImsakIftarWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "ImsakIftarWidget", provider: ImsakIftarProvider()) { entry in
             ImsakIftarWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
         }
-        .configurationDisplayName("İmsak ve İftar")
-        .description("Bugünün imsak ve iftar vakitleri, sıradakine kalan süre.")
+        .configurationDisplayName("Ramazan'da İftar")
+        .description("Ramazan'da iftara ve sahura kalan süre; diğer aylarda sıradaki vakit.")
         .supportedFamilies([.systemSmall, .accessoryRectangular, .accessoryCircular])
     }
 }
 
 struct ImsakIftarEntry: TimelineEntry {
+    enum Mode {
+        case ramadan(Ramadan.Status)
+        case prayer(next: PrayerMoment, start: Date?)
+        case unavailable
+    }
+
     let date: Date
-    /// Sıradaki imsak ya da akşam; vakit verisi yoksa `nil`.
-    let target: PrayerMoment?
-    /// Geri sayım halkasının başlangıcı (bir önceki imsak/akşam).
-    let start: Date?
-    let today: DayTimes?
+    let mode: Mode
 }
 
 struct ImsakIftarProvider: TimelineProvider {
@@ -353,17 +352,18 @@ struct ImsakIftarProvider: TimelineProvider {
         completion(Timeline(entries: entries, policy: .after(reloadAt)))
     }
 
+    /// Her vakit sınırında yeni giriş: Ramazan'daysa sahur/iftar durumu, değilse sıradaki vakit.
     static func makeEntries(repository: PrayerDataRepository, now: Date) -> (entries: [ImsakIftarEntry], reloadAt: Date) {
         guard case let .ready(_, schedule, _) = repository.displayState(at: now) else {
-            return ([ImsakIftarEntry(date: now, target: nil, start: nil, today: nil)], now.addingTimeInterval(60 * 60))
+            return ([ImsakIftarEntry(date: now, mode: .unavailable)], now.addingTimeInterval(60 * 60))
         }
-        let fastingMoments = schedule.upcoming(after: now, limit: 30).filter { $0.prayer == .imsak || $0.prayer == .aksam }
-        let boundaries = [now] + fastingMoments.prefix(6).map(\.date)
-        var previous: Date?
+        let boundaries = [now] + schedule.upcoming(after: now, limit: 12).map(\.date)
         let entries = boundaries.map { date -> ImsakIftarEntry in
-            let target = fastingMoments.first { $0.date > date }
-            defer { previous = date }
-            return ImsakIftarEntry(date: date, target: target, start: previous, today: schedule.dayTimes(at: date))
+            if let status = Ramadan.status(in: schedule, at: date) {
+                return ImsakIftarEntry(date: date, mode: .ramadan(status))
+            }
+            guard let next = schedule.next(after: date) else { return ImsakIftarEntry(date: date, mode: .unavailable) }
+            return ImsakIftarEntry(date: date, mode: .prayer(next: next, start: schedule.current(at: date)?.date))
         }
         let reloadAt = min(boundaries.last ?? now, now.addingTimeInterval(6 * 60 * 60))
         return (entries, reloadAt)
@@ -375,44 +375,89 @@ struct ImsakIftarWidgetView: View {
     @Environment(\.colorScheme) private var colorScheme
     let entry: ImsakIftarEntry
 
-    private func label(_ target: PrayerMoment) -> String { target.prayer == .imsak ? "İmsaka" : "İftara" }
-
     var body: some View {
-        if let target = entry.target, let today = entry.today {
-            switch family {
-            case .accessoryCircular:
-                ProgressView(timerInterval: (entry.start ?? entry.date)...target.date, countsDown: true) {
-                    Text(target.prayer == .imsak ? "İms" : "İft")
-                } currentValueLabel: {
-                    Text(target.localTime).monospacedDigit()
-                }
-                .progressViewStyle(.circular)
-                .widgetAccentable()
-            case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("\(label(target)) kalan").font(.headline).widgetAccentable()
-                    Text(timerInterval: entry.date...target.date, countsDown: true).monospacedDigit()
-                    Text("İmsak \(today.imsak) · İftar \(today.aksam)").font(.caption2).monospacedDigit()
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            default:
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("\(label(target)) kalan")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(WidgetPalette.accent(colorScheme))
-                    Text(timerInterval: entry.date...target.date, countsDown: true)
-                        .font(.system(.title2, design: .serif, weight: .semibold))
-                        .monospacedDigit()
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    timeRow("İmsak", today.imsak, symbol: "moon.stars", active: target.prayer == .imsak)
-                    timeRow("İftar", today.aksam, symbol: "sunset", active: target.prayer == .aksam)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        } else {
+        switch entry.mode {
+        case let .ramadan(status):
+            ramadan(status)
+        case let .prayer(next, start):
+            prayer(next, start: start)
+        case .unavailable:
             MessageView(symbol: "icloud.slash", text: "Vakitleri güncellemek için İlham'ı açın.")
+        }
+    }
+
+    @ViewBuilder
+    private func ramadan(_ status: Ramadan.Status) -> some View {
+        let fasting = status.phase == .fasting
+        switch family {
+        case .accessoryCircular:
+            ProgressView(timerInterval: (status.start ?? entry.date)...status.target, countsDown: true) {
+                Text(fasting ? "İft" : "Sah")
+            } currentValueLabel: {
+                Text(fasting ? status.iftarTime : status.imsakTime).monospacedDigit()
+            }
+            .progressViewStyle(.circular)
+            .widgetAccentable()
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 0) {
+                Text(fasting ? "İftara kalan" : "Sahura kalan").font(.headline).widgetAccentable()
+                Text(timerInterval: entry.date...status.target, countsDown: true).monospacedDigit()
+                Text("Sahur \(status.imsakTime) · İftar \(status.iftarTime)").font(.caption2).monospacedDigit()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Ramazan \(status.fastDay). gün")
+                    .font(.caption2)
+                    .foregroundStyle(WidgetPalette.secondary(colorScheme))
+                Text(fasting ? "İftara kalan" : "Sahura kalan")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(WidgetPalette.accent(colorScheme))
+                Text(timerInterval: entry.date...status.target, countsDown: true)
+                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                timeRow("Sahur", status.imsakTime, symbol: "moon.stars", active: !fasting)
+                timeRow("İftar", status.iftarTime, symbol: "sunset", active: fasting)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private func prayer(_ next: PrayerMoment, start: Date?) -> some View {
+        switch family {
+        case .accessoryCircular:
+            ProgressView(timerInterval: min(start ?? entry.date, entry.date)...next.date, countsDown: true) {
+                Text(String(next.prayer.displayName.prefix(3)))
+            } currentValueLabel: {
+                Text(next.localTime).monospacedDigit()
+            }
+            .progressViewStyle(.circular)
+            .widgetAccentable()
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 0) {
+                Text(next.prayer.displayName).font(.headline).widgetAccentable()
+                Text(timerInterval: entry.date...next.date, countsDown: true).monospacedDigit()
+                EzanCaption(moment: next)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            VStack(alignment: .leading, spacing: 6) {
+                Text("\(next.prayer.displayName) vaktine")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(WidgetPalette.accent(colorScheme))
+                Text(timerInterval: entry.date...next.date, countsDown: true)
+                    .font(.system(.title2, design: .serif, weight: .semibold))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                EzanCaption(moment: next, prominent: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

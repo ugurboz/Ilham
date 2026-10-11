@@ -9,6 +9,5 @@ struct IlhamWidgetsBundle: WidgetBundle {
         ImsakIftarWidget()
         DailyContentWidget()
         VerseAndPrayerWidget()
-        DailyHadithWidget()
     }
 }
