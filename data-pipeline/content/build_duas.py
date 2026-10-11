@@ -1,6 +1,6 @@
 """'Dualar' bölümünün veri setini (ContentKit/Resources/duas.json) üretir.
 
-Kur'an duaları build_verses.py ile aynı kaynaktan (Tanzil Uthmani + Diyanet meali) ve aynı kontrollerle alınır;
+Kur'an duaları build_verses.py ile aynı kaynaktan (Diyanet Arapça metni + Diyanet meali) ve aynı kontrollerle alınır;
 hadis duaları veri setindeki Buhârî kayıtlarından (hadiths.json) kimlikle eklenir. Hiçbir metin elle yazılmaz.
 
 Kullanım (repo kökünden):
@@ -77,11 +77,9 @@ def main(argv=None) -> int:
     parser.add_argument("--refresh", action="store_true")
     args = parser.parse_args(argv)
 
-    arabic_raw = bv.fetch(bv.ARABIC_URL, "quran-uthmani.xml", args.refresh)
-    bv.parse_copyright_block(arabic_raw)
-    arabic = bv.parse_tanzil_xml(arabic_raw)
+    arabic = bv.load_arabic()
     turkish = bv.load_diyanet()
-    counts = bv.parse_quran_metadata(bv.fetch(bv.METADATA_URL, "quran-data.xml", args.refresh))
+    counts = bv.ayah_counts(arabic)
     names = bv.parse_surah_names(bv.fetch(bv.SURAH_NAMES_URL, f"sureler-{bv.SURAH_NAMES_REVISION}.wiki", args.refresh), counts)
     with open(HADITHS_PATH, encoding="utf-8") as f:
         hadiths = {h["id"]: h for h in json.load(f)["items"]}

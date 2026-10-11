@@ -20,7 +20,7 @@ let package = Package(
                 .product(name: "PrayerTimesKit", package: "PrayerTimesKit"),
                 .product(name: "ContentKit", package: "ContentKit")
             ],
-            resources: [.copy("Resources/Fonts"), .copy("Resources/Sounds")]
+            resources: [.copy("Resources/Sounds")]
         ),
         .testTarget(
             name: "IlhamUITests",

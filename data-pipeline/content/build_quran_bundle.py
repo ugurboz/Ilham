@@ -12,7 +12,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "data-pipeline/content/quran_diyanet_tr.json"
 OUTPUT = ROOT / "Packages/ContentKit/Sources/ContentKit/Resources/quran.json"
-# Tanzil/Diyanet sayımı: toplam 6236 ayet.
+# Diyanet sayımı: toplam 6236 ayet.
 EXPECTED_TOTAL = 6236
 
 

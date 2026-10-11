@@ -2,7 +2,7 @@
 #
 # Biçim: satır başına bir referans, "sure:ayet" veya "sure:ayet-ayet" (aynı sure içinde aralık).
 # '#' sonrası yorumdur. Sıra önemsizdir; çıktı (sure, ayet) sırasına göre dizilir. Tekrar/çakışma hatadır.
-# Burada yalnızca referans bulunur; hiçbir metin elle yazılmaz, Arapça ve meal Tanzil'den indirilir.
+# Burada yalnızca referans bulunur; hiçbir metin elle yazılmaz, Arapça metin ve meal Diyanet'in yayınlarından alınır.
 #
 # Seçim ilkesi:
 # - Kısa ve kendi başına anlaşılır: bağlamı (önceki/sonraki ayetler, tarihî olay, hukukî hüküm) bilinmeden

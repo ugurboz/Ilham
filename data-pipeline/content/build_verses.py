@@ -1,7 +1,8 @@
 """"Günün Ayeti" veri setini (ContentKit/Resources/verses.json) üretir.
 
-Hiçbir metin elle yazılmaz: Arapça metin Tanzil'den indirilir, Türkçe meal Diyanet mealinden (quran_diyanet_tr.json) alınır, sure adları
-Türkçe Vikipedi'nin sabitlenmiş bir revizyonundan alınır ve hepsi Tanzil metaverisine göre doğrulanır.
+Hiçbir metin elle yazılmaz: Arapça metin Diyanet'in Kur'an-ı Kerim Word dosyasından (quran_diyanet_ar.json,
+build_quran_arabic.py), Türkçe meal Diyanet mealinden (quran_diyanet_tr.json) alınır; sure adları Türkçe Vikipedi'nin
+sabitlenmiş bir revizyonundan alınır ve ayet sayıları Arapça metinle doğrulanır.
 Metinler kelimesi kelimesine kopyalanır (yalnızca baş/son boşluk kırpılır); aralıklarda ayetler tek boşlukla birleşir.
 
 Kullanım (repo kökünden):
@@ -16,7 +17,6 @@ import os
 import re
 import sys
 import urllib.request
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,23 +25,17 @@ CACHE_DIR = os.path.join(HERE, ".cache")
 REFS_PATH = os.path.join(HERE, "verse_refs.txt")
 OUTPUT_PATH = os.path.join(REPO_ROOT, "Packages", "ContentKit", "Sources", "ContentKit", "Resources", "verses.json")
 
-# Tanzil indirme sayfasının (https://tanzil.net/download/) varsayılan seçenekleri; Uthmani metin, XML çıktı.
-# XML seçildi çünkü besmele ilk ayetin metnine eklenmez, ayrı bir öznitelikte durur.
-ARABIC_URL = ("https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&alef=true&tatweel=true"
-              "&quranType=uthmani&outType=xml&agree=true")
+# Arapça metin: Diyanet İşleri Başkanlığı Kur'an-ı Kerim (Word) dosyası (build_quran_arabic.py çıktısı).
+ARABIC_PATH = os.path.join(HERE, "quran_diyanet_ar.json")
 # Türkçe meal: Diyanet İşleri Başkanlığı Kur'an-ı Kerim Meâli (build_quran_meal.py çıktısı).
 DIYANET_PATH = os.path.join(HERE, "quran_diyanet_tr.json")
-METADATA_URL = "https://tanzil.net/res/text/metadata/quran-data.xml"
 # Sure adlarının kaynağı sabit revizyona bağlıdır; sayfa değişse de çıktı değişmez.
 SURAH_NAMES_REVISION = 37447386
 SURAH_NAMES_URL = f"https://tr.wikipedia.org/w/index.php?title=Sureler_listesi&action=raw&oldid={SURAH_NAMES_REVISION}"
 
 LIBRARY_VERSION = 1
-ATTRIBUTION = ("Arapça: Tanzil Projesi (tanzil.net), Uthmani v1.1, CC BY 3.0 · "
-               "Meal: Diyanet İşleri Başkanlığı, Kur'an-ı Kerim Meâli")
-NOTICE = ("Arapça Kur'an metni Tanzil Project'ten değiştirilmeden alınmıştır (Tanzil Quran Text, Uthmani, "
-          "Version 1.1, Copyright (C) 2007-2026 Tanzil Project, License: Creative Commons Attribution 3.0; "
-          "http://tanzil.net/updates/). Türkçe meal: Diyanet İşleri Başkanlığı, Kur'an-ı Kerim Meâli. "
+ATTRIBUTION = "Diyanet İşleri Başkanlığı, Kur'an-ı Kerim ve Meâli"
+NOTICE = ("Arapça Kur'an metni ve Türkçe meal: Diyanet İşleri Başkanlığı (Kur'an-ı Kerim, Word; Kur'an-ı Kerim Meâli). "
           "Ayrıntılar: CONTENT_LICENSES.md")
 # Orta boy widget'a sığması için hedef üst sınır; aşanlar uyarı olarak raporlanır, hata değildir.
 SOFT_MAX_TURKISH_CHARS = 300
@@ -87,25 +81,24 @@ def fetch(url: str, cache_name: str, refresh: bool = False) -> str:
 
 # ---------------------------------------------------------------- ayrıştırma
 
-def parse_tanzil_xml(text: str) -> dict[tuple[int, int], str]:
-    """Tanzil Kur'an XML'i -> {(sure, ayet): metin}. Besmele özniteliği metne katılmaz."""
-    root = ET.fromstring(text.encode("utf-8"))
-    verses = {}
-    for sura in root.iter("sura"):
-        s = int(sura.get("index"))
-        for aya in sura.iter("aya"):
-            verses[(s, int(aya.get("index")))] = aya.get("text", "")
+def load_arabic(path: str = ARABIC_PATH) -> dict[tuple[int, int], str]:
+    """quran_diyanet_ar.json (build_quran_arabic.py çıktısı) -> {(sure, ayet): Arapça metin}."""
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    verses = {(s["number"], i): text for s in data["surahs"] for i, text in enumerate(s["verses"], 1)}
     if not verses:
         raise BuildError("Arapça metinde ayet bulunamadı")
     return verses
 
 
-def parse_copyright_block(text: str) -> str:
-    """Tanzil dosyasındaki '# PLEASE DO NOT REMOVE...' telif bloğunu aynen döner."""
-    m = re.search(r"# PLEASE DO NOT REMOVE.*?#={10,}.*?#={10,}", text, re.S)
-    if not m:
-        raise BuildError("Tanzil telif bloğu bulunamadı")
-    return m.group(0)
+def ayah_counts(arabic: dict[tuple[int, int], str]) -> dict[int, int]:
+    """Arapça metinden sure başına ayet sayısı."""
+    counts: dict[int, int] = {}
+    for sura, _ in arabic:
+        counts[sura] = counts.get(sura, 0) + 1
+    if len(counts) != 114:
+        raise BuildError(f"Arapça metinde 114 yerine {len(counts)} sure var")
+    return counts
 
 
 def load_diyanet(path: str = DIYANET_PATH) -> dict[int, list[tuple[int, int, str]]]:
@@ -131,15 +124,6 @@ def diyanet_text(ref: VerseRef, turkish: dict[int, list[tuple[int, int, str]]]) 
     return " ".join(parts)
 
 
-def parse_quran_metadata(text: str) -> dict[int, int]:
-    """Tanzil quran-data.xml -> {sure: ayet sayısı}."""
-    root = ET.fromstring(text.encode("utf-8"))
-    counts = {int(s.get("index")): int(s.get("ayas")) for s in root.iter("sura") if s.get("ayas")}
-    if len(counts) != 114:
-        raise BuildError(f"metaveride 114 yerine {len(counts)} sure var")
-    return counts
-
-
 _WIKI_ROW = re.compile(r"^\|\s*(\d+)\s*\|\|\s*(.+?)\s*\n\|\s*(\d+)\s*\|\|", re.M)
 
 
@@ -150,14 +134,14 @@ def _strip_wiki(s: str) -> str:
 
 
 def parse_surah_names(wikitext: str, ayah_counts: dict[int, int]) -> dict[int, str]:
-    """Vikipedi 'Sureler listesi' tablosu -> {sure: Türkçe ad}. Ayet sayıları Tanzil'le tutmalı."""
+    """Vikipedi 'Sureler listesi' tablosu -> {sure: Türkçe ad}. Ayet sayıları Arapça metinle tutmalı."""
     names = {}
     for no, name, ayas in _WIKI_ROW.findall(wikitext):
         no, ayas, name = int(no), int(ayas), _strip_wiki(name)
         if not name:
             raise BuildError(f"{no}. surenin adı boş")
         if ayah_counts.get(no) != ayas:
-            raise BuildError(f"{no}. sure ({name}) ayet sayısı Tanzil ile uyuşmuyor: {ayas} != {ayah_counts.get(no)}")
+            raise BuildError(f"{no}. sure ({name}) ayet sayısı Arapça metinle uyuşmuyor: {ayas} != {ayah_counts.get(no)}")
         names[no] = name
     if sorted(names) != list(range(1, 115)):
         raise BuildError(f"sure adı tablosu eksik: {len(names)} sure bulundu")
@@ -257,17 +241,15 @@ def main(argv=None) -> int:
     parser.add_argument("--refresh", action="store_true", help="önbelleği yok say, yeniden indir")
     args = parser.parse_args(argv)
 
-    arabic_raw = fetch(ARABIC_URL, "quran-uthmani.xml", args.refresh)
-    parse_copyright_block(arabic_raw)  # telif bloğu yoksa yanlış dosya inmiştir
-    arabic = parse_tanzil_xml(arabic_raw)
+    arabic = load_arabic()
     turkish = load_diyanet()
-    counts = parse_quran_metadata(fetch(METADATA_URL, "quran-data.xml", args.refresh))
+    counts = ayah_counts(arabic)
     names = parse_surah_names(fetch(SURAH_NAMES_URL, f"sureler-{SURAH_NAMES_REVISION}.wiki", args.refresh), counts)
 
     total = sum(counts.values())
     covered = sum(b - a + 1 for records in turkish.values() for a, b, _ in records)
     if len(arabic) != total or covered != total:
-        raise BuildError(f"ayet sayısı uyuşmuyor: metaveri {total}, Arapça {len(arabic)}, meal {covered}")
+        raise BuildError(f"ayet sayısı uyuşmuyor: Arapça {len(arabic)}, meal {covered}")
 
     with open(REFS_PATH, encoding="utf-8") as f:
         refs = parse_refs(f.read())

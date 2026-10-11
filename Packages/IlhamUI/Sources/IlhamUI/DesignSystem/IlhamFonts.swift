@@ -1,24 +1,14 @@
-import CoreText
+import ContentKit
 import SwiftUI
 
-/// Uygulamaya gömülü yazı tipleri (SIL Open Font License; lisans metinleri `Resources/Fonts/*-OFL.txt`).
-/// - Amiri: Arapça ayet metni (nesih).
-/// - Aref Ruqaa: ana ekrandaki hat.
+/// Uygulamaya gömülü yazı tipi: Kur'an'ın Arapçası ve ana ekrandaki hat için Diyanet'in mushaf yazı tipi
+/// (`ContentKit.QuranFont`). Metinler Diyanet'in Kur'an-ı Kerim dosyasından gelir ve Türk mushafı işaretleri içerir.
 public enum IlhamFonts {
-    static let arabicName = "Amiri-Regular"
-    static let calligraphyName = "ArefRuqaa-Regular"
+    static let arabicName = QuranFont.name
+    static let calligraphyName = QuranFont.name
 
     /// Süreç başına bir kez; tekrar çağrılması zararsızdır.
     public static func registerIfNeeded() {
-        _ = registration
+        QuranFont.registerIfNeeded()
     }
-
-    private static let registration: Void = {
-        guard let directory = Bundle.module.url(forResource: "Fonts", withExtension: nil),
-              let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        else { return }
-        for url in files where url.pathExtension == "ttf" {
-            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-        }
-    }()
 }

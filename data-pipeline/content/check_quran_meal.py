@@ -17,8 +17,6 @@ import os
 import re
 import json
 import random
-import xml.etree.ElementTree as ET
-import urllib.request
 import pymupdf
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -26,23 +24,14 @@ JSON_PATH = os.path.join(BASE_DIR, "quran_diyanet_tr.json")
 SAMPLE_PATH = os.path.join(BASE_DIR, "quran_meal_sample.txt")
 UNCERTAIN_PATH = os.path.join(BASE_DIR, "quran_meal_uncertain.txt")
 PDF_PATH = "/Users/ugurboz/Documents/ayet ve hadis/Download.pdf"
-TANZIL_XML_PATH = "/tmp/quran-data.xml"
+ARABIC_JSON_PATH = os.path.join(BASE_DIR, "quran_diyanet_ar.json")
 
 
-def load_tanzil_metadata():
-    if not os.path.exists(TANZIL_XML_PATH):
-        print("Tanzil quran-data.xml indiriliyor...")
-        url = "https://tanzil.net/res/text/metadata/quran-data.xml"
-        urllib.request.urlretrieve(url, TANZIL_XML_PATH)
-
-    tree = ET.parse(TANZIL_XML_PATH)
-    tanzil_ayas = {}
-    for s in tree.getroot().find("suras").findall("sura"):
-        tanzil_ayas[int(s.get("index"))] = {
-            "ayas": int(s.get("ayas")),
-            "tname": s.get("tname"),
-        }
-    return tanzil_ayas
+def load_ayah_counts():
+    """Sure başına ayet sayısı: Diyanet Arapça metninden (quran_diyanet_ar.json)."""
+    with open(ARABIC_JSON_PATH, encoding="utf-8") as f:
+        data = json.load(f)
+    return {s["number"]: {"ayas": len(s["verses"])} for s in data["surahs"]}
 
 
 def check_quran_meal():
@@ -61,8 +50,8 @@ def check_quran_meal():
     print(f"Toplam Dipnot Sayısı: {len(footnotes)}")
     assert len(surahs) == 114, f"HATA: Sure sayısı 114 olmalı, bulunan: {len(surahs)}"
 
-    # 2. Tanzil Ayet Sayıları Doğrulaması
-    tanzil_info = load_tanzil_metadata()
+    # 2. Ayet sayıları (Diyanet Arapça metni) doğrulaması
+    expected_info = load_ayah_counts()
     total_ayas_covered = 0
     total_records = 0
 
@@ -72,7 +61,7 @@ def check_quran_meal():
     for s in surahs:
         sno = s["number"]
         sname = s["name"]
-        expected_ayas = tanzil_info[sno]["ayas"]
+        expected_ayas = expected_info[sno]["ayas"]
 
         covered_set = set()
         for v in s["verses"]:
