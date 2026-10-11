@@ -52,16 +52,14 @@ struct SettingsView: View {
 
     private var aboutSection: some View {
         Section("Hakkında") {
-            Text(LegalFooter.text)
-            Text("Vakitler Diyanet takvimi ile iki ayrı kaynaktan karşılaştırılarak doğrulanır ve cihazda saklanır; "
-                + "internet olmadan da çalışır.")
-            Text("Kur'an Arapça metni: Tanzil Project (tanzil.net), değiştirilmeden ve atıf ile kullanılmıştır.")
+            NavigationLink("Kaynaklar ve lisanslar") { SourcesView() }
+            if let url = URL(string: "https://ugurboz.github.io/Ilham/privacy.html") {
+                Link("Gizlilik politikası", destination: url)
+            }
             if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
                 LabeledContent("Sürüm", value: version)
             }
         }
-        .font(IlhamTypography.caption)
-        .foregroundStyle(IlhamColor.secondaryText)
     }
 }
 

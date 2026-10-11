@@ -20,20 +20,24 @@ public enum NotificationSoundLibrary {
         return Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Sounds")
     }
 
-    /// Eksik ya da boyutu değişmiş dosyaları kopyalar. Her açılışta çağrılabilir (ucuzdur).
+    static let installedBuildKey = "ilham.sounds.installedBuild"
+
+    /// Sesleri her yeni sürümde bir kez kopyalar (dosya eksikse de). Her açılışta çağrılabilir.
     public static func install() {
         guard let directory = soundsDirectory else { return }
         let manager = FileManager.default
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        let files = NotificationSound.allCases.compactMap(\.fileName)
+        let allPresent = files.allSatisfy { manager.fileExists(atPath: directory.appendingPathComponent($0).path) }
+        guard !allPresent || UserDefaults.standard.string(forKey: installedBuildKey) != build else { return }
         try? manager.createDirectory(at: directory, withIntermediateDirectories: true)
         for sound in NotificationSound.allCases {
             guard let source = bundledURL(for: sound), let name = sound.fileName else { continue }
             let target = directory.appendingPathComponent(name)
-            let sourceSize = (try? manager.attributesOfItem(atPath: source.path)[.size] as? Int) ?? -1
-            let targetSize = (try? manager.attributesOfItem(atPath: target.path)[.size] as? Int) ?? -2
-            guard sourceSize != targetSize else { continue }
             try? manager.removeItem(at: target)
             try? manager.copyItem(at: source, to: target)
         }
+        UserDefaults.standard.set(build, forKey: installedBuildKey)
     }
 
     #if canImport(AVFoundation)
