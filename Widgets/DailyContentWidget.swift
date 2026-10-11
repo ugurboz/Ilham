@@ -23,6 +23,19 @@ struct DailyContentWidget: Widget {
     }
 }
 
+/// Günün hadisi: Günün Ayeti ile aynı seçim (gün başına sabit, "Favorilerimden" tercihine uyar), Arapça gösterilmez.
+struct DailyHadithWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DailyHadithWidget", provider: DailyContentProvider(kind: .hadith)) { entry in
+            DailyContentWidgetView(entry: entry)
+                .containerBackground(for: .widget) { WidgetBackground() }
+        }
+        .configurationDisplayName("Günün Hadisi")
+        .description("Her gün Sahîh-i Buhârî'den bir hadis.")
+        .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
+    }
+}
+
 struct DailyContentEntry: TimelineEntry {
     let date: Date
     let item: ContentItem?
@@ -31,11 +44,13 @@ struct DailyContentEntry: TimelineEntry {
 }
 
 struct DailyContentProvider: TimelineProvider {
-    private static let verses: [ContentItem] = ((try? ContentLibrary.bundled()) ?? ContentLibrary(version: 0, items: []))
-        .items(of: .verse)
+    private static let library = (try? ContentLibrary.bundled()) ?? ContentLibrary(version: 0, items: [])
+    var kind: ContentKind = .verse
+
+    private var items: [ContentItem] { Self.library.items(of: kind) }
 
     func placeholder(in context: Context) -> DailyContentEntry {
-        DailyContentEntry(date: .now, item: Self.verses.first)
+        DailyContentEntry(date: .now, item: items.first)
     }
 
     /// Uygulamanın App Group'a yazdığı tercih ve favoriler.
@@ -48,16 +63,16 @@ struct DailyContentProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DailyContentEntry) -> Void) {
-        completion(Self.makeEntries(now: .now).entries[0])
+        completion(Self.makeEntries(kind: kind, items: items, now: .now).entries[0])
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DailyContentEntry>) -> Void) {
-        let (entries, reloadAt) = Self.makeEntries(now: .now)
+        let (entries, reloadAt) = Self.makeEntries(kind: kind, items: items, now: .now)
         completion(Timeline(entries: entries, policy: .after(reloadAt)))
     }
 
-    /// Ayet İstanbul gece yarısında, alttaki ezan satırı her vakit sınırında değişir.
-    static func makeEntries(now: Date) -> (entries: [DailyContentEntry], reloadAt: Date) {
+    /// İçerik İstanbul gece yarısında, alttaki ezan satırı her vakit sınırında değişir.
+    static func makeEntries(kind: ContentKind, items: [ContentItem], now: Date) -> (entries: [DailyContentEntry], reloadAt: Date) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = PrayerSchedule.turkeyTimeZone
         let today = calendar.startOfDay(for: now)
@@ -72,7 +87,7 @@ struct DailyContentProvider: TimelineProvider {
         let settings = displaySettings()
         let entries = boundaries.map { date in
             let shown = DisplayedContentSelector.select(
-                kind: .verse, from: verses, favoriteIDs: settings.favoriteIDs, source: settings.source, on: date
+                kind: kind, from: items, favoriteIDs: settings.favoriteIDs, source: settings.source, on: date
             )
             return DailyContentEntry(date: date, item: shown?.item, nextPrayer: schedule?.next(after: date))
         }
@@ -89,11 +104,12 @@ struct DailyContentWidgetView: View {
         if let item = entry.item {
             VStack(alignment: .leading, spacing: 6) {
                 if family != .accessoryRectangular {
-                    Label("Günün Ayeti", systemImage: "book.closed")
+                    Label(item.kind == .verse ? "Günün Ayeti" : "Günün Hadisi",
+                          systemImage: item.kind == .verse ? "book.closed" : "text.quote")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(WidgetPalette.accent(colorScheme))
                 }
-                if family == .systemLarge, let arabic = item.arabic {
+                if family == .systemLarge, item.kind == .verse, let arabic = item.arabic {
                     Text(arabic)
                         .font(.custom(QuranFont.name, size: 20, relativeTo: .title3))
                         .foregroundStyle(WidgetPalette.arabic(colorScheme))

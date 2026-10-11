@@ -221,7 +221,7 @@ struct EzanCaption: View {
     }
 }
 
-private struct MessageView: View {
+struct MessageView: View {
     let symbol: String
     let text: String
 
@@ -251,6 +251,17 @@ enum WidgetPalette {
     static func secondary(_ scheme: ColorScheme) -> Color {
         guard scheme == .dark else { return .secondary }
         return isCharcoal ? rgb(0xA3A7AF) : rgb(0xA9B4C2)
+    }
+
+    /// Vurgu dolgulu kutucuğun üstündeki yazı (koyuda altın üstünde koyu zemin rengi).
+    static func onAccent(_ scheme: ColorScheme) -> Color {
+        guard scheme == .dark else { return .white }
+        return isCharcoal ? rgb(0x17181B) : rgb(0x0E1A2B)
+    }
+
+    /// Vurgusuz kutucuk zemini.
+    static func tile(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.05)
     }
 
     static func arabic(_ scheme: ColorScheme) -> Color {

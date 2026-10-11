@@ -5,6 +5,10 @@ import WidgetKit
 struct IlhamWidgetsBundle: WidgetBundle {
     var body: some Widget {
         NextPrayerWidget()
+        TodayTimesWidget()
+        ImsakIftarWidget()
         DailyContentWidget()
+        VerseAndPrayerWidget()
+        DailyHadithWidget()
     }
 }
