@@ -112,7 +112,7 @@ struct DailyContentWidgetView: View {
                         .foregroundStyle(WidgetPalette.secondary(colorScheme))
                     Spacer(minLength: 8)
                     if family != .accessoryRectangular, let next = entry.nextPrayer {
-                        EzanCaption(moment: next)
+                        EzanCaption(moment: next, prominent: true)
                     }
                 }
             }
