@@ -18,7 +18,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ['data-pipeline/config.json', 'data-pipeline/religious-days-overrides.json']
+    paths: ['data-pipeline/config.json', 'data-pipeline/religious-days-overrides.json', 'data-pipeline/site/**']
   pull_request:
     paths: ['data-pipeline/**', '.github/workflows/data-sync.yml']
 
