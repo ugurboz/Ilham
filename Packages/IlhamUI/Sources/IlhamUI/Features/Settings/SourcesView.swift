@@ -13,8 +13,8 @@ struct SourcesView: View {
                     Text("Namaz vakitleri")
                 }
                 Section {
-                    source("Arapça metin", "Tanzil Project, Uthmani v1.1 · CC BY 3.0. Metin değiştirilmeden kullanılmıştır.")
-                    link("tanzil.net", "https://tanzil.net")
+                    // Tanzil kullanım şartı: kaynak açıkça belirtilmeli ve tanzil.net'e bağlantı verilmeli.
+                    link("Arapça metin: Tanzil Project", "https://tanzil.net")
                     source("Türkçe meal", "Kur'an-ı Kerim Meâli, Diyanet İşleri Başkanlığı Yayınları · © Diyanet İşleri Başkanlığı")
                     source("Sûre adları", "Vikipedi, \"Sureler listesi\" · CC BY-SA 4.0")
                     link("Vikipedi sayfası", "https://tr.wikipedia.org/w/index.php?title=Sureler_listesi&oldid=37447386")
