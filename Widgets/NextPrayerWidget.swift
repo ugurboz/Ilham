@@ -194,17 +194,30 @@ private struct CircularView: View {
 }
 
 /// Alt satır: "Öğle ezanı 12:58" — saat Diyanet tablosundaki yerel saattir.
+/// `prominent`: vaktin asıl bilgi olmadığı widget'larda (Günün Ayeti) gözden kaçmasın diye vurgu renginde, kalın.
 struct EzanCaption: View {
+    @Environment(\.colorScheme) private var colorScheme
     let moment: PrayerMoment
     var district: String?
+    var prominent = false
 
     var body: some View {
-        Text(district.map { "\(moment.ezanCaption) · \($0)" } ?? moment.ezanCaption)
-            .font(.caption2)
-            .foregroundStyle(.secondary)
+        let text = Text(district.map { "\(moment.ezanCaption) · \($0)" } ?? moment.ezanCaption)
             .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+        Group {
+            if prominent {
+                Label { text } icon: { Image(systemName: "bell.fill").imageScale(.small) }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(WidgetPalette.accent(colorScheme))
+                    .widgetAccentable()
+            } else {
+                text
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
 }
 
