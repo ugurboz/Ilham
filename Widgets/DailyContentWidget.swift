@@ -7,6 +7,11 @@ import WidgetKit
 /// Günün ayeti. Veri pakete gömülüdür; ağ gerekmez, gece yarısı değişir.
 /// Uygulamadaki gösterim tercihi "Favorilerimden" ise favori ayetlerden seçer (favori ayet yoksa günün ayeti).
 struct DailyContentWidget: Widget {
+    /// Ayetin Arapçası Diyanet'in mushaf yazı tipiyle gösterilir (widget süreci kendi kaydını yapar).
+    init() {
+        QuranFont.registerIfNeeded()
+    }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "DailyContentWidget", provider: DailyContentProvider()) { entry in
             DailyContentWidgetView(entry: entry)
@@ -90,7 +95,7 @@ struct DailyContentWidgetView: View {
                 }
                 if family == .systemLarge, let arabic = item.arabic {
                     Text(arabic)
-                        .font(.system(.title3, design: .serif))
+                        .font(.custom(QuranFont.name, size: 20, relativeTo: .title3))
                         .foregroundStyle(WidgetPalette.arabic(colorScheme))
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: .infinity, alignment: .trailing)
