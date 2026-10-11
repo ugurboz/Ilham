@@ -15,6 +15,8 @@ struct IlhamApp: App {
         model.contentItems = (try? ContentLibrary.bundled().items) ?? []
         _model = State(initialValue: model)
         notificationHandler = NotificationActionHandler(model: model)
+        NotificationSoundLibrary.install()
+        model.startConnectivityMonitoring()
     }
 
     var body: some Scene {

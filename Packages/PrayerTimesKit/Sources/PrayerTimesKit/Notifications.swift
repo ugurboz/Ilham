@@ -15,15 +15,47 @@ extension Prayer {
     }
 }
 
-/// Bildirim sesi. iOS yerel bildirimlerinde özel ses dosyası olmadan sistem sesi ya da sessiz seçilebilir.
+/// Bildirim sesi. Uygulamaya ait sesler `Library/Sounds` altına kopyalanır (bkz. `NotificationSoundLibrary`).
+///
+/// iOS'ta bildirim titreşimi yalnızca sesi olan bildirimde çalar; telefon sessize alınmışsa da (Ayarlar > Sesler ve
+/// Dokunuş > "Sessiz modda dokunuş" açıkken) titreşir. `vibrate` bu yüzden duyulmayan bir ses dosyası kullanır.
 public enum NotificationSound: String, Codable, CaseIterable, Sendable {
-    case standard, silent
+    case standard, zil, esinti, damla, kristal, vibrate, silent
 
     public var displayName: String {
         switch self {
-        case .standard: "Standart ses"
-        case .silent: "Sessiz"
+        case .standard: "iPhone varsayılanı"
+        case .zil: "Zil"
+        case .esinti: "Esinti"
+        case .damla: "Damla"
+        case .kristal: "Kristal"
+        case .vibrate: "Yalnızca titreşim"
+        case .silent: "Sessiz (titreşim de yok)"
         }
+    }
+
+    /// Kısa özet (Ayarlar listesindeki satır).
+    public var shortName: String {
+        switch self {
+        case .vibrate: "Titreşim"
+        case .silent: "Sessiz"
+        default: displayName
+        }
+    }
+
+    /// `Library/Sounds` altındaki dosya adı; `nil` ise sistem sesi ya da sessiz.
+    public var fileName: String? {
+        switch self {
+        case .standard, .silent: nil
+        case .vibrate: "ilham-titresim.caf"
+        default: "ilham-\(rawValue).caf"
+        }
+    }
+
+    /// Bilinmeyen (ileride eklenmiş) bir değer okunursa varsayılan sese düşülür; ayar dosyası kaybolmaz.
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = NotificationSound(rawValue: raw) ?? .standard
     }
 }
 
@@ -122,19 +154,22 @@ public struct PlannedNotification: Sendable, Equatable {
     public let fireDate: Date
     public let title: String
     public let body: String
-    public let isSilent: Bool
+    public let sound: NotificationSound
+    /// Vakit bildirimleri "zamana duyarlı"dır: Odak modlarında da gelir.
+    public let isTimeSensitive: Bool
     /// Bildirim üzerindeki butonlar (`NotificationPlanner.prayerCategory` vb.); `nil` ise buton yok.
     public let categoryIdentifier: String?
     /// Butona basılınca hangi vaktin hangi gün işaretleneceği ("prayer", "day").
     public let userInfo: [String: String]
 
-    public init(identifier: String, fireDate: Date, title: String, body: String, isSilent: Bool = false,
-                categoryIdentifier: String? = nil, userInfo: [String: String] = [:]) {
+    public init(identifier: String, fireDate: Date, title: String, body: String, sound: NotificationSound = .standard,
+                isTimeSensitive: Bool = false, categoryIdentifier: String? = nil, userInfo: [String: String] = [:]) {
         self.identifier = identifier
         self.fireDate = fireDate
         self.title = title
         self.body = body
-        self.isSilent = isSilent
+        self.sound = sound
+        self.isTimeSensitive = isTimeSensitive
         self.categoryIdentifier = categoryIdentifier
         self.userInfo = userInfo
     }
@@ -205,7 +240,8 @@ public enum NotificationPlanner {
                 fireDate: moment.date,
                 title: name,
                 body: body,
-                isSilent: setting.sound == .silent,
+                sound: setting.sound,
+                isTimeSensitive: true,
                 categoryIdentifier: moment.prayer == .gunes ? nil : (offersKazaAction ? prayerWithKazaCategory : prayerCategory),
                 userInfo: moment.prayer == .gunes ? [:] : [prayerInfoKey: moment.prayer.rawValue, dayInfoKey: dayKey(for: moment.date)]
             ))
@@ -248,7 +284,7 @@ extension NotificationPlanner {
             fireDate: fireDate,
             title: "\(name) vaktine \(minutes) dakika",
             body: "\(districtName) için \(name.lowercased(with: Locale(identifier: "tr_TR"))) vakti \(moment.localTime)'de giriyor.",
-            isSilent: setting.sound == .silent
+            sound: setting.sound
         )
     }
 }
@@ -300,7 +336,10 @@ public struct NotificationScheduler: Sendable {
             let content = UNMutableNotificationContent()
             content.title = notification.title
             content.body = notification.body
-            content.sound = notification.isSilent ? nil : .default
+            content.sound = Self.content(for: notification.sound)
+            #if os(iOS)
+            if notification.isTimeSensitive { content.interruptionLevel = .timeSensitive }
+            #endif
             if let category = notification.categoryIdentifier { content.categoryIdentifier = category }
             content.userInfo = notification.userInfo
             var components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: notification.fireDate)
@@ -308,6 +347,14 @@ public struct NotificationScheduler: Sendable {
             components.timeZone = calendar.timeZone
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             try await center.add(UNNotificationRequest(identifier: notification.identifier, content: content, trigger: trigger))
+        }
+    }
+
+    static func content(for sound: NotificationSound) -> UNNotificationSound? {
+        switch sound {
+        case .silent: nil
+        case .standard: .default
+        default: sound.fileName.map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
         }
     }
 

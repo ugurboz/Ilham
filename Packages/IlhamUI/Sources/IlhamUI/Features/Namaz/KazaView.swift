@@ -207,6 +207,9 @@ struct KazaSetupView: View {
     @State private var counts: [KazaState.Vakit: Int] = [:]
     @State private var fasts = 0
     @State private var missedByYear: [Int: Int] = [:]
+    @State private var isResetConfirmPresented = false
+    /// Düzenleme açıldığında ekrana konan bilgiler; bunlar değişmedikçe kayıtlı sayılar korunur.
+    @State private var loadedInput: KazaState.SetupInput?
 
     var body: some View {
         NavigationStack {
@@ -236,7 +239,7 @@ struct KazaSetupView: View {
                 } footer: {
                     Text(isFemale ? "Özel günlerin namazı kaza edilmez, orucu kaza edilir." : "Hanefî mezhebinde vitir vaciptir ve kazası gerekir.")
                 }
-                Section("Hesaplanan · düzeltebilirsiniz") {
+                Section {
                     ForEach(KazaState.Vakit.allCases.filter { includesVitir || $0 != .vitir }, id: \.self) { vakit in
                         CountField(title: vakit.title, value: binding(vakit))
                     }
@@ -246,6 +249,19 @@ struct KazaSetupView: View {
                         RamadanFastsView(years: KazaEstimator.ramadans(after: effectivePuberty, until: Date()), missedByYear: $missedByYear)
                     } label: {
                         LabeledContent("Ramazan'lara göre gir", value: missedByYear.isEmpty ? "tahmin" : "\(missedByYear.values.reduce(0, +)) gün")
+                    }
+                } header: {
+                    Text("Hesaplanan · düzeltebilirsiniz")
+                } footer: {
+                    if model.state.isSetUp, completedTotal > 0 {
+                        Text("Şimdiye kadar kıldığınız \(completedTotal) kaza, tarihleri değiştirdiğinizde hesaptan düşülür.")
+                    }
+                }
+                if model.state.isSetUp {
+                    Section {
+                        Button("Kaza takibini sıfırla", role: .destructive) { isResetConfirmPresented = true }
+                    } footer: {
+                        Text("Bütün sayılar, girdiğiniz tarihler ve geçmiş silinir; baştan hesaplayabilirsiniz.")
                     }
                 }
             }
@@ -258,10 +274,19 @@ struct KazaSetupView: View {
                     Button("Kaydet") {
                         var final = counts
                         if !includesVitir { final[.vitir] = nil }
-                        model.setUp(perVakit: final, fasts: fasts, missedFastsByYear: missedByYear)
+                        model.setUp(perVakit: final, fasts: fasts, missedFastsByYear: missedByYear, input: currentInput)
                         dismiss()
                     }
                 }
+            }
+            .confirmationDialog("Kaza takibi sıfırlansın mı?", isPresented: $isResetConfirmPresented,
+                                titleVisibility: .visible) {
+                Button("Sıfırla", role: .destructive) {
+                    model.reset()
+                    dismiss()
+                }
+            } message: {
+                Text("Bu işlem geri alınamaz.")
             }
             .onAppear(perform: load)
             .onChange(of: [birth, puberty, start]) { recalculate() }
@@ -289,24 +314,55 @@ struct KazaSetupView: View {
         Binding(get: { counts[vakit] ?? 0 }, set: { counts[vakit] = max(0, $0) })
     }
 
-    private func load() {
-        if model.state.isSetUp {
-            counts = model.state.remaining
-            fasts = model.state.remainingFasts
-            missedByYear = model.state.missedFastsByYear
-            includesVitir = model.state.remaining[.vitir] != nil
-        } else {
-            recalculate()
-        }
+    private var currentInput: KazaState.SetupInput {
+        KazaState.SetupInput(birth: birth, customPuberty: customPuberty ? effectivePuberty : nil, start: start,
+                             isFemale: isFemale, periodDaysPerMonth: periodDays, includesVitir: includesVitir)
     }
 
+    private var completedTotal: Int {
+        model.state.completed.values.reduce(0, +) + model.state.completedFasts
+    }
+
+    private func load() {
+        guard model.state.isSetUp else { return recalculate() }
+        var input = model.state.setupInput ?? currentInput
+        if model.state.setupInput == nil { input.includesVitir = model.state.remaining[.vitir] != nil }
+        birth = input.birth
+        customPuberty = input.customPuberty != nil
+        if let custom = input.customPuberty { puberty = custom }
+        start = input.start
+        isFemale = input.isFemale
+        periodDays = input.periodDaysPerMonth
+        includesVitir = input.includesVitir
+        loadedInput = input
+        restoreSaved()
+    }
+
+    private func restoreSaved() {
+        counts = model.state.remaining
+        fasts = model.state.remainingFasts
+        missedByYear = model.state.missedFastsByYear
+    }
+
+    /// Bilgiler kayıtlı olanla aynıysa kayıtlı (elle düzeltilmiş olabilir) sayılar korunur. Değiştiyse yeniden
+    /// hesaplanır ve kurulumdan beri kılınan kazalar düşülür; Ramazan'da "tutamadım" denilen günler eklenir.
     private func recalculate() {
+        if model.state.isSetUp, let loadedInput, loadedInput == currentInput,
+           missedByYear == model.state.missedFastsByYear {
+            return restoreSaved()
+        }
         let result = KazaEstimator.estimate(.init(puberty: effectivePuberty, start: start, isFemale: isFemale,
                                                    periodDaysPerMonth: periodDays, includesVitir: includesVitir))
+        let done = model.state.isSetUp ? model.state.completed : [:]
         var values: [KazaState.Vakit: Int] = [:]
-        for vakit in KazaState.Vakit.allCases where includesVitir || vakit != .vitir { values[vakit] = result.perVakit }
+        for vakit in KazaState.Vakit.allCases where includesVitir || vakit != .vitir {
+            values[vakit] = max(0, result.perVakit - (done[vakit] ?? 0))
+        }
         counts = values
-        fasts = missedByYear.isEmpty ? result.fasts : missedByYear.values.reduce(0, +)
+        let owed = missedByYear.isEmpty ? result.fasts : missedByYear.values.reduce(0, +)
+        let fastsDone = model.state.isSetUp ? model.state.completedFasts : 0
+        let missedSince = model.state.isSetUp ? model.state.missedRamadanDays.count : 0
+        fasts = max(0, owed + missedSince - fastsDone)
     }
 }
 

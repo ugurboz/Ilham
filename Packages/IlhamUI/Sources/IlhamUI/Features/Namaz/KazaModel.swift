@@ -65,12 +65,36 @@ public struct KazaState: VersionedStorable, Equatable {
     public var perVakitPerDay = 1
     /// Ramazan'lara göre girilen kaçırılan oruç günleri (hicri yıl → gün). Boşsa oruç sayısı tahmindir.
     public var missedFastsByYear: [Int: Int] = [:]
+    /// Kurulumda girilen bilgiler; "Düzenle" açıldığında aynı tarihler görünsün, hesap varsayılanlardan yapılmasın.
+    public var setupInput: SetupInput?
+    /// Kurulumdan beri kılınan kazalar (toplam). Tarihler değiştirilip yeniden hesaplanınca kalan = hesap − kılınan.
+    public var completed: [Vakit: Int] = [:]
+    public var completedFasts = 0
+
+    public struct SetupInput: Codable, Equatable, Sendable {
+        public var birth: Date
+        public var customPuberty: Date?
+        public var start: Date
+        public var isFemale: Bool
+        public var periodDaysPerMonth: Int
+        public var includesVitir: Bool
+
+        public init(birth: Date, customPuberty: Date?, start: Date, isFemale: Bool, periodDaysPerMonth: Int,
+                    includesVitir: Bool) {
+            self.birth = birth
+            self.customPuberty = customPuberty
+            self.start = start
+            self.isFemale = isFemale
+            self.periodDaysPerMonth = periodDaysPerMonth
+            self.includesVitir = includesVitir
+        }
+    }
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case isSetUp, remaining, remainingFasts, prayedByDay, fastedByDay, missedRamadanDays, lastAction, lastActionAt
-        case perVakitPerDay, missedFastsByYear
+        case perVakitPerDay, missedFastsByYear, setupInput, completed, completedFasts
     }
 
     /// Sonradan eklenen alanlar eski dosyalarda yoktur; eksik alan varsayılana düşer, kayıt kaybolmaz.
@@ -86,6 +110,9 @@ public struct KazaState: VersionedStorable, Equatable {
         lastActionAt = try c.decodeIfPresent(Date.self, forKey: .lastActionAt)
         perVakitPerDay = try c.decodeIfPresent(Int.self, forKey: .perVakitPerDay) ?? 1
         missedFastsByYear = try c.decodeIfPresent([Int: Int].self, forKey: .missedFastsByYear) ?? [:]
+        setupInput = try c.decodeIfPresent(SetupInput.self, forKey: .setupInput)
+        completed = try c.decodeIfPresent([Vakit: Int].self, forKey: .completed) ?? [:]
+        completedFasts = try c.decodeIfPresent(Int.self, forKey: .completedFasts) ?? 0
     }
 }
 
@@ -133,9 +160,10 @@ public enum KazaEstimator {
         let days = max(0, Int((input.start.timeIntervalSince(input.puberty) / 86_400).rounded()))
         // Kadınlar hayız günlerinin namazını kaza etmez (ayda ortalama gün × ay sayısı).
         let periodDays = input.isFemale ? Int((Double(days) / 30.44 * Double(min(max(input.periodDaysPerMonth, 0), 15))).rounded()) : 0
-        // Her Ramazan yaklaşık 30 gün; hicri yıl ≈ 354,37 gün. Hayız günlerinin orucu kaza edilir, düşülmez.
-        let ramadans = Int((Double(days) / 354.37).rounded(.down))
-        return Result(perVakit: max(0, days - periodDays), fasts: ramadans * 30)
+        // Buluğdan namaza başlanan güne kadar tamamlanan Ramazanların gün sayısı (29 ya da 30).
+        // Hayız günlerinin orucu kaza edilir, düşülmez.
+        let fasts = ramadans(after: input.puberty, until: input.start).reduce(0) { $0 + $1.days }
+        return Result(perVakit: max(0, days - periodDays), fasts: fasts)
     }
 
     public struct RamadanYear: Hashable, Sendable {
@@ -143,6 +171,8 @@ public enum KazaEstimator {
         public let hijriYear: Int
         /// Ramazan'ın başladığı miladi gün (Ümmü'l-Kurâ takvimine göre; Diyanet ilanıyla ±1 gün farklı olabilir).
         public let start: Date
+        /// Ramazan'ın gün sayısı (29 ya da 30).
+        public var days: Int = 30
     }
 
     /// Buluğ tarihinden sonra başlayıp bugüne kadar tamamlanmış Ramazanlar, eskiden yeniye.
@@ -155,7 +185,8 @@ public enum KazaEstimator {
             guard let start = hijri.date(from: DateComponents(year: year, month: 9, day: 1)),
                   let end = hijri.date(from: DateComponents(year: year, month: 10, day: 1)),
                   start >= puberty, end <= now else { return nil }
-            return RamadanYear(hijriYear: year, start: start)
+            let days = Int((end.timeIntervalSince(start) / 86_400).rounded())
+            return RamadanYear(hijriYear: year, start: start, days: min(max(days, 29), 30))
         }
     }
 
@@ -181,6 +212,8 @@ public final class KazaModel {
         state = store.load(KazaState.self, from: KazaState.fileName) ?? KazaState()
     }
 
+    var storeForTests: AppGroupStore { store }
+
     private var todayKey: String { DailyGoalModel.key(for: now()) }
 
     public var totalRemaining: Int { state.remaining.values.reduce(0, +) }
@@ -195,13 +228,23 @@ public final class KazaModel {
         return Calendar(identifier: .gregorian).date(byAdding: .day, value: days, to: now())
     }
 
-    public func setUp(perVakit: [KazaState.Vakit: Int], fasts: Int, missedFastsByYear: [Int: Int]? = nil) {
+    /// Kalan sayıları kaydeder. `input` verilirse kurulum bilgileri de saklanır (sonraki düzenlemede geri yüklenir).
+    public func setUp(perVakit: [KazaState.Vakit: Int], fasts: Int, missedFastsByYear: [Int: Int]? = nil,
+                      input: KazaState.SetupInput? = nil) {
         update { state in
-            state.remaining = perVakit.filter { $0.value > 0 }
+            // Sıfır girilen vakit de saklanır: satırı görünür kalır, vitirin takip edildiği anlaşılır.
+            state.remaining = perVakit.mapValues { max(0, $0) }
             state.remainingFasts = max(0, fasts)
             if let missedFastsByYear { state.missedFastsByYear = missedFastsByYear.filter { $0.value > 0 } }
+            if let input { state.setupInput = input }
             state.isSetUp = true
         }
+        onSetUp()
+    }
+
+    /// Kaza takibini tamamen siler; ekran "Başla" haline döner. Geri alınamaz.
+    public func reset() {
+        update { $0 = KazaState() }
         onSetUp()
     }
 
@@ -210,6 +253,7 @@ public final class KazaModel {
         let key = todayKey
         update { state in
             state.remaining[vakit, default: 0] -= 1
+            state.completed[vakit, default: 0] += 1
             state.prayedByDay[key, default: [:]][vakit, default: 0] += 1
             state.lastAction = .prayed(vakit)
         }
@@ -220,6 +264,7 @@ public final class KazaModel {
         let key = todayKey
         update { state in
             state.remainingFasts -= 1
+            state.completedFasts += 1
             state.fastedByDay[key, default: 0] += 1
             state.lastAction = .fasted
         }
@@ -243,9 +288,11 @@ public final class KazaModel {
             switch action {
             case let .prayed(vakit):
                 state.remaining[vakit, default: 0] += 1
+                state.completed[vakit] = max(0, (state.completed[vakit] ?? 0) - 1)
                 if let count = state.prayedByDay[key]?[vakit], count > 0 { state.prayedByDay[key]?[vakit] = count - 1 }
             case .fasted:
                 state.remainingFasts += 1
+                state.completedFasts = max(0, state.completedFasts - 1)
                 if let count = state.fastedByDay[key], count > 0 { state.fastedByDay[key] = count - 1 }
             case .missedFast:
                 state.remainingFasts = max(0, state.remainingFasts - 1)

@@ -50,7 +50,7 @@ struct DailyGoalTests {
         #expect(open.count == 7)
         let done = AppModel.dailyGoalReminders(now: now, todayComplete: true)
         #expect(done.first?.fireDate == at("2026-10-10", "21:00"))
-        #expect(!done.contains { !$0.isSilent })
+        #expect(!done.contains { $0.sound != .silent })
     }
 
     @Test func completingGoalRemovesTodaysReminderFromQueue() async {

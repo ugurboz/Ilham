@@ -52,7 +52,7 @@ struct NotificationSettingsSection: View {
     private func summary(for prayer: Prayer) -> String {
         let setting = model.notificationSetting(for: prayer)
         guard setting.isEnabled else { return "Kapalı" }
-        var parts = [setting.sound == .silent ? "Sessiz" : "Açık"]
+        var parts = [setting.sound == .standard ? "Açık" : setting.sound.shortName]
         if let minutes = setting.reminderMinutes { parts.append("\(minutes) dk önce") }
         return parts.joined(separator: " · ")
     }
@@ -102,10 +102,27 @@ struct PrayerNotificationDetailView: View {
                 Section {
                     Picker("Ses", selection: Binding(
                         get: { setting.sound },
-                        set: { value in Task { await model.setNotificationSound(value, for: prayer) } }
+                        set: { value in
+                            NotificationSoundLibrary.preview(value)
+                            Task { await model.setNotificationSound(value, for: prayer) }
+                        }
                     )) {
                         ForEach(NotificationSound.allCases, id: \.self) { Text($0.displayName).tag($0) }
                     }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                    Button("Bu sesi tüm vakitlere uygula") {
+                        Task { await model.setNotificationSoundForAll(setting.sound) }
+                    }
+                } header: {
+                    Text("Ses")
+                } footer: {
+                    Text("Seçtiğiniz ses bir kez çalınır. Telefon sessizdeyken titreşim için iPhone Ayarlar > Sesler ve "
+                        + "Dokunuş bölümünde sessiz modda dokunuşun açık olması gerekir. Vakit bildirimleri Odak "
+                        + "modlarında da gelir.")
+                }
+                .disabled(!setting.isEnabled)
+                Section {
                     Picker("Vakitten önce", selection: Binding(
                         get: { setting.reminderMinutes },
                         set: { value in Task { await model.setReminderMinutes(value, for: prayer) } }

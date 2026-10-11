@@ -97,7 +97,7 @@ extension AppModel {
                 fireDate: fire,
                 title: "Günün ayeti ve hadisi",
                 body: "Bugünün ayeti ve hadisi seni bekliyor. Okuyup işaretleyince serin devam eder.",
-                isSilent: true
+                sound: .silent
             )
         }
     }
@@ -143,6 +143,13 @@ extension AppModel {
     public func setNotificationSound(_ sound: NotificationSound, for prayer: Prayer) async {
         var preferences = notificationPreferences
         preferences.update(prayer) { $0.sound = sound }
+        updatePreferences(preferences)
+        await rescheduleNotifications()
+    }
+
+    public func setNotificationSoundForAll(_ sound: NotificationSound) async {
+        var preferences = notificationPreferences
+        for prayer in Prayer.allCases { preferences.update(prayer) { $0.sound = sound } }
         updatePreferences(preferences)
         await rescheduleNotifications()
     }

@@ -19,7 +19,11 @@ struct KazaTests {
         let result = KazaEstimator.estimate(.init(puberty: at("2016-01-01"), start: at("2026-01-01"), isFemale: false,
                                                   periodDaysPerMonth: 6, includesVitir: true))
         #expect(result.perVakit == 3653)          // 10 yıl, 3 artık gün
-        #expect(result.fasts == 10 * 30)          // 3653 / 354,37 ≈ 10 Ramazan
+        // 1437–1446 arası 10 Ramazan; her biri 29 ya da 30 gün.
+        let ramadans = KazaEstimator.ramadans(after: at("2016-01-01"), until: at("2026-01-01"))
+        #expect(ramadans.map(\.hijriYear) == Array(1437...1446))
+        #expect(result.fasts == ramadans.reduce(0) { $0 + $1.days })
+        #expect((290...300).contains(result.fasts))
     }
 
     @Test func periodDaysReducePrayersButNotFasts() {
@@ -95,6 +99,47 @@ struct KazaTests {
         #expect(years == Array(1440...1447))
         #expect(KazaEstimator.ramadans(after: at("2019-05-20"), until: at("2026-10-09")).first?.hijriYear == 1441)
         #expect(KazaEstimator.ramadans(after: at("2026-10-09"), until: at("2026-10-09")).isEmpty)
+    }
+
+    @Test func fastsStopAtTheDayPrayingStarted() {
+        // Namaza Ramazan'dan önce başlayan, o Ramazan'ın orucunu borçlanmaz.
+        let result = KazaEstimator.estimate(.init(puberty: at("2024-01-01"), start: at("2025-01-01"), isFemale: false,
+                                                  periodDaysPerMonth: 0, includesVitir: true))
+        #expect((29...30).contains(result.fasts)) // yalnızca 1445 (Mart 2024)
+    }
+
+    @Test func resetClearsEverything() {
+        let model = makeModel(now: at("2026-10-09"))
+        var notified = 0
+        model.onSetUp = { notified += 1 }
+        model.setUp(perVakit: [.sabah: 10], fasts: 3)
+        model.pray(.sabah)
+        model.reset()
+        #expect(model.state == KazaState())
+        #expect(!model.state.isSetUp && model.totalRemaining == 0)
+        #expect(notified == 2)
+        // Diskten yeniden okununca da sıfırdır.
+        let day = at("2026-10-09")
+        let reloaded = KazaModel(store: model.storeForTests, now: { day })
+        #expect(!reloaded.state.isSetUp)
+    }
+
+    @Test func setupInputAndCompletedCountsAreKept() {
+        let model = makeModel(now: at("2026-10-09"))
+        let input = KazaState.SetupInput(birth: at("2000-01-01"), customPuberty: nil, start: at("2026-01-01"),
+                                         isFemale: false, periodDaysPerMonth: 6, includesVitir: false)
+        model.setUp(perVakit: [.sabah: 10, .ogle: 0], fasts: 2, input: input)
+        #expect(model.state.setupInput == input)
+        #expect(model.state.remaining[.ogle] == 0) // sıfır girilen vakit de saklanır
+        model.pray(.sabah)
+        model.pray(.sabah)
+        model.fasted()
+        model.undo()
+        #expect(model.state.completed[.sabah] == 2)
+        #expect(model.state.completedFasts == 0)
+        // Düzenleyip yalnızca sayıları kaydetmek kurulum bilgilerini silmez.
+        model.setUp(perVakit: [.sabah: 5], fasts: 1)
+        #expect(model.state.setupInput == input && model.state.completed[.sabah] == 2)
     }
 
     @Test func perYearFastsAreSavedAndOldFilesStillLoad() throws {

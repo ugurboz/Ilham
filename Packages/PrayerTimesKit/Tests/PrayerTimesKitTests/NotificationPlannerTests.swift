@@ -58,8 +58,17 @@ private let start: Date = {
     #expect(plan.map(\.title) == ["Akşam vaktine 15 dakika", "Akşam", "Vakit bildirimleri duraklayacak"])
     #expect(plan[0].body == "İstanbul için akşam vakti 18:42'de giriyor.")
     #expect(plan[1].fireDate.timeIntervalSince(plan[0].fireDate) == 15 * 60)
-    #expect(plan[0].isSilent && plan[1].isSilent)
-    #expect(!plan[2].isSilent)
+    #expect(plan[0].sound == .silent && plan[1].sound == .silent)
+    #expect(plan[2].sound == .standard)
+    #expect(!plan[0].isTimeSensitive && plan[1].isTimeSensitive) // yalnızca vakit bildirimi
+}
+
+@Test func soundFilesAndUnknownValues() throws {
+    #expect(NotificationSound.standard.fileName == nil && NotificationSound.silent.fileName == nil)
+    #expect(NotificationSound.zil.fileName == "ilham-zil.caf")
+    #expect(NotificationSound.vibrate.fileName == "ilham-titresim.caf")
+    let decoded = try JSONDecoder().decode([NotificationSound].self, from: Data(#"["damla","ezan-yeni"]"#.utf8))
+    #expect(decoded == [.damla, .standard])
 }
 
 @Test func remindersNeverExceedSystemLimit() {
