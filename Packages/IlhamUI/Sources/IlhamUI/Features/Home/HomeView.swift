@@ -16,7 +16,6 @@ struct HomeView: View {
                     VStack(spacing: 18) {
                         CalligraphyHeader()
                         header(now: context.date)
-                        banners
                         content(now: context.date)
                         LegalFooter()
                     }
@@ -69,22 +68,6 @@ struct HomeView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private var banners: some View {
-        if let message = model.refreshErrorMessage {
-            StatusBanner(kind: .info, title: "Güncellenemedi", message: message)
-        }
-        if case let .ready(_, _, daysLeft) = model.displayState, model.isDataStale {
-            StatusBanner(
-                kind: .warning,
-                title: "Vakit verisi azalıyor",
-                message: daysLeft > 0
-                    ? "Kayıtlı vakitler \(daysLeft) gün sonra bitiyor. Güncellemek için internete bağlanın."
-                    : "Kayıtlı vakitler bugün bitiyor. Güncellemek için internete bağlanın."
-            )
-        }
     }
 
     @ViewBuilder

@@ -1,7 +1,7 @@
 import ContentKit
 import SwiftUI
 
-/// Kartın metin gövdesi: Arapça (yalnızca ayetlerde, sağdan sola), Türkçe, kaynak ve atıf.
+/// Kartın metin gövdesi: Arapça (yalnızca ayetlerde, sağdan sola), Türkçe, kaynak ve (hadislerde) atıf.
 struct ContentTextBlock: View {
     let item: ContentItem
 
@@ -26,9 +26,12 @@ struct ContentTextBlock: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.reference).font(IlhamTypography.bodyEmphasis)
-                Text(item.attribution)
-                    .font(IlhamTypography.caption)
-                    .foregroundStyle(IlhamColor.secondaryText)
+                // Ayetlerin kaynak ve lisans atfı Ayarlar > Kaynaklar ve lisanslar ekranındadır.
+                if item.kind != .verse {
+                    Text(item.attribution)
+                        .font(IlhamTypography.caption)
+                        .foregroundStyle(IlhamColor.secondaryText)
+                }
             }
         }
     }

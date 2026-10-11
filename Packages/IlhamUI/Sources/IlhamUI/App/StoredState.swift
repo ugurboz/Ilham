@@ -33,6 +33,48 @@ public enum AppTheme: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/// Ana ekrandaki uygulama simgesi. Simgeler App/Resources/Assets.xcassets içindedir.
+public enum AppIconChoice: String, Codable, CaseIterable, Sendable {
+    case standard, navy, charcoal, matchTheme
+
+    public var title: String {
+        switch self {
+        case .standard: "Yeşil"
+        case .navy: "Lacivert"
+        case .charcoal: "Antrasit"
+        case .matchTheme: "Temayla eşleşsin"
+        }
+    }
+
+    /// `UIApplication.setAlternateIconName` adı; `nil` ana simgedir.
+    public var alternateIconName: String? {
+        switch self {
+        case .navy: "AppIcon-Navy"
+        case .charcoal: "AppIcon-Charcoal"
+        case .standard, .matchTheme: nil
+        }
+    }
+
+    /// Ayarlar'da gösterilen küçük görsel (uygulama hedefinin asset kataloğunda).
+    public var previewImageName: String {
+        switch self {
+        case .standard, .matchTheme: "IconPreview-Standard"
+        case .navy: "IconPreview-Navy"
+        case .charcoal: "IconPreview-Charcoal"
+        }
+    }
+
+    /// Gerçekte kullanılacak simge. "Temayla eşleşsin": Açık temada yeşil, Koyu temada seçili koyu renk. Sistem
+    /// temasında ana simge kalır; onun koyu ve renklendirilmiş halleri iPhone'un ana ekran ayarını zaten izler.
+    public func resolved(theme: AppTheme, palette: DarkPalette) -> AppIconChoice {
+        guard self == .matchTheme else { return self }
+        switch theme {
+        case .system, .light: return .standard
+        case .dark: return palette == .navy ? .navy : .charcoal
+        }
+    }
+}
+
 /// Tema tercihi. App Group'ta tutulur.
 struct AppearanceState: VersionedStorable, Equatable {
     static let currentSchemaVersion = 1
@@ -41,18 +83,22 @@ struct AppearanceState: VersionedStorable, Equatable {
     var theme: AppTheme
     /// Eski dosyalarda yok; okunurken lacivert varsayılır.
     var darkPalette: DarkPalette
+    /// Eski dosyalarda yok; ana simge varsayılır (kendiliğinden simge değişip sistem uyarısı çıkmasın).
+    var icon: AppIconChoice
 
-    init(theme: AppTheme, darkPalette: DarkPalette = .navy) {
+    init(theme: AppTheme, darkPalette: DarkPalette = .navy, icon: AppIconChoice = .standard) {
         self.theme = theme
         self.darkPalette = darkPalette
+        self.icon = icon
     }
 
-    private enum CodingKeys: String, CodingKey { case theme, darkPalette }
+    private enum CodingKeys: String, CodingKey { case theme, darkPalette, icon }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         theme = try container.decode(AppTheme.self, forKey: .theme)
         darkPalette = try container.decodeIfPresent(DarkPalette.self, forKey: .darkPalette) ?? .navy
+        icon = (try? container.decodeIfPresent(AppIconChoice.self, forKey: .icon)) ?? .standard
     }
 }
 

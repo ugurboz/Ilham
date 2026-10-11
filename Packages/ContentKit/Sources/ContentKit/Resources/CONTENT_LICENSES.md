@@ -123,8 +123,8 @@ referans olarak gösterilir (ör. Âl-i İmrân 3:16-17).
 
 ## 4b. Dualar (`duas.json`)
 
-Kur'an duaları ayetlerle aynı kaynaktan (Tanzil Uthmani metni ve tr.yazir meali, aynı atıf) `build_duas.py` ile
-alınır; Peygamber'in (S) duaları `hadiths.json`'daki Buhârî kayıtlarıdır (bkz. 5. bölüm). Liste:
+Kur'an duaları ayetlerle aynı kaynaktan (Tanzil Uthmani metni ve 2026-10-09'dan beri Diyanet meali, aynı atıf)
+`build_duas.py` ile alınır; Peygamber'in (S) duaları `hadiths.json`'daki Buhârî kayıtlarıdır (bkz. 5. bölüm). Liste:
 `data-pipeline/content/dua_refs.txt`.
 
 ## 5. Hadisler (Sahîh-i Buhârî)

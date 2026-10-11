@@ -15,7 +15,7 @@ Diyanet takvimi referanslı namaz vakitleri, Kur'an meali, kaza namazı takibi, 
 İlham, namaz vakitlerini ve günlük ibadeti sade ve güvenilir biçimde bir araya getirir.
 
 • Namaz vakitleri: Diyanet İşleri Başkanlığı takvimi referans alınır; vakitler iki bağımsız kaynaktan alınıp dakikası dakikasına karşılaştırılır, uyuşmayan veri yayınlanmaz. İnternetsiz de çalışır.
-• Bildirimler: istediğiniz vakitler için hatırlatma; bildirimden doğrudan "Kıldım" ya da "Bir kaza kıldım".
+• Bildirimler: istediğiniz vakitler için hatırlatma, vakitten önce uyarı, farklı bildirim sesleri ya da yalnızca titreşim; bildirimden doğrudan "Kıldım" ya da "Bir kaza kıldım".
 • Widget'lar: kilit ekranı ve ana ekranda sıradaki vakit ve geri sayım.
 • Kur'an-ı Kerim meali: Diyanet meali, 114 sûre; kaldığın yerden devam, yer imleri, mealde arama.
 • Günün ayeti ve hadisi: Diyanet meali ve Sahîh-i Buhârî'den seçmeler.
@@ -23,6 +23,7 @@ Diyanet takvimi referanslı namaz vakitleri, Kur'an meali, kaza namazı takibi, 
 • Namaz öğren: abdest, teyemmüm ve bütün namazlar (5 vakit, vitir, cuma, bayram, cenaze, sehiv) animasyonlu figürle adım adım; okunuşlar ve anlamları, kadın ve erkek duruşları. İçerik Diyanet İslam İlmihali'ne göredir.
 • Ramazan: imsakiye, sahur ve iftar geri sayımı.
 • Kıble pusulası, tesbihat ve hedefli zikirmatik.
+• Görünüm: açık, lacivert ya da antrasit tema ve temaya uyan uygulama simgesi.
 • Hesap yok, reklam yok, takip yok.
 
 Kaynak: Diyanet İşleri Başkanlığı takvimi referans alınmıştır, resmi kurum bağlantısı yoktur.
@@ -46,7 +47,7 @@ Prayer times based on the Diyanet calendar, Quran translation, missed-prayer tra
 İlham brings prayer times and daily worship together in a simple, reliable way.
 
 • Prayer times based on the calendar of Türkiye's Presidency of Religious Affairs (Diyanet); taken from two independent sources and compared to the minute. Works offline.
-• Notifications for the prayers you choose, with "Prayed" and "Made up one qada" actions.
+• Notifications for the prayers you choose, with reminders, several sounds or vibration only, and "Prayed" / "Made up one qada" actions.
 • Lock Screen and Home Screen widgets with the next prayer and a countdown.
 • Quran: Diyanet Turkish translation, 114 surahs, resume reading, bookmarks, search.
 • Daily verse and hadith (Sahih al-Bukhari).
@@ -54,9 +55,10 @@ Prayer times based on the Diyanet calendar, Quran translation, missed-prayer tra
 • Prayer guide: ablution, tayammum and all prayers with an animated figure, recitations with meanings, men's and women's postures.
 • Ramadan imsakiye with suhoor and iftar countdown.
 • Qibla compass, tasbihat and dhikr counter.
+• Light, navy or charcoal theme with a matching app icon.
 • No account, no ads, no tracking.
 
-Not affiliated with Diyanet.
+The app is in Turkish. Not affiliated with Diyanet.
 
 **Keywords:** prayer,times,adhan,azan,salah,namaz,quran,qada,qibla,ramadan,hadith,dhikr,wudu,islam
 
@@ -69,7 +71,7 @@ Not affiliated with Diyanet.
 ## URL'ler
 
 - Gizlilik politikası: https://ugurboz.github.io/Ilham/privacy.html
-- Destek: https://github.com/ugurboz/Ilham/issues
+- Destek URL'si (App Store bir web adresi ister): https://github.com/ugurboz/Ilham/issues · e-posta: iletisim.ugurboz@gmail.com, ufukrahmangulten@gmail.com (uygulamada Ayarlar > İletişim ve destek)
 
 ## Review Notes
 
@@ -77,6 +79,9 @@ Not affiliated with Diyanet.
 - On first launch the app offers "Use my location" or "Istanbul for now". Location (When In Use) is used once to match the user's district; it is not stored or sent anywhere. Declining keeps Istanbul and the district can be changed in Settings.
 - Prayer times are bundled for Istanbul, so the app works offline immediately.
 - The Qibla screen (Namaz tab → Kıble) uses location and compass only while it is open; location updates stop when it closes.
+- The app is iPhone-only and portrait-only; its interface is in Turkish.
+- Prayer notifications are Time Sensitive so they arrive during Focus; users can pick a sound or vibration only per prayer.
+- Alternate app icons (Settings → Görünüm → Uygulama simgesi) change only when the user picks one.
 - Prayer notifications have "Kıldım" (mark as prayed) and, if qada tracking is set up, "Bir kaza kıldım" actions; they only update on-device data.
 - Widgets: long-press the Home Screen → "+" → İlham → "Sonraki Vakit" (small/medium), or add it to the Lock Screen (rectangular/inline/circular).
 - Notifications are local; enable them in Settings → Bildirimler.

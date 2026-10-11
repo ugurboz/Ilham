@@ -20,6 +20,27 @@ struct AppModelTests {
         #expect(await notifications.lastPlan?.isEmpty == false)
     }
 
+    @Test func reconnectingSyncsSilentlyOnlyWhenNeeded() async {
+        let client = FakeClient()
+        let model = makeModel(client: client, now: Date(timeIntervalSince1970: 1_791_342_000))
+        await model.connectivityRestored()
+        #expect(client.requestCount("manifest.json") == 0) // başlamadan önce bir şey yapmaz
+        await model.start()
+        let afterStart = client.requestCount("manifest.json")
+        #expect(model.refreshErrorMessage != nil)
+        // Bağlantı geldi: son deneme başarısız olduğu için uyarı göstermeden arka planda yeniden denenir.
+        await model.connectivityRestored()
+        #expect(client.requestCount("manifest.json") == afterStart + 1)
+
+        // Son yenileme başarılıysa ve veri yeterliyse bağlantı gelişi ağa gitmez.
+        let fresh = onlineClient()
+        let synced = makeModel(client: fresh)
+        await synced.start()
+        let count = fresh.requestCount("manifest.json")
+        await synced.connectivityRestored()
+        #expect(fresh.requestCount("manifest.json") == count)
+    }
+
     @Test func startRefreshesAndSchedulesWithoutSunrise() async {
         let notifications = FakeNotifications()
         let model = makeModel(notifications: notifications)

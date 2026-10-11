@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#15263D" />
+      <stop offset="100%" stop-color="#0A1422" />
+    </radialGradient>
+    
+    <linearGradient id="mihrabGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B4E80" />
+      <stop offset="100%" stop-color="#1A3253" />
+    </linearGradient>
+
+    <linearGradient id="crescentGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#D4B06A" />
+    </linearGradient>
+
+    <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D4B06A" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#D4B06A" stop-opacity="0"/>
+    </radialGradient>
+
+    <mask id="crescentMask">
+      <rect x="0" y="0" width="1024" height="1024" fill="white" />
+      <circle cx="512" cy="565" r="150" fill="black" />
+    </mask>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bgGrad)" />
+
+  <!-- Mihrab Drop Shadow -->
+  <path d="M 212 856 L 212 488 C 212 330, 390 170, 512 120 C 634 170, 812 330, 812 488 L 812 856 Z" fill="#08111D" transform="translate(0, 16)"/>
+
+  <!-- Main Mihrab -->
+  <path d="M 212 856 L 212 488 C 212 330, 390 170, 512 120 C 634 170, 812 330, 812 488 L 812 856 Z" fill="url(#mihrabGrad)" />
+
+  <!-- Inner Stroke (Open at bottom) -->
+  <path d="M 232 856 L 232 488 C 232 340, 396 186, 512 140 C 628 186, 792 340, 792 488 L 792 856" stroke="#D4B06A" stroke-width="6" fill="none" opacity="0.4" stroke-linecap="round"/>
+
+  <!-- Crescent -->
+  <circle cx="512" cy="600" r="160" fill="url(#crescentGrad)" mask="url(#crescentMask)" />
+
+  <!-- Star Glow -->
+  <circle cx="512" cy="410" r="150" fill="url(#glowGrad)" />
+
+  <!-- Star Outer -->
+  <path d="M 512 310 Q 512 410 564 410 Q 512 410 512 510 Q 512 410 460 410 Q 512 410 512 310 Z" fill="#D4B06A" opacity="0.95" />
+
+  <!-- Star Inner -->
+  <path d="M 512 340 Q 512 410 539 410 Q 512 410 512 480 Q 512 410 485 410 Q 512 410 512 340 Z" fill="#FFFFFF" />
+
+</svg>

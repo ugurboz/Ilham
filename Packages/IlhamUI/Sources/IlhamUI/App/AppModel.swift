@@ -10,7 +10,7 @@ import PrayerTimesKit
 public final class AppModel {
     /// Uygulama öne geldiğinde en az bu kadar süre geçtiyse yeniden ağdan yenilenir.
     static let activationRefreshInterval: TimeInterval = 30 * 60
-    /// Bu günden az veri kaldıysa "internete bağlanın" uyarısı gösterilir.
+    /// Bu günden az veri kaldıysa bağlantı geldiğinde hemen yenilenir (kullanıcıya uyarı gösterilmez).
     public static let staleDaysThreshold = 5
 
     public let repository: PrayerDataRepository
@@ -39,18 +39,21 @@ public final class AppModel {
     @ObservationIgnored var selectionTask: Task<DistrictSelectionOutcome, Never>?
     /// Her ilçe isteğinde artar; yalnızca en son istenen seçimin sonucu uygulanır.
     @ObservationIgnored var selectionGeneration = 0
-    @ObservationIgnored private var hasStarted = false
+    @ObservationIgnored private(set) var hasStarted = false
     @ObservationIgnored var lastRefreshAttempt: Date?
     @ObservationIgnored var lastNotificationDecision: NotificationDecision?
     /// Henüz tablosu inmemiş ilçenin adını gösterebilmek için seçilen son ilçe.
     @ObservationIgnored var lastSelectedDistrict: DistrictCatalog.District?
+    /// Bağlantı izleyicisi (bkz. `AppModel+Connectivity`); yalnızca uygulama hedefinde başlatılır.
+    @ObservationIgnored var connectivityMonitor: ConnectivityMonitor?
 
     public private(set) var displayState: PrayerDisplayState = .noData
     public private(set) var selection: DistrictSelection = .fallback
     public private(set) var districtName = "İstanbul"
     public private(set) var cityName: String?
     public private(set) var isRefreshing = false
-    /// Son yenileme hatası (engelleyici değil; önbellekteki vakitler gösterilmeye devam eder).
+    /// Son yenileme hatası. Ana ekranda gösterilmez (çevrimdışıyken kayıtlı vakitlerle sessizce devam edilir);
+    /// bağlantı gelince yeniden denemek ve ilçe değişimi gibi kullanıcının başlattığı işlemler için tutulur.
     public internal(set) var refreshErrorMessage: String?
     public internal(set) var notificationPreferences: NotificationPreferences
     public internal(set) var notificationAuthorization: NotificationAuthorization = .notDetermined
@@ -64,6 +67,10 @@ public final class AppModel {
     public internal(set) var theme: AppTheme
     /// Koyu görünümün rengi (Lacivert / Antrasit).
     public internal(set) var darkPalette: DarkPalette
+    /// Uygulama simgesi tercihi.
+    public internal(set) var appIcon: AppIconChoice
+    /// Simgeyi gerçekten değiştiren katman (uygulamada `UIApplication`; testlerde sahte).
+    @ObservationIgnored var iconSetter: any AppIconSetting = SystemAppIconSetter()
 
     var store: AppGroupStore { repository.store }
 
@@ -101,6 +108,7 @@ public final class AppModel {
         let palette = appearance?.darkPalette ?? .navy
         darkPalette = palette
         DarkPalette.current = palette
+        appIcon = appearance?.icon ?? .standard
         let onboarding = store.load(OnboardingState.self, from: OnboardingState.fileName)
         isOnboardingPresented = !(onboarding?.completed ?? false)
         reloadLocalState()
