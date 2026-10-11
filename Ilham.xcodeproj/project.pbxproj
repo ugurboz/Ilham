@@ -7,22 +7,22 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		7A1C0E5D2B9F4A6C8D3E1F21 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5D2B9F4A6C8D3E1F20 /* PrivacyInfo.xcprivacy */; };
 		162B474628266D51EAF8928F /* PrayerTimesKit in Frameworks */ = {isa = PBXBuildFile; productRef = BADD122EA82CC6F3BCAE8694 /* PrayerTimesKit */; };
 		1E3F355D8E29DA71FABC6681 /* NextPrayerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */; };
 		2BBFFFC82CA0B1A5C6F4CD45 /* CoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = 749876A1EE02F951538BDDD4 /* CoreKit */; };
 		39FF639D3511F3284AFF5939 /* ContentKit in Frameworks */ = {isa = PBXBuildFile; productRef = 097EADE2C4B60C233B48A338 /* ContentKit */; };
 		3A8F707E7D2496A8DDFA744D /* PrayerTimesKit in Frameworks */ = {isa = PBXBuildFile; productRef = B8E12A46E5FCC25E4F493E0E /* PrayerTimesKit */; };
 		3D485908AABD0BE76BE533E3 /* CoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = 00D20C64EAC8AF2B69CC1048 /* CoreKit */; };
+		5B5F7F14C9F4AC7E417ABA25 /* DailyContentWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */; };
+		6FC18D226F176DFFD54FF9DD /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */; };
+		7A1C0E5D2B9F4A6C8D3E1F21 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5D2B9F4A6C8D3E1F20 /* PrivacyInfo.xcprivacy */; };
 		970CE0267040F5DDF898DA54 /* IlhamWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B14C48DFB57F5268F2F0EE40 /* IlhamWidgetsBundle.swift */; };
+		A1C2E3F405162738495A6B7C /* PrayerTimesWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D3F4051627384950617283 /* PrayerTimesWidgets.swift */; };
 		A80E4EF3427246873C364603 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CBDA8EFDAB9AFB5B2D5BEB4F /* Assets.xcassets */; };
 		A84FEAB0C280C66FCB82EC9A /* ContentKit in Frameworks */ = {isa = PBXBuildFile; productRef = C6278FF4896A472C7180E9CA /* ContentKit */; };
 		B9F0F9F48388BC66945950AB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E696515B06C867916D089D8B /* RootView.swift */; };
 		BF3ADDE7EDB8BD9D14E784BD /* IlhamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */; };
 		CCCB3F8BD8A3F87F00E512CB /* IlhamWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F43A71A37D5A256278A982D /* IlhamWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		6FC18D226F176DFFD54FF9DD /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */; };
-		5B5F7F14C9F4AC7E417ABA25 /* DailyContentWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */; };
-		A1C2E3F405162738495A6B7C /* PrayerTimesWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D3F4051627384950617283 /* PrayerTimesWidgets.swift */; };
 		ED07718CF3F012EC1F2EB306 /* IlhamUI in Frameworks */ = {isa = PBXBuildFile; productRef = DE169883A4CEF696DABC3CA1 /* IlhamUI */; };
 /* End PBXBuildFile section */
 
@@ -51,21 +51,21 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		7A1C0E5D2B9F4A6C8D3E1F20 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IlhamApp.swift; sourceTree = "<group>"; };
-		138C35DFE8CC95A5A04C312E /* Ilham.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Ilham.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		1F43A71A37D5A256278A982D /* IlhamWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = IlhamWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		138C35DFE8CC95A5A04C312E /* Ilham.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ilham.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1F43A71A37D5A256278A982D /* IlhamWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = IlhamWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		26C2124F810EB7307C8B7D44 /* IlhamUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = IlhamUI; path = Packages/IlhamUI; sourceTree = SOURCE_ROOT; };
+		7A1C0E5D2B9F4A6C8D3E1F20 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8FAAE035E651AD2921F60D44 /* ContentKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ContentKit; path = Packages/ContentKit; sourceTree = SOURCE_ROOT; };
 		9C540FB5FEE5F0312E0F14C0 /* PrayerTimesKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PrayerTimesKit; path = Packages/PrayerTimesKit; sourceTree = SOURCE_ROOT; };
 		B14C48DFB57F5268F2F0EE40 /* IlhamWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IlhamWidgetsBundle.swift; sourceTree = "<group>"; };
+		B2D3F4051627384950617283 /* PrayerTimesWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerTimesWidgets.swift; sourceTree = "<group>"; };
 		B4AA2DA5F498F32B4A08551E /* CoreKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CoreKit; path = Packages/CoreKit; sourceTree = SOURCE_ROOT; };
 		CBDA8EFDAB9AFB5B2D5BEB4F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextPrayerWidget.swift; sourceTree = "<group>"; };
-		E696515B06C867916D089D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyContentWidget.swift; sourceTree = "<group>"; };
-		B2D3F4051627384950617283 /* PrayerTimesWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerTimesWidgets.swift; sourceTree = "<group>"; };
-		26C2124F810EB7307C8B7D44 /* IlhamUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = IlhamUI; path = Packages/IlhamUI; sourceTree = SOURCE_ROOT; };
+		DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextPrayerWidget.swift; sourceTree = "<group>"; };
+		E696515B06C867916D089D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -212,8 +212,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = EF53FF51090DE107D53690C7 /* Build configuration list for PBXProject "Ilham" */;
 			developmentRegion = tr;
@@ -243,20 +241,20 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		7A1C0E5D2B9F4A6C8D3E1F22 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7A1C0E5D2B9F4A6C8D3E1F21 /* PrivacyInfo.xcprivacy in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		5125388FF9440124DF9EDCD3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				A80E4EF3427246873C364603 /* Assets.xcassets in Resources */,
 				6FC18D226F176DFFD54FF9DD /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A1C0E5D2B9F4A6C8D3E1F22 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A1C0E5D2B9F4A6C8D3E1F21 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -297,17 +295,19 @@
 		5B3723EB1F3A35E721BB1B76 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Navy AppIcon-Charcoal";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/Ilham.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JZDSNA36C9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Ilham-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bulunduğunuz ilçenin namaz vakitlerini ve kıble yönünü göstermek için konumunuz kullanılır; saklanmaz ve paylaşılmaz.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -319,7 +319,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilham;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilhamapp;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -331,6 +331,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Config/IlhamWidgets.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JZDSNA36C9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/IlhamWidgets-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -340,7 +341,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilham.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilhamapp.widgets;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -350,17 +351,19 @@
 		A62F7D418B54A6FC3F180563 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Navy AppIcon-Charcoal";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/Ilham.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JZDSNA36C9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Ilham-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bulunduğunuz ilçenin namaz vakitlerini ve kıble yönünü göstermek için konumunuz kullanılır; saklanmaz ve paylaşılmaz.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -372,7 +375,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilham;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilhamapp;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -384,6 +387,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Config/IlhamWidgets.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JZDSNA36C9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/IlhamWidgets-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -393,7 +397,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilham.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilhamapp.widgets;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -556,6 +560,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/PrayerTimesKit;
 		};
+		311F2F8BD53B612E281B228F /* XCLocalSwiftPackageReference "Packages/IlhamUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/IlhamUI;
+		};
 		3F10AC9304EB84E03359D749 /* XCLocalSwiftPackageReference "Packages/CoreKit" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/CoreKit;
@@ -563,10 +571,6 @@
 		9F28C7D616BE64B3A5A0DFB7 /* XCLocalSwiftPackageReference "Packages/ContentKit" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/ContentKit;
-		};
-		311F2F8BD53B612E281B228F /* XCLocalSwiftPackageReference "Packages/IlhamUI" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/IlhamUI;
 		};
 /* End XCLocalSwiftPackageReference section */
 

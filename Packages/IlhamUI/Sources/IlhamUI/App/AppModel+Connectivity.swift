@@ -8,7 +8,7 @@ final class ConnectivityMonitor: @unchecked Sendable {
     #if canImport(Network)
     private let monitor = NWPathMonitor()
     #endif
-    private let queue = DispatchQueue(label: "com.ugurboz.ilham.connectivity")
+    private let queue = DispatchQueue(label: "com.ugurboz.ilhamapp.connectivity")
     /// Yalnızca `queue` üzerinde okunur/yazılır.
     private var wasConnected: Bool?
 
