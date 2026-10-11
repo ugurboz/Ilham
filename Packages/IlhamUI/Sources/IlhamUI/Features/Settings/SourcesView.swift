@@ -30,7 +30,6 @@ struct SourcesView: View {
                 }
                 Section {
                     link("Gizlilik politikası", "https://ugurboz.github.io/Ilham/privacy.html")
-                    link("Destek ve geri bildirim", "https://github.com/ugurboz/Ilham/issues")
                 }
             }
             .listRowBackground(IlhamColor.listRow)

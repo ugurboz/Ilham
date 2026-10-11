@@ -15,6 +15,7 @@ struct SettingsView: View {
                     ContentDisplaySection(model: model)
                     NotificationSettingsSection(model: model)
                     aboutSection
+                    contactSection
                 }
                 .listRowBackground(IlhamColor.listRow)
             }
@@ -59,6 +60,30 @@ struct SettingsView: View {
             if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
                 LabeledContent("Sürüm", value: version)
             }
+        }
+    }
+
+    private var contactSection: some View {
+        Section {
+            contact(name: "Uğur Boz", email: "iletisim.ugurboz@gmail.com")
+            contact(name: "Ufuk Rahman Gülten", email: "ufukrahmangulten@gmail.com")
+        } header: {
+            Text("İletişim ve destek")
+        } footer: {
+            Text("Soru, öneri ve hata bildirimleri için bize e-posta gönderebilirsiniz.")
+        }
+    }
+
+    @ViewBuilder
+    private func contact(name: String, email: String) -> some View {
+        if let url = URL(string: "mailto:\(email)") {
+            Link(destination: url) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).foregroundStyle(.primary)
+                    Text(email).font(IlhamTypography.caption)
+                }
+            }
+            .accessibilityLabel("\(name), e-posta gönder: \(email)")
         }
     }
 }
