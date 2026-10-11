@@ -21,3 +21,16 @@ import Testing
     #expect(results.first?.surah == 1)
     #expect(meal.search("al").isEmpty)
 }
+
+@Test func everyBlockCarriesItsArabicVerses() throws {
+    let meal = try QuranMeal.bundled()
+    #expect(meal.arabicSource?.contains("Diyanet") == true)
+    for surah in meal.surahs {
+        for verse in surah.verses {
+            #expect(verse.arabic?.count == verse.to - verse.from + 1, "\(surah.number):\(verse.label)")
+        }
+    }
+    let fatiha = try #require(meal.surah(1)?.block(containing: 3))
+    #expect(fatiha.arabicText?.hasSuffix("\u{FD3F}4\u{FD3E}") == true)
+    #expect(fatiha.arabicText?.contains("\u{FD3F}2\u{FD3E}") == true)
+}

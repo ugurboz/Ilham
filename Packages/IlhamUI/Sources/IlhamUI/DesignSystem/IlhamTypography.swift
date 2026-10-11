@@ -14,7 +14,7 @@ public enum IlhamTypography {
     public static let arabic = Font.custom(IlhamFonts.arabicName, size: 26, relativeTo: .title2)
     /// Okuma metinleri (meal, hadis): sistemin serif ailesi.
     public static let reading = Font.system(.title3, design: .serif)
-    /// Ana ekrandaki hat (Diyanet mushaf yazı tipi).
+    /// Ana ekrandaki hat (Aref Ruqaa).
     public static func calligraphy(size: CGFloat) -> Font {
         .custom(IlhamFonts.calligraphyName, fixedSize: size)
     }

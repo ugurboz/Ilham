@@ -24,6 +24,8 @@ Son kontrol: 2026-10-11 (ayetlerin Arapçası Diyanet'e geçti), 2026-10-08 (had
   çıkarılır, satır sonları tek boşluğa indirilir. Fatiha dışındaki surelerin numarasız besmelesi ayet sayılmaz.
 - Doğrulama (2026-10-11): sure başlıkları ve ayet numaraları 1..n kesintisiz; 6236 ayetin tamamı önceki Tanzil metniyle
   kelime sayısı bakımından aynı ayete denk gelir (tek fark Fatiha 1: Diyanet besmeleyi ﷽ tek karakteriyle yazar).
+- Kullanıldığı yerler: günün ayeti (`verses.json`), dualar (`duas.json`) ve Kur'an okuma ekranı (`quran.json`, her meal
+  bloğunun `arabic` alanı; `build_quran_bundle.py`). Okuma ekranında Türkçe / Arapça / İkisi seçilebilir.
 - Sayfada kullanım şartı yazmamaktadır; proje sahibinin kararıyla (2026-10-11) kullanılır.
 
 ### Mushaf yazı tipi — Shaikh Hamdullah Mushaf

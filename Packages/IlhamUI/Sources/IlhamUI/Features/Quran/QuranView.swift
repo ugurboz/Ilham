@@ -7,7 +7,7 @@ struct ReaderTarget: Hashable {
     var verse: Int?
 }
 
-/// "Kur'an" sekmesi: Diyanet meali; sure listesi, kaldığın yer, yer imleri ve arama.
+/// "Kur'an" sekmesi: Diyanet meali ve Arapça metni; sure listesi, kaldığın yer, yer imleri ve arama.
 struct QuranView: View {
     let model: QuranModel
     @State private var path: [ReaderTarget] = Self.initialPath
@@ -118,7 +118,7 @@ struct QuranView: View {
             }
             Section {
             } footer: {
-                Text("Meal: \(meal.source).")
+                Text("Arapça metin ve meal: Diyanet İşleri Başkanlığı.")
             }
         }
         .listRowBackground(IlhamColor.listRow)
@@ -158,7 +158,7 @@ struct SurahReaderView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 ForEach(surah.verses) { verse in
-                    VerseRow(model: model, surah: surah, verse: verse, textSize: textSize)
+                    VerseRow(model: model, surah: surah, verse: verse, textSize: textSize, mode: model.state.textMode)
                         .id(verse.from)
                 }
                 navigationFooter
@@ -167,8 +167,20 @@ struct SurahReaderView: View {
             .padding()
         }
         .scrollPosition(id: $position, anchor: .top)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Picker("Metin", selection: Binding(get: { model.state.textMode }, set: { model.setTextMode($0) })) {
+                ForEach(QuranReadingState.TextMode.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.bar)
+        }
         .ilhamScreenBackground()
         .navigationTitle("\(surah.name) sûresi")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -211,9 +223,15 @@ private struct VerseRow: View {
     let surah: QuranMeal.Surah
     let verse: QuranMeal.Verse
     let textSize: Double
+    let mode: QuranReadingState.TextMode
 
     private var isBookmarked: Bool { model.isBookmarked(surah: surah.number, verse: verse.from) }
-    private var shareText: String { "\(verse.text)\n— \(surah.name) \(surah.number):\(verse.label), Diyanet Meali" }
+    private var arabic: String? { mode.showsArabic ? verse.arabicText : nil }
+    private var showsTurkish: Bool { mode.showsTurkish || arabic == nil }
+    private var shareText: String {
+        let body = [arabic, showsTurkish ? verse.text : nil].compactMap { $0 }.joined(separator: "\n\n")
+        return "\(body)\n— \(surah.name) \(surah.number):\(verse.label), Diyanet İşleri Başkanlığı"
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -229,11 +247,27 @@ private struct VerseRow: View {
                 }
             }
             .frame(minWidth: 40)
-            Text(verse.text)
-                .font(.system(size: textSize, design: .serif))
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 10) {
+                if let arabic {
+                    Text(arabic)
+                        .font(.custom(IlhamFonts.arabicName, size: textSize * 1.45))
+                        .foregroundStyle(IlhamColor.arabicText)
+                        .lineSpacing(textSize * 0.6)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .environment(\.layoutDirection, .rightToLeft)
+                        .environment(\.locale, Locale(identifier: "ar"))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
+                if showsTurkish {
+                    Text(verse.text)
+                        .font(.system(size: textSize, design: .serif))
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
+            }
         }
         .contentShape(Rectangle())
         .contextMenu {
@@ -243,7 +277,7 @@ private struct VerseRow: View {
             ShareLink(item: shareText) { Label("Paylaş", systemImage: "square.and.arrow.up") }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(verse.label). ayet. \(verse.text)")
+        .accessibilityLabel(showsTurkish ? "\(verse.label). ayet. \(verse.text)" : "\(verse.label). ayet, Arapça metin")
         .accessibilityAction(named: isBookmarked ? "Yer imini kaldır" : "Yer imi ekle") {
             model.toggleBookmark(surah: surah.number, verse: verse.from)
         }

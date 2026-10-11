@@ -3,7 +3,7 @@ import CoreKit
 import Foundation
 import Observation
 
-/// Kur'an okuma durumu: kaldığı yer ve yer imleri. Cihazda (App Group) tutulur.
+/// Kur'an okuma durumu: kaldığı yer, yer imleri ve metin seçimi. Cihazda (App Group) tutulur.
 public struct QuranReadingState: VersionedStorable, Equatable {
     public static let currentSchemaVersion = 1
     public static let fileName = "quran-reading.json"
@@ -18,10 +18,37 @@ public struct QuranReadingState: VersionedStorable, Equatable {
         public var savedAt: Date
     }
 
+    /// Okuma ekranında gösterilecek metin.
+    public enum TextMode: String, Codable, CaseIterable, Sendable {
+        case turkish, arabic, both
+
+        public var title: String {
+            switch self {
+            case .turkish: "Türkçe"
+            case .arabic: "Arapça"
+            case .both: "İkisi"
+            }
+        }
+
+        public var showsArabic: Bool { self != .turkish }
+        public var showsTurkish: Bool { self != .arabic }
+    }
+
     public var lastRead: Position?
     public var bookmarks: [Bookmark] = []
+    public var textMode: TextMode = .turkish
 
     public init() {}
+
+    private enum CodingKeys: String, CodingKey { case lastRead, bookmarks, textMode }
+
+    /// Sonradan eklenen alanlar eski dosyalarda yoktur; varsayılana düşer, kaldığı yer ve yer imleri korunur.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        lastRead = try c.decodeIfPresent(Position.self, forKey: .lastRead)
+        bookmarks = try c.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
+        textMode = (try? c.decodeIfPresent(TextMode.self, forKey: .textMode)) ?? .turkish
+    }
 }
 
 @MainActor
@@ -74,6 +101,12 @@ public final class QuranModel {
         } else {
             state.bookmarks.insert(.init(position: position, savedAt: now()), at: 0)
         }
+        save()
+    }
+
+    public func setTextMode(_ mode: QuranReadingState.TextMode) {
+        guard state.textMode != mode else { return }
+        state.textMode = mode
         save()
     }
 

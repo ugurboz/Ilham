@@ -1,10 +1,10 @@
 import PrayerTimesKit
 import SwiftUI
 
-/// Ana ekranın üstündeki hat: Kaf 50:1 (Diyanet'in Kur'an-ı Kerim metni ve mushaf yazı tipi), altın (açıkta bronz) geçişle.
+/// Ana ekranın üstündeki hat: Kaf 50:1, Aref Ruqaa ile altın (açıkta bronz) geçişle.
 /// Süs amaçlıdır; ekran okuyucudan gizlenir.
 struct CalligraphyHeader: View {
-    static let text = "قٓ۠ وَالْقُرْاٰنِ الْمَج۪يدِۚ"
+    static let text = "قٓ ۚ وَٱلْقُرْءَانِ ٱلْمَجِيدِ"
 
     var body: some View {
         Text(Self.text)
