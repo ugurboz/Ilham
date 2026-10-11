@@ -14,10 +14,6 @@ struct SourcesView: View {
                 Section {
                     source("Arapça metin ve meal", "Diyanet İşleri Başkanlığı, Kur'an-ı Kerim ve Kur'an-ı Kerim Meâli "
                         + "· © Diyanet İşleri Başkanlığı")
-                    source("Mushaf yazı tipi", "Shaikh Hamdullah Mushaf, Muhammet Abay · Diyanet Kur'an Yolu yayınları")
-                    link("kuran.diyanet.gov.tr", "https://kuran.diyanet.gov.tr")
-                    source("Sûre adları", "Vikipedi, \"Sureler listesi\" · CC BY-SA 4.0")
-                    link("Vikipedi sayfası", "https://tr.wikipedia.org/w/index.php?title=Sureler_listesi&oldid=37447386")
                 } header: {
                     Text("Kur'an-ı Kerim")
                 }
