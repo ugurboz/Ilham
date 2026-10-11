@@ -17,8 +17,8 @@ struct ContentDisplaySection: View {
         } header: {
             Text("Ana ekranda ve widget'ta gösterilecek içerik")
         } footer: {
-            Text("\"Favorilerimden\" seçiliyken her gün favorilerinizden biri gösterilir; Günün Ayeti widget'ı "
-                + "favori ayetlerinizden seçer. Favoriniz yoksa günün içeriği gösterilir.")
+            Text("\"Favorilerimden\" seçiliyken her gün favorilerinizden biri gösterilir; widget'lar bir gün ayet, bir gün "
+                + "hadis gösterir ve favorilerinizden seçer. Favoriniz yoksa günün içeriği gösterilir.")
         }
     }
 

@@ -4,8 +4,8 @@ import PrayerTimesKit
 import SwiftUI
 import WidgetKit
 
-/// Günün ayeti. Veri pakete gömülüdür; ağ gerekmez, gece yarısı değişir.
-/// Uygulamadaki gösterim tercihi "Favorilerimden" ise favori ayetlerden seçer (favori ayet yoksa günün ayeti).
+/// Günün ayeti ya da hadisi: günler arasında ayet ve hadis dönüşümlü gelir. Veri pakete gömülüdür; ağ gerekmez,
+/// gece yarısı değişir. Uygulamadaki gösterim tercihi "Favorilerimden" ise favorilerden seçer (yoksa günün içeriği).
 struct DailyContentWidget: Widget {
     /// Ayetin Arapçası Diyanet'in mushaf yazı tipiyle gösterilir (widget süreci kendi kaydını yapar).
     init() {
@@ -17,21 +17,8 @@ struct DailyContentWidget: Widget {
             DailyContentWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
         }
-        .configurationDisplayName("Günün Ayeti")
-        .description("Her gün yeni bir ayet ve meali.")
-        .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
-    }
-}
-
-/// Günün hadisi: Günün Ayeti ile aynı seçim (gün başına sabit, "Favorilerimden" tercihine uyar), Arapça gösterilmez.
-struct DailyHadithWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "DailyHadithWidget", provider: DailyContentProvider(kind: .hadith)) { entry in
-            DailyContentWidgetView(entry: entry)
-                .containerBackground(for: .widget) { WidgetBackground() }
-        }
-        .configurationDisplayName("Günün Hadisi")
-        .description("Her gün Sahîh-i Buhârî'den bir hadis.")
+        .configurationDisplayName("Günün Ayeti ve Hadisi")
+        .description("Her gün bir ayet ya da hadis.")
         .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
     }
 }
@@ -45,12 +32,25 @@ struct DailyContentEntry: TimelineEntry {
 
 struct DailyContentProvider: TimelineProvider {
     private static let library = (try? ContentLibrary.bundled()) ?? ContentLibrary(version: 0, items: [])
-    var kind: ContentKind = .verse
-
-    private var items: [ContentItem] { Self.library.items(of: kind) }
 
     func placeholder(in context: Context) -> DailyContentEntry {
-        DailyContentEntry(date: .now, item: items.first)
+        DailyContentEntry(date: .now, item: Self.library.items(of: .verse).first)
+    }
+
+    /// O gün gösterilecek tür: Türkiye gününe göre bir gün ayet, bir gün hadis.
+    static func kind(on date: Date) -> ContentKind {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = PrayerSchedule.turkeyTimeZone
+        let day = calendar.ordinality(of: .day, in: .era, for: date) ?? 0
+        return day.isMultiple(of: 2) ? .verse : .hadith
+    }
+
+    /// Günün ayeti ya da hadisi (tercih "Favorilerimden" ise favorilerden).
+    static func item(on date: Date, settings: (source: ContentDisplayPreference.Source, favoriteIDs: [String])) -> ContentItem? {
+        let kind = kind(on: date)
+        return DisplayedContentSelector.select(
+            kind: kind, from: library.items(of: kind), favoriteIDs: settings.favoriteIDs, source: settings.source, on: date
+        )?.item
     }
 
     /// Uygulamanın App Group'a yazdığı tercih ve favoriler.
@@ -63,16 +63,16 @@ struct DailyContentProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DailyContentEntry) -> Void) {
-        completion(Self.makeEntries(kind: kind, items: items, now: .now).entries[0])
+        completion(Self.makeEntries(now: .now).entries[0])
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DailyContentEntry>) -> Void) {
-        let (entries, reloadAt) = Self.makeEntries(kind: kind, items: items, now: .now)
+        let (entries, reloadAt) = Self.makeEntries(now: .now)
         completion(Timeline(entries: entries, policy: .after(reloadAt)))
     }
 
     /// İçerik İstanbul gece yarısında, alttaki ezan satırı her vakit sınırında değişir.
-    static func makeEntries(kind: ContentKind, items: [ContentItem], now: Date) -> (entries: [DailyContentEntry], reloadAt: Date) {
+    static func makeEntries(now: Date) -> (entries: [DailyContentEntry], reloadAt: Date) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = PrayerSchedule.turkeyTimeZone
         let today = calendar.startOfDay(for: now)
@@ -86,10 +86,7 @@ struct DailyContentProvider: TimelineProvider {
 
         let settings = displaySettings()
         let entries = boundaries.map { date in
-            let shown = DisplayedContentSelector.select(
-                kind: kind, from: items, favoriteIDs: settings.favoriteIDs, source: settings.source, on: date
-            )
-            return DailyContentEntry(date: date, item: shown?.item, nextPrayer: schedule?.next(after: date))
+            DailyContentEntry(date: date, item: item(on: date, settings: settings), nextPrayer: schedule?.next(after: date))
         }
         return (entries, min(boundaries.last ?? horizon, now.addingTimeInterval(6 * 60 * 60)))
     }
@@ -99,6 +96,15 @@ struct DailyContentWidgetView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var colorScheme
     let entry: DailyContentEntry
+
+    /// Büyük boyda metin büyür ki kart boş kalmasın; sığmazsa `minimumScaleFactor` küçültür.
+    static func bodyFont(for family: WidgetFamily) -> Font {
+        switch family {
+        case .accessoryRectangular: .caption
+        case .systemLarge: .system(.title3, design: .serif)
+        default: .system(.callout, design: .serif)
+        }
+    }
 
     var body: some View {
         if let item = entry.item {
@@ -111,7 +117,7 @@ struct DailyContentWidgetView: View {
                 }
                 if family == .systemLarge, item.kind == .verse, let arabic = item.arabic {
                     Text(arabic)
-                        .font(.custom(QuranFont.name, size: 20, relativeTo: .title3))
+                        .font(.custom(QuranFont.name, size: 26, relativeTo: .title2))
                         .foregroundStyle(WidgetPalette.arabic(colorScheme))
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -119,7 +125,7 @@ struct DailyContentWidgetView: View {
                         .minimumScaleFactor(0.6)
                 }
                 Text(item.turkish)
-                    .font(family == .accessoryRectangular ? .caption : .system(.callout, design: .serif))
+                    .font(Self.bodyFont(for: family))
                     .minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
                 HStack(alignment: .firstTextBaseline) {
