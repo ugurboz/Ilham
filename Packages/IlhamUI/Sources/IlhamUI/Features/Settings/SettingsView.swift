@@ -53,6 +53,7 @@ struct SettingsView: View {
 
     private var aboutSection: some View {
         Section("Hakkında") {
+            NavigationLink("Ana ekrana widget ekleme") { WidgetGuideView(model: model) }
             NavigationLink("Kaynaklar ve lisanslar") { SourcesView() }
             if let url = URL(string: "https://ugurboz.github.io/Ilham/privacy.html") {
                 Link("Gizlilik politikası", destination: url)
