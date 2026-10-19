@@ -31,7 +31,7 @@ public struct AppRootView: View {
                 .tabItem { Label("Kur'an", systemImage: "text.book.closed") }
                 .tag(Tab.quran)
             NamazView(model: model)
-                .tabItem { Label("Namaz", systemImage: "hands.and.sparkles") }
+                .tabItem { Label { Text("Namaz") } icon: { Image.namazTab } }
                 .tag(Tab.namaz)
             SettingsView(model: model)
                 .tabItem { Label("Ayarlar", systemImage: "gearshape") }
@@ -51,6 +51,11 @@ public struct AppRootView: View {
                 .preferredColorScheme(model.theme.colorScheme)
         }
     }
+}
+
+private extension Image {
+    /// Secde silueti; docs/design/symbols/make_namaz_tab_icon.py üretir (şablon görsel, sekme rengini alır).
+    static let namazTab = Image("namaz.secde", bundle: .module)
 }
 
 extension AppRootView {
