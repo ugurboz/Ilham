@@ -34,7 +34,7 @@ public final class DailyGoalModel {
     public private(set) var state: DailyGoalState
     @ObservationIgnored private let store: AppGroupStore
     @ObservationIgnored private let now: @Sendable () -> Date
-    /// İşaretler değişince (ör. akşam hatırlatmasını kaldırmak için bildirimler yeniden kurulur).
+    /// Günün tamamlanma durumu değişince (akşam hatırlatmasını kaldırmak/geri koymak için bildirimler yeniden kurulur).
     @ObservationIgnored var onChange: () -> Void = {}
 
     public init(store: AppGroupStore, now: @escaping @Sendable () -> Date = { Date() }) {
@@ -121,6 +121,7 @@ public final class DailyGoalModel {
     private func update(key: String? = nil, _ change: (inout DailyGoalState.Day) -> Void) {
         let key = key ?? Self.key(for: now())
         var day = state.days[key] ?? .init()
+        let wasComplete = day.isComplete
         change(&day)
         state.days[key] = day
         if state.days.count > DailyGoalState.keptDays {
@@ -128,6 +129,8 @@ public final class DailyGoalModel {
             state.days = state.days.filter { kept.contains($0.key) }
         }
         try? store.save(state, to: DailyGoalState.fileName)
-        onChange()
+        // Bildirim kuyruğunu yalnızca günün tamamlanma durumu etkiler (akşam hatırlatması); vakit işaretlerinde
+        // 64'lük kuyruğu yeniden hesaplamaya gerek yok.
+        if day.isComplete != wasComplete { onChange() }
     }
 }

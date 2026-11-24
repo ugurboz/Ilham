@@ -64,8 +64,8 @@ extension AppModel {
             preferences: notificationPreferences,
             authorization: notificationAuthorization,
             now: now(),
-            snippets: Self.notificationSnippets(from: contentItems),
-            religiousSnippets: ReligiousDayContent.snippets(from: contentItems),
+            snippets: derivedContent.notificationSnippets,
+            religiousSnippets: derivedContent.religiousSnippets,
             religiousDays: religiousDays,
             extra: notificationPreferences.remindsDailyGoal
                 ? Self.dailyGoalReminders(now: now(), todayComplete: dailyGoal.today.isComplete) : [],
@@ -112,9 +112,6 @@ extension AppModel {
         updatePreferences(preferences)
         await rescheduleNotifications()
     }
-
-    /// Veri hattının yayınladığı (kontrol edilmiş) dini günler; henüz indirilmediyse `nil`.
-    public var religiousDays: [ReligiousDayOccurrence]? { repository.cachedReligiousDays }
 
     /// Bildirimde okunabilecek kısalıkta ayet/hadisler: "metin" (kaynak).
     nonisolated static func notificationSnippets(from items: [ContentItem], maxLength: Int = 180) -> [String] {
