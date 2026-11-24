@@ -142,3 +142,22 @@ private let start: Date = {
                                             preferences: preferences, now: start, offersKazaAction: true)
     #expect(withKaza.first { $0.title == "Yatsı" }?.categoryIdentifier == NotificationPlanner.prayerWithKazaCategory)
 }
+
+@Test func ezanIsDefaultAndRemindersUseShortChime() {
+    #expect(NotificationPreferences.default.setting(for: .ogle).sound == .ezan)
+    #expect(NotificationPreferences(settings: [:]).setting(for: .aksam).sound == .ezan) // kaydı olmayan vakit
+    #expect(NotificationSound.ezan.fileName == "ilham-ezan.caf")
+    var preferences = NotificationPreferences(enabledPrayers: [.aksam], sound: .ezan)
+    preferences.update(.aksam) { $0.reminderMinutes = 10 }
+    let plan = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 1)), districtName: "İstanbul",
+                                        preferences: preferences, now: start)
+    #expect(plan.first { $0.title == "Akşam" }?.sound == .ezan)
+    #expect(plan.first { $0.title.hasPrefix("Akşam vaktine") }?.sound == .zil)
+}
+
+@Test func savedStandardSoundIsKept() throws {
+    let saved = NotificationPreferences(enabledPrayers: [.ogle], sound: .standard)
+    let data = try JSONEncoder().encode(saved)
+    let decoded = try JSONDecoder().decode(NotificationPreferences.self, from: data)
+    #expect(decoded.setting(for: .ogle).sound == .standard) // mevcut kullanıcının seçimi değişmez
+}

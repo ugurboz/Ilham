@@ -52,7 +52,7 @@ struct NotificationSettingsSection: View {
     private func summary(for prayer: Prayer) -> String {
         let setting = model.notificationSetting(for: prayer)
         guard setting.isEnabled else { return "Kapalı" }
-        var parts = [setting.sound == .standard ? "Açık" : setting.sound.shortName]
+        var parts = [setting.sound == NotificationPreferences.defaultSound ? "Açık" : setting.sound.shortName]
         if let minutes = setting.reminderMinutes { parts.append("\(minutes) dk önce") }
         return parts.joined(separator: " · ")
     }
