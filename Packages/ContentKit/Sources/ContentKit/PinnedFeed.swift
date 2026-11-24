@@ -215,3 +215,22 @@ public struct PinnedFeedCache: VersionedStorable, Equatable {
         self.checkedAt = checkedAt
     }
 }
+
+extension PinnedMessage {
+    /// Kartlarda ve widget'larda ayet/hadis görünümü yeniden kullanılır (Arapça, metin, kaynak).
+    public var contentItem: ContentItem {
+        // Arapça metni olan mesaj (ör. taziye + ayet) ayet görünümüyle çizilir ki Arapça da gösterilsin.
+        ContentItem(id: "pinned-\(id)", kind: kind == .verse || arabic != nil ? .verse : .hadith, arabic: arabic, turkish: body,
+                    reference: reference ?? "", attribution: attribution ?? "")
+    }
+
+    /// Kartın üst etiketi: panelde başlık girildiyse o, yoksa türe göre.
+    public var label: String {
+        if let title, !title.isEmpty { return title }
+        switch kind {
+        case .verse: return "Günün Ayeti"
+        case .hadith: return "Günün Hadisi"
+        case .message: return "Günün Mesajı"
+        }
+    }
+}
