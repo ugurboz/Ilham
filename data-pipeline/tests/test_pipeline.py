@@ -294,6 +294,15 @@ def test_check_sample_is_stable_weekly_and_includes_default():
     assert builder_all.check_sample(districts, None, 7, TODAY) == {d["id"] for d in districts}
 
 
+def test_check_sample_size_zero_is_only_default_every_week():
+    # full_build testleri bu davranışa dayanır; haftaya göre değişirse yayın rastgele kilitlenir (B-01).
+    import builder_all
+    districts = [{"id": i} for i in (9541, 2, 3)]
+    for offset in range(0, 371, 7):
+        day = TODAY + timedelta(days=offset)
+        assert builder_all.check_sample(districts, 0, 9541, day) == {9541}
+
+
 def test_sources_are_registered_and_unknown_is_rejected():
     import fetcher
     assert {"diyanet", "emushaf", "mtopal"} <= set(fetcher.SOURCES)
@@ -321,7 +330,7 @@ def test_full_build_falls_back_to_next_source(tmp_path, monkeypatch):
     monkeypatch.setattr(builder_all, "fetch_catalog", lambda *a: {"countries": [], "districts": list(districts)})
     config = {"apiVersion": "v1", "defaultDistrictId": 9541, "killSwitch": {"enabled": False, "message": None},
               "sources": {"catalog": "p", "primary": "p", "fallbacks": ["b"],
-                          "check": {"source": "c", "sampleSize": 1, "maxMismatchRatio": 0.1}},
+                          "check": {"source": "c", "sampleSize": 0, "maxMismatchRatio": 0.1}},
               "minDaysAhead": 28, "minCoverageDaysAlert": 15, "minCommonDaysWithSecondary": 7,
               "maxDailyShiftMinutes": 30, "maxFailedDistrictRatio": 0.5, "maxRewrittenDistrictRatio": 0.5}
     report = tmp_path / "report.md"
