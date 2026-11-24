@@ -119,8 +119,10 @@ def test_fetch_error_without_previous_fails():
     assert build(SourceError("ağ")).status == "failed"
 
 
-def test_stale_previous_is_not_carried():
-    assert build(SourceError("ağ"), previous={"days": make_days(3)}).status == "failed"
+def test_previous_without_future_days_is_not_carried():
+    # B-05 sonrası: gelecek günü kalmayan eski tablo taşınmaz (az günlük tablo taşınır, ayrı testte).
+    past = make_days(3, start=TODAY - timedelta(days=10))
+    assert build(SourceError("ağ"), previous={"days": past}).status == "failed"
 
 
 def test_rewritten_history_is_reported():
@@ -383,3 +385,13 @@ def test_repository_config_kill_switch_is_valid():
     import builder_all
     with open(os.path.join(os.path.dirname(__file__), "..", "config.json"), encoding="utf-8") as f:
         builder_all.kill_switch(json.load(f))
+
+
+def test_short_last_good_table_is_carried_not_dropped():
+    # B-05: kaynağı düşen ilçe, son doğrulanmış tablosunda gelecek gün kaldıkça yayında kalır (404 yerine).
+    import builder
+    previous = {"days": make_days(3, start=TODAY)}
+    result = builder.build_district(DISTRICT, SourceError("çöktü"), None, CONFIG, TODAY, "2026-10-07T01:00:00Z",
+                                    previous, "diyanet")
+    assert result.status == "carried"
+    assert result.timetable is previous

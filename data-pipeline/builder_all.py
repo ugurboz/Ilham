@@ -19,7 +19,7 @@ import os
 import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from builder import build_district, load_previous, turkey_today, utc_now_iso
 from validator import remaining_days
@@ -280,6 +280,9 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
     results = []
     for d in districts:
         checked = check_data.get(d["id"])
+        if check_source and labels[d["id"]] == check_source.name:
+            # Yedek olarak kontrol kaynağından alınmış ilçe kendisiyle karşılaştırılmaz (her zaman "0 fark" çıkardı).
+            checked = None
         label = labels[d["id"]] + (f"+{check_source.name}" if isinstance(checked, list) else "")
         results.append(build_district(d, primary_data[d["id"]], checked, config, today, generated_at,
                                       load_previous(previous, api, d["id"]), label))
@@ -324,9 +327,16 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
             religious_notes.append("varsayılan ilçenin tablosunda hicri tarih yok; yalnızca resmi liste kullanıldı")
     combined, differences = religious_days.combine_with_official(computed, official)
     religious_notes += [f"Resmi liste ile vakit tablosu farklı (resmi liste esas alındı): {d}" for d in differences]
-    religious_changes = religious_days.changes_from_published(combined, published_religious, today)
+    # Resmi listesi okunan yıllar tamamen "karar verilebilir"; diğer günler yalnızca tabloda hicri tarihi varsa.
+    covered = {d["date"] for d in reference_days if d.get("hijri")} if isinstance(reference_days, list) else set()
+    official_years = {year for year, days in official.items() if days}
+    covered |= {o["date"] for o in published_religious if int(o["date"][:4]) in official_years}
+    covered |= {(date.fromisoformat(o["date"]) + timedelta(days=1)).isoformat()
+                for o in published_religious if int(o["date"][:4]) in official_years}
+    religious_changes = religious_days.changes_from_published(combined, published_religious, today, covered)
     final_religious = religious_days.apply_overrides(
-        religious_days.merge_with_published(combined, published_religious, today), religious_days.load_overrides())
+        religious_days.merge_with_published(combined, published_religious, today, covered),
+        religious_days.load_overrides())
     final_religious = [o for o in final_religious if o["date"] >= today.isoformat()]
     religious_sha = write_json(os.path.join(out, api, RELIGIOUS_DAYS_FILE),
                                religious_days.document(final_religious, generated_at))
@@ -355,6 +365,14 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
     if coverage and not limit_cities and min(coverage) < config.get("minCoverageDaysAlert", 0):
         alerts.append(f"en kısa kapsam {min(coverage)} gün (< {config['minCoverageDaysAlert']}); "
                       "Diyanet yeni dönemin tablosunu henüz yayınlamamış olabilir")
+    if check_source and sample and not limit_cities and len(checked) < 0.5 * len(sample):
+        # Çapraz kontrol okuyucu hatalarına karşı asıl savunma; sessizce kapanmamalı.
+        alerts.append(f"örnek kontrol yapılamadı: {len(checked)}/{len(sample)} ilçe karşılaştırıldı "
+                      f"({check_source.name} erişilemiyor olabilir)")
+    if carried or failed:
+        names = ", ".join(sorted(f"{r.district_id}" for r in carried + failed)[:20])
+        alerts.append(f"taze veri alınamayan ilçe: {len(carried)} eski veriyle yayında, {len(failed)} yayından düştü "
+                      f"({names})")
     fallback_used = sum(1 for d in districts if labels[d["id"]] != primary_source.name)
     if fallback_used:
         alerts.append(f"{fallback_used} ilçe birincil kaynak ({primary_source.name}) yerine yedekten alındı")

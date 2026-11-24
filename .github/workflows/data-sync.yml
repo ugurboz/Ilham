@@ -42,7 +42,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
-      group: data-sync-manifest
+      # Tek grup: kill-switch yayını ile tam yayın birbirinin gh-pages'ini ezemez (force_orphan).
+      group: data-sync-publish
       cancel-in-progress: false
     permissions:
       contents: write
@@ -71,7 +72,8 @@ jobs:
     # Takılan bir çalışma 6 saat boyunca sonraki yayını beklemesin.
     timeout-minutes: 180
     concurrency:
-      group: data-sync-full
+      # Tek grup: kill-switch yayını ile tam yayın birbirinin gh-pages'ini ezemez (force_orphan).
+      group: data-sync-publish
       cancel-in-progress: false
     permissions:
       contents: write
