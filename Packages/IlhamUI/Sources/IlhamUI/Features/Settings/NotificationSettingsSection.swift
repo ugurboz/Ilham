@@ -4,6 +4,7 @@ import SwiftUI
 /// Vakit başına bildirim ayarları (aç/kapat, ses, ön hatırlatma), içerik tercihi ve izin durumu.
 struct NotificationSettingsSection: View {
     let model: AppModel
+    @AppStorage(RamadanLiveActivity.enabledKey) private var showsRamadanCountdown = true
 
     var body: some View {
         Section {
@@ -41,6 +42,13 @@ struct NotificationSettingsSection: View {
                 Label("Günlük hedef hatırlatması (21:00)", systemImage: "flame")
             }
             .disabled(model.notificationAuthorization == .denied)
+            // Bildirim izninden bağımsız: Live Activity ayrı bir sistem izniyle yönetilir.
+            Toggle(isOn: $showsRamadanCountdown) {
+                Label("Ramazan'da kilit ekranında geri sayım", systemImage: "moon.haze")
+            }
+            .onChange(of: showsRamadanCountdown) {
+                Task { await model.rescheduleNotifications() }
+            }
         } header: {
             Text("Bildirimler")
         } footer: {

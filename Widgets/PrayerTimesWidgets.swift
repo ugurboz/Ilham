@@ -473,3 +473,98 @@ struct ImsakIftarWidgetView: View {
         .foregroundStyle(active ? WidgetPalette.accent(colorScheme) : .primary)
     }
 }
+
+// MARK: - Ramazan geri sayımı (Live Activity)
+
+/// Kilit ekranı ve Dynamic Island: sahura (imsak) ya da iftara kalan süre. Durumu uygulama başlatır/günceller
+/// (`RamadanLiveActivity`); geri sayımı sistem çizer.
+struct RamadanLiveActivityWidget: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: RamadanActivityAttributes.self) { context in
+            RamadanLockScreenView(state: context.state, districtName: context.attributes.districtName,
+                                  isStale: context.isStale)
+                .activityBackgroundTint(WidgetPalette.rgb(0x0E1A2B))
+                .activitySystemActionForegroundColor(WidgetPalette.gold)
+        } dynamicIsland: { context in
+            let state = context.state
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label(state.shortTitle, systemImage: state.phase == .sahur ? "moon.stars.fill" : "sunset.fill")
+                        .font(.headline)
+                        .foregroundStyle(WidgetPalette.gold)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    RamadanTimer(state: state, isStale: context.isStale)
+                        .font(.title2.weight(.semibold))
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    Text("\(context.attributes.districtName) · \(state.shortTitle.lowercased(with: Locale(identifier: "tr_TR"))) \(state.targetTime) · Ramazan'ın \(state.fastDay). günü")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            } compactLeading: {
+                Image(systemName: state.phase == .sahur ? "moon.stars.fill" : "sunset.fill")
+                    .foregroundStyle(WidgetPalette.gold)
+            } compactTrailing: {
+                RamadanTimer(state: state, isStale: context.isStale)
+                    .frame(maxWidth: 64)
+            } minimal: {
+                Image(systemName: state.phase == .sahur ? "moon.stars.fill" : "sunset.fill")
+                    .foregroundStyle(WidgetPalette.gold)
+            }
+            .keylineTint(WidgetPalette.gold)
+        }
+    }
+}
+
+private struct RamadanTimer: View {
+    let state: RamadanActivityContent
+    let isStale: Bool
+
+    var body: some View {
+        if isStale || state.target <= .now {
+            Text(state.targetTime).monospacedDigit()
+        } else {
+            Text(timerInterval: Date.now...state.target, countsDown: true)
+                .monospacedDigit()
+                .multilineTextAlignment(.trailing)
+        }
+    }
+}
+
+private struct RamadanLockScreenView: View {
+    let state: RamadanActivityContent
+    let districtName: String
+    let isStale: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label(isStale ? state.finishedText : state.title,
+                          systemImage: state.phase == .sahur ? "moon.stars.fill" : "sunset.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(WidgetPalette.gold)
+                    Text("\(districtName) · Ramazan'ın \(state.fastDay). günü")
+                        .font(.caption)
+                        .foregroundStyle(WidgetPalette.nearWhite.opacity(0.75))
+                }
+                Spacer(minLength: 8)
+                RamadanTimer(state: state, isStale: isStale)
+                    .font(.system(.title, design: .serif, weight: .semibold))
+                    .foregroundStyle(WidgetPalette.nearWhite)
+            }
+            if let start = state.start, start < state.target, !isStale {
+                ProgressView(timerInterval: start...state.target, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+                    .tint(WidgetPalette.gold)
+            }
+            Text("\(state.shortTitle) \(state.targetTime) · Diyanet takvimi")
+                .font(.caption2)
+                .foregroundStyle(WidgetPalette.nearWhite.opacity(0.6))
+        }
+        .padding(16)
+        .accessibilityElement(children: .combine)
+    }
+}

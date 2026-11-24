@@ -44,7 +44,12 @@ public struct AppRootView: View {
         .id(model.darkPalette)
         .tint(IlhamColor.accent)
         .preferredColorScheme(model.theme.colorScheme)
-        .task { await model.start() }
+        .task {
+            await model.start()
+            #if DEBUG
+            await RamadanLiveActivity.startDemoIfRequested(districtName: model.districtName)
+            #endif
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task { await model.sceneBecameActive() }

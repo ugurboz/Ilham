@@ -52,6 +52,8 @@ extension AppModel {
         notificationTask = task
         await task.value
         if notificationTask == task { notificationTask = nil }
+        // Aynı tetikleyiciler (açılış, yenileme, ilçe değişimi, arka plan) Ramazan geri sayımını da günceller.
+        await RamadanLiveActivity.sync(state: displayState, districtName: districtName, now: now())
     }
 
     private func applyNotificationDecision() async {
