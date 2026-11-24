@@ -1,6 +1,6 @@
+@testable import ContentKit
 import CoreKit
 import Foundation
-@testable import ContentKit
 import Testing
 
 private let t0 = Date(timeIntervalSince1970: 2_000_000_000)

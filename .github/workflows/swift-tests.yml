@@ -2,7 +2,7 @@ name: Swift Tests
 
 on:
   pull_request:
-    paths: ['Packages/**', '.github/workflows/swift-tests.yml']
+    paths: ['Packages/**', 'App/**', 'Widgets/**', 'Watch/**', '.swiftlint.yml', '.github/workflows/swift-tests.yml']
   workflow_dispatch:
 
 concurrency:
@@ -39,3 +39,14 @@ jobs:
               -derivedDataPath "$RUNNER_TEMP/dd" build -quiet) || exit 1
             echo "::endgroup::"
           done
+
+  # Hata seviyesindeki SwiftLint ihlalleri birleştirmeyi durdurur (uyarılar raporlanır).
+  lint:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: SwiftLint
+        run: |
+          command -v swiftlint >/dev/null || brew install swiftlint
+          swiftlint lint --quiet --reporter github-actions-logging

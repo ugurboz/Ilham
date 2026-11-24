@@ -152,4 +152,3 @@ struct KazaTests {
         #expect(state.remaining[.sabah] == 3 && state.perVakitPerDay == 2 && state.missedFastsByYear.isEmpty)
     }
 }
-
