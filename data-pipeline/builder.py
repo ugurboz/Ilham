@@ -11,7 +11,9 @@ from validator import diff_days, remaining_days, validate_days
 
 TIMETABLE_SCHEMA_VERSION = 1
 # Eski veri en az bu kadar gün kapsıyorsa, taze veri alınamadığında yayında tutulur.
-CARRY_FORWARD_MIN_DAYS = 7
+# Taze veri alınamayan ilçenin son doğrulanmış tablosu, en az bir gelecek günü kaldıkça yayında kalır: kullanıcı 404
+# yerine kalan vakitleri görür, uygulama "vakitler N gün sonra bitiyor" uyarısını gösterir. Rapor uyarı verir.
+CARRY_FORWARD_MIN_DAYS = 1
 
 
 @dataclass

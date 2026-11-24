@@ -82,7 +82,7 @@ def disagreements(reference: list, other_days: list) -> list:
     return sorted(ref_in_range ^ other_set)
 
 
-def changes_from_published(new: list, published: list, today: date) -> list:
+def changes_from_published(new: list, published: list, today: date, covered: set | None = None) -> list:
     """Yayınlanmış ve hâlâ gelecekte olan bir dini günün tarihi değiştiyse ya da kaybolduysa listeler.
 
     Yeni eklenen (daha ileri) tarihler değişiklik sayılmaz. Kontrol, yeni listenin kapsadığı aralıkla sınırlıdır.
@@ -94,6 +94,8 @@ def changes_from_published(new: list, published: list, today: date) -> list:
     new_set = {(o["date"], o["day"]) for o in new}
     changed = []
     for old in published:
+        if covered is not None and not is_decidable(old, covered):
+            continue  # tablo boşluğu: karar verilemiyor, yayınlanmış gün korunur (merge_with_published)
         if today_iso <= old["date"] <= horizon and (old["date"], old["day"]) not in new_set:
             moved = [o["date"] for o in new if o["day"] == old["day"]
                      and abs((date.fromisoformat(o["date"]) - date.fromisoformat(old["date"])).days) <= OVERRIDE_WINDOW_DAYS]
@@ -123,10 +125,42 @@ def apply_overrides(found: list, overrides: list) -> list:
     return sorted(result, key=lambda o: (o["date"], o["day"]))
 
 
-def merge_with_published(new: list, published: list, today: date) -> list:
-    """Yeni hesap esastır; yeni listenin kapsamadığı ama daha önce yayınlanmış gelecek günler korunur."""
-    horizon = max((o["date"] for o in new), default="")
-    kept = [o for o in published if o["date"] >= today.isoformat() and o["date"] > horizon]
+# Bu günler hesaplanırken ertesi gün de gerekir (Regaib: Receb'in ilk cuması; arefe: 1 Şevval).
+_NEEDS_NEXT_DAY = {"regaibKandili", "ramazanBayramiArefe"}
+
+
+def is_decidable(entry: dict, covered: set) -> bool:
+    """Vakit tablosu bu dini günün varlığına karar verebilecek kadar günü kapsıyor mu (aylık/yıllık tablo boşluğu)."""
+    if entry["date"] not in covered:
+        return False
+    if entry["day"] in _NEEDS_NEXT_DAY:
+        return (date.fromisoformat(entry["date"]) + timedelta(days=1)).isoformat() in covered
+    return True
+
+
+def merge_with_published(new: list, published: list, today: date, covered: set | None = None) -> list:
+    """Yeni hesap esastır; daha önce yayınlanmış gelecek bir gün yalnızca yeni tablo o tarihe karar verebiliyorsa
+    (tarih ve gerekirse ertesi gün tabloda hicri tarihli varsa) düşer. Tablo boşluğundaki ya da ufkun ötesindeki
+    yayınlanmış günler korunur: kaynak tablonun eksikliği bir kandilin bildirimini silmemeli.
+
+    `covered`: hicri tarihi olan gün tarihleri. Verilmezse yalnızca ufuk kuralı uygulanır (eski davranış).
+    """
+    # Ufuk: yeni hesabın ya da tablonun kapsadığı en ileri gün (hesap boş olsa da tablo bir aralığı kapsar).
+    horizon = max([o["date"] for o in new] + sorted(covered or []), default="")
+    new_keys = {(o["date"], o["day"]) for o in new}
+    new_days = {o["day"] for o in new}
+    kept = []
+    for old in published:
+        if old["date"] < today.isoformat() or (old["date"], old["day"]) in new_keys:
+            continue
+        beyond = old["date"] > horizon
+        undecidable = covered is not None and not is_decidable(old, covered)
+        # Yeni hesap aynı günü başka bir tarihte bulduysa (tarih düzeltmesi) eskisi korunmaz.
+        moved = old["day"] in new_days and any(
+            o["day"] == old["day"] and abs((date.fromisoformat(o["date"]) - date.fromisoformat(old["date"])).days)
+            <= OVERRIDE_WINDOW_DAYS for o in new)
+        if (beyond or undecidable) and not moved:
+            kept.append(old)
     return sorted(new + kept, key=lambda o: (o["date"], o["day"]))
 
 
