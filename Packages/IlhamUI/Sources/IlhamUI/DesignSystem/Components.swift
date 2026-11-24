@@ -131,3 +131,28 @@ extension View {
         #endif
     }
 }
+
+/// Eşit genişlikte yan yana çipler; erişilebilirlik yazı boyutlarında (AX1–AX5) alt alta tam genişlik satırlar.
+/// Küçültme (`minimumScaleFactor`) büyük yazıyı seçen kullanıcıda vakit adını "Sa…" yapıyordu.
+struct AdaptiveChipStack<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    var spacing: CGFloat = 6
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: spacing))
+            : AnyLayout(HStackLayout(spacing: spacing))
+        layout { content }
+    }
+}
+
+extension View {
+    /// Büyük yazıda tek satırlık "ad ……… değer" satırı: ad bölünmez, yazı AX2'de sınırlanır (AX5'te kart genişliği
+    /// hem adı hem saati taşıyamıyor ve "Sab/ah" gibi harf harf kırılıyordu).
+    func accessibilityRowText() -> some View {
+        lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}

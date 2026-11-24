@@ -224,6 +224,10 @@ private struct VerseRow: View {
     let verse: QuranMeal.Verse
     let textSize: Double
     let mode: QuranReadingState.TextMode
+    /// Sistem yazı boyutu çarpanı: "AA" ayarı varsayılan boyuttaki (Large) büyüklüktür, Dynamic Type bunun üstüne
+    /// uygulanır. Sabit punto büyük yazıda numaralar büyürken ayet metnini 19 pt'de bırakıyordu.
+    @ScaledMetric(relativeTo: .body) private var dynamicScale: Double = 1
+    private var scaledSize: Double { textSize * dynamicScale }
 
     private var isBookmarked: Bool { model.isBookmarked(surah: surah.number, verse: verse.from) }
     private var arabic: String? { mode.showsArabic ? verse.arabicText : nil }
@@ -250,9 +254,9 @@ private struct VerseRow: View {
             VStack(alignment: .leading, spacing: 10) {
                 if let arabic {
                     Text(arabic)
-                        .font(.custom(IlhamFonts.arabicName, size: textSize * 1.45))
+                        .font(.custom(IlhamFonts.arabicName, fixedSize: scaledSize * 1.45))
                         .foregroundStyle(IlhamColor.arabicText)
-                        .lineSpacing(textSize * 0.6)
+                        .lineSpacing(scaledSize * 0.6)
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .environment(\.layoutDirection, .rightToLeft)
@@ -262,7 +266,7 @@ private struct VerseRow: View {
                 }
                 if showsTurkish {
                     Text(verse.text)
-                        .font(.system(size: textSize, design: .serif))
+                        .font(.system(size: scaledSize, design: .serif))
                         .lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
