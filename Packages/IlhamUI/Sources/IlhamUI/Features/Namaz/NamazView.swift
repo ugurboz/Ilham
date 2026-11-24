@@ -4,7 +4,7 @@ import SwiftUI
 /// "Namaz" sekmesi: bugünün namazları, kaza takibi, namaz öğren ve araçlar (tesbihat, zikirmatik, kıble).
 struct NamazView: View {
     enum Tool: String, Hashable {
-        case kaza, ogren, tesbihat, zikirmatik, kible
+        case kaza, ogren, tesbihat, zikirmatik, kible, esma
     }
 
     let model: AppModel
@@ -34,6 +34,9 @@ struct NamazView: View {
                         NavigationLink(value: Tool.ogren) {
                             ToolTile(title: "Namaz öğren", subtitle: "Abdest, adım adım namaz", systemImage: "figure.stand")
                         }
+                        NavigationLink(value: Tool.esma) {
+                            ToolTile(title: "Esmâ-i Hüsnâ", subtitle: "Allah'ın 99 ismi", systemImage: "sparkles")
+                        }
                     }
                     .buttonStyle(.plain)
                 }
@@ -48,6 +51,7 @@ struct NamazView: View {
                 case .tesbihat: TesbihatView().keepsScreenAwake()
                 case .zikirmatik: ZikirmatikView(model: model.zikirmatik).keepsScreenAwake()
                 case .kible: QiblaView()
+                case .esma: EsmaulHusnaView()
                 }
             }
         }
