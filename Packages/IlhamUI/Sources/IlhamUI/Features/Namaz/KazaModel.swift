@@ -214,7 +214,10 @@ public final class KazaModel {
 
     var storeForTests: AppGroupStore { store }
 
-    private var todayKey: String { DailyGoalModel.key(for: now()) }
+    /// Seçili ilçenin takvimi (AppModel bağlar); vakit tablosu yokken Türkiye.
+    @ObservationIgnored var dayCalendar: @MainActor () -> DayCalendar = { .turkey }
+
+    private var todayKey: String { dayCalendar().key(for: now()) }
 
     public var totalRemaining: Int { state.remaining.values.reduce(0, +) }
     public func todayCount(_ vakit: KazaState.Vakit) -> Int { state.prayedByDay[todayKey]?[vakit] ?? 0 }
@@ -312,6 +315,6 @@ public final class KazaModel {
         let kept = Set(state.prayedByDay.keys.sorted().suffix(60))
         state.prayedByDay = state.prayedByDay.filter { kept.contains($0.key) }
         state.fastedByDay = state.fastedByDay.filter { $0.key >= (kept.min() ?? "") }
-        try? store.save(state, to: KazaState.fileName)
+        store.saveReporting(state, to: KazaState.fileName)
     }
 }

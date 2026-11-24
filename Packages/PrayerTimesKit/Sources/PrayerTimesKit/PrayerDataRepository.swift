@@ -175,13 +175,7 @@ public actor PrayerDataRepository {
               let data = try? Data(contentsOf: url),
               let seed = try? Self.decodeTimetable(data, expectedDistrictId: DistrictSelection.istanbulDistrictId)
         else { return false }
-        do {
-            try store.save(seed, to: DistrictTimetable.fileName(for: DistrictSelection.istanbulDistrictId))
-            return true
-        } catch {
-            Self.logger.error("Seed yazılamadı: \(String(describing: error), privacy: .public)")
-            return false
-        }
+        return store.saveReporting(seed, to: DistrictTimetable.fileName(for: DistrictSelection.istanbulDistrictId))
     }
 
     // MARK: - Ağ
@@ -227,7 +221,7 @@ public actor PrayerDataRepository {
         } catch {
             // Kill-switch durumu yine de güncel olsun; eski dataVersion korunsun ki sonraki deneme tabloyu tekrar indirsin.
             if killSwitchChanged, let previousManifest {
-                try? store.save(manifest.keepingDataVersion(of: previousManifest), to: DataManifest.fileName)
+                store.saveReporting(manifest.keepingDataVersion(of: previousManifest), to: DataManifest.fileName)
                 onDataChanged()
             }
             throw error

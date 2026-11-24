@@ -88,6 +88,6 @@ public final class CollectionsModel {
     }
 
     private func save() {
-        try? store.save(CollectionsState(collections: collections), to: CollectionsState.fileName)
+        store.saveReporting(CollectionsState(collections: collections), to: CollectionsState.fileName)
     }
 }

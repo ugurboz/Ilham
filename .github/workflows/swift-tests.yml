@@ -3,6 +3,9 @@ name: Swift Tests
 on:
   pull_request:
     paths: ['Packages/**', 'App/**', 'Widgets/**', 'Watch/**', '.swiftlint.yml', '.github/workflows/swift-tests.yml']
+  push:
+    branches: [main]
+    paths: ['Packages/**', '.github/workflows/swift-tests.yml']
   workflow_dispatch:
 
 concurrency:
