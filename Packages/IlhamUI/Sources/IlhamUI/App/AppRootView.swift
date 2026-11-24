@@ -31,7 +31,7 @@ public struct AppRootView: View {
                 .tabItem { Label("Kur'an", systemImage: "text.book.closed") }
                 .tag(Tab.quran)
             NamazView(model: model)
-                .tabItem { Label("Namaz", systemImage: "hands.and.sparkles") }
+                .tabItem { Label("Namaz", image: .namazSecde) }
                 .tag(Tab.namaz)
             SettingsView(model: model)
                 .tabItem { Label("Ayarlar", systemImage: "gearshape") }

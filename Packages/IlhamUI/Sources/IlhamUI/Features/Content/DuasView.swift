@@ -33,7 +33,7 @@ struct DuasView: View {
         .scrollContentBackground(.hidden)
         .overlay {
             if Self.library.isEmpty {
-                ContentUnavailableView("Dualar yüklenemedi", systemImage: "hands.and.sparkles")
+                ContentUnavailableView("Dualar yüklenemedi", systemImage: "book.closed")
             }
         }
     }
