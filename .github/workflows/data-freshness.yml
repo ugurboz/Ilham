@@ -1,0 +1,78 @@
+name: Data Freshness
+
+# Yayındaki veriyi dışarıdan denetler: Data Sync hangi nedenle düşerse düşsün (test, kaynak, zaman aşımı)
+# kullanıcıya giden dosya bayatlarsa issue açılır. Derleme hattından bağımsızdır.
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BASE_URL: https://ugurboz.github.io/Ilham/v1
+      # Varsayılan ilçe için yayındaki son gün en az bu kadar ileride olmalı.
+      MIN_HORIZON_DAYS: 21
+      # Başarılı tam derleme haftada iki kez; bundan eskiyse en az iki çalışma kaçmıştır.
+      MAX_DATA_AGE_DAYS: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Check published data
+        id: check
+        run: |
+          python3 - <<'EOF' > problems.md
+          import json, os, sys, urllib.request
+          from datetime import date, datetime, timedelta, timezone
+
+          base = os.environ["BASE_URL"]
+          min_horizon = int(os.environ["MIN_HORIZON_DAYS"])
+          max_age = int(os.environ["MAX_DATA_AGE_DAYS"])
+
+          def get(path):
+              with urllib.request.urlopen(f"{base}/{path}", timeout=30) as r:
+                  return json.load(r)
+
+          problems = []
+          try:
+              manifest = get("manifest.json")
+              default_id = manifest["defaultDistrictId"]
+              times = get(manifest["timetablePathTemplate"].replace("{id}", str(default_id)))
+              days = times.get("days") or []
+              today = datetime.now(timezone(timedelta(hours=3))).date()
+              data_version = datetime.fromisoformat(manifest["dataVersion"].replace("Z", "+00:00"))
+              age = (datetime.now(timezone.utc) - data_version).days
+              if age > max_age:
+                  problems.append(f"veri {age} gündür yenilenmedi (dataVersion {manifest['dataVersion']}, sınır {max_age} gün)")
+              if not days:
+                  problems.append(f"ilçe {default_id} için gün listesi boş")
+              else:
+                  last = date.fromisoformat(days[-1]["date"])
+                  horizon = (last - today).days
+                  if horizon < min_horizon:
+                      problems.append(f"ilçe {default_id} son günü {last} → {horizon} gün kaldı (sınır {min_horizon})")
+              if manifest.get("killSwitch", {}).get("enabled"):
+                  problems.append("kill-switch AÇIK (bilgi amaçlı)")
+          except Exception as exc:  # erişilemeyen/bozuk yayın da bir uyarıdır
+              problems.append(f"yayın okunamadı: {type(exc).__name__}: {exc}")
+
+          for p in problems:
+              print(f"- {p}")
+          EOF
+          cat problems.md
+          if [ -s problems.md ]; then echo "alert=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open issue
+        if: steps.check.outputs.alert == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          { echo "**Yayındaki veri denetimi başarısız.**"; echo; cat problems.md; echo; echo "Çalıştırma: $RUN_URL"; } > issue.md
+          bash .github/scripts/post-alert.sh issue.md

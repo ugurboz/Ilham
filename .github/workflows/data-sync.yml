@@ -67,8 +67,9 @@ jobs:
     needs: test
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.manifest_only != true
     runs-on: ubuntu-latest
-    # Kaynaklar hız sınırlı (~1,5 sn/istek); ~970 ilçe ≈ 40–60 dk. GitHub üst sınırı 6 saat.
-    timeout-minutes: 350
+    # Kaynaklar hız sınırlı (~1,5 sn/istek); ~970 ilçe ≈ 40–60 dk (son başarılı çalışma 24 dk).
+    # Takılan bir çalışma 6 saat boyunca sonraki yayını beklemesin.
+    timeout-minutes: 180
     concurrency:
       group: data-sync-full
       cancel-in-progress: false
@@ -127,13 +128,7 @@ jobs:
             [ -f report.md ] && cat report.md
             echo; echo "Çalıştırma: $RUN_URL"
           } > issue.md
-          gh label create veri-uyarisi --color d93f0b --description "Otomatik veri hattı uyarısı" 2>/dev/null || true
-          existing=$(gh issue list --label veri-uyarisi --state open --json number --jq '.[0].number')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body-file issue.md
-          else
-            gh issue create --title "Veri hattı uyarısı" --label veri-uyarisi --body-file issue.md
-          fi
+          bash .github/scripts/post-alert.sh issue.md
 
       # Derleme saatler sürebilir; bu sırada kill-switch değiştiyse eski config ile ezilmesin.
       - name: Apply latest config from default branch
@@ -150,3 +145,38 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./out
           force_orphan: true
+
+  # Test ya da manifest işi düşerse build-and-deploy hiç çalışmaz ve kendi uyarı adımına ulaşılmaz;
+  # 12/16/19 Kasım 2026'da yayın bu yüzden sessizce durdu. Bu iş her düşüşü issue'ya çevirir.
+  notify-failure:
+    needs: [test, manifest-only, build-and-deploy]
+    # build-and-deploy'un kendi düşüşünü kendi uyarı adımı raporlar; burada yalnızca o adıma
+    # ulaşılamayan durumlar var: test/manifest düşüşü ya da zaman aşımı/iptal.
+    if: >-
+      always() && github.event_name != 'pull_request' && (
+        contains(fromJSON('["failure","cancelled"]'), needs.test.result) ||
+        contains(fromJSON('["failure","cancelled"]'), needs.manifest-only.result) ||
+        needs.build-and-deploy.result == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Open issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULTS: "test=${{ needs.test.result }}, manifest-only=${{ needs.manifest-only.result }}, build-and-deploy=${{ needs.build-and-deploy.result }}"
+        run: |
+          {
+            echo "**Data Sync düştü; yeni veri yayınlanmadı, yayındaki son veri korunuyor.**"
+            echo
+            echo "İş sonuçları: $RESULTS"
+            echo
+            echo "Çalıştırma: $RUN_URL"
+          } > issue.md
+          bash .github/scripts/post-alert.sh issue.md
