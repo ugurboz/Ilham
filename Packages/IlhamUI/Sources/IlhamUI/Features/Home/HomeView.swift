@@ -113,6 +113,9 @@ struct HomeView: View {
         case .noData:
             noData
         }
+        if let pinned = model.visiblePinnedMessage(at: now) {
+            PinnedMessageCard(message: pinned) { model.hidePinnedForToday(pinned) }
+        }
         if let verse = model.dailySelection(on: now).verse {
             ContentCard(
                 item: verse,

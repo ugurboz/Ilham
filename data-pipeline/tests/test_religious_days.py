@@ -182,3 +182,36 @@ def test_official_list_wins_and_differences_are_reported():
     assert {"date": "2026-12-11", "day": "ucAylarBaslangici"} not in combined
     assert {"date": "2027-02-08", "day": "ramazanBaslangici"} in combined  # resmi listesi olmayan yıl: tablodan
     assert differences
+
+
+# --- B-13: tablo boşluğu yayınlanmış dini günü silmemeli ---
+
+def test_published_day_in_a_table_gap_is_kept():
+    from datetime import date
+    import religious_days as rd
+    published = [{"date": "2026-12-10", "day": "regaibKandili"}, {"date": "2026-12-10", "day": "ucAylarBaslangici"}]
+    # Yeni tablo 9 Aralık'ı ve 20 Aralık'ı kapsıyor ama 10–11 Aralık boşlukta: karar verilemez → korunur.
+    covered = {"2026-12-09", "2026-12-20"}
+    merged = rd.merge_with_published([], published, date(2026, 12, 1), covered)
+    assert merged == published
+    assert rd.changes_from_published([{"date": "2026-12-20", "day": "x"}], published, date(2026, 12, 1), covered) == []
+
+
+def test_regaib_needs_the_friday_too():
+    from datetime import date
+    import religious_days as rd
+    published = [{"date": "2026-12-10", "day": "regaibKandili"}]
+    only_thursday = {"2026-12-10"}
+    assert rd.merge_with_published([], published, date(2026, 12, 1), only_thursday) == published
+
+
+def test_decidable_absence_removes_and_moves_are_followed():
+    from datetime import date
+    import religious_days as rd
+    published = [{"date": "2026-12-10", "day": "regaibKandili"}]
+    covered = {"2026-12-09", "2026-12-10", "2026-12-11"}
+    # Tablo iki günü de kapsıyor ve Regaib yok → düşer.
+    assert rd.merge_with_published([], published, date(2026, 12, 1), covered) == []
+    # Diyanet tarihi bir gün kaydırdı → yeni tarih kalır, eskisi korunmaz.
+    moved = [{"date": "2026-12-11", "day": "regaibKandili"}]
+    assert rd.merge_with_published(moved, published, date(2026, 12, 1), covered | {"2026-12-12"}) == moved

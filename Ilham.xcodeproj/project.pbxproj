@@ -30,6 +30,7 @@
 		12B6E2D4AAEB583343254DFD /* PrayerTimesKit in Frameworks */ = {isa = PBXBuildFile; productRef = 879F25DB6DF9812E203E56CC /* PrayerTimesKit */; };
 		6E82D0E982E882DF686C798A /* IlhamWatchComplications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 146B40BA95CA172D454889EC /* IlhamWatchComplications.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		CB04ED2F6F39039AC63DB1FB /* IlhamWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B8D4E0CC6E4C637B1B81C70E /* IlhamWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2412085E4CB95D49AB681F21 /* IlhamIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55786ACD579C6028161408F /* IlhamIntents.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -110,6 +111,7 @@
 		E696515B06C867916D089D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		B8D4E0CC6E4C637B1B81C70E /* IlhamWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IlhamWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		146B40BA95CA172D454889EC /* IlhamWatchComplications.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = IlhamWatchComplications.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E55786ACD579C6028161408F /* IlhamIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IlhamIntents.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -208,6 +210,7 @@
 			children = (
 				10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */,
 				E696515B06C867916D089D8B /* RootView.swift */,
+				E55786ACD579C6028161408F /* IlhamIntents.swift */,
 				CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */,
 				E339A47243B598B4DD52951E /* Resources */,
 			);
@@ -425,6 +428,7 @@
 			files = (
 				BF3ADDE7EDB8BD9D14E784BD /* IlhamApp.swift in Sources */,
 				B9F0F9F48388BC66945950AB /* RootView.swift in Sources */,
+				2412085E4CB95D49AB681F21 /* IlhamIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

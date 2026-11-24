@@ -454,3 +454,71 @@ private func scopedManifest(version: String = "v1", districtIds: String? = nil, 
     #expect(decoded.applies(to: 9541, at: Date()) && decoded.applies(to: 1, at: Date()))
     #expect(!DataManifest.KillSwitch(enabled: false, message: nil, districtIds: [9541]).applies(to: 9541, at: Date()))
 }
+
+// MARK: - CDN bayatlığı (X1)
+
+/// Tablo isteklerini tam adresle kaydeder; sırayla verilen yanıtları döndürür.
+private final class SequencedClient: HTTPClient, @unchecked Sendable {
+    private let lock = NSLock()
+    let manifestData: Data
+    private var timetables: [Data]
+    private(set) var timetableURLs: [URL] = []
+
+    init(manifest: Data, timetables: [Data]) {
+        manifestData = manifest
+        self.timetables = timetables
+    }
+
+    func get(_ url: URL) async throws -> Data {
+        try lock.withLock {
+            if url.lastPathComponent == "manifest.json" { return manifestData }
+            timetableURLs.append(url)
+            guard !timetables.isEmpty else { throw PrayerDataError.badStatus(404) }
+            return timetables.count > 1 ? timetables.removeFirst() : timetables[0]
+        }
+    }
+}
+
+private func versionedTimetable(_ version: String?, ogle: String = "12:58") -> Data {
+    var text = String(decoding: timetable(ogle: ogle), as: UTF8.self)
+    if let version {
+        text = text.replacingOccurrences(of: "\"source\":\"test\"", with: "\"source\":\"test\",\"dataVersion\":\"\(version)\"")
+    }
+    return Data(text.utf8)
+}
+
+@Test func timetableIsRequestedWithTheManifestVersion() async throws {
+    let client = SequencedClient(manifest: manifest(version: "v7"), timetables: [versionedTimetable("v7")])
+    let repo = PrayerDataRepository(store: makeStore(), client: client, onDataChanged: {})
+    #expect(try await repo.refresh() == .updated)
+    #expect(client.timetableURLs.first?.query == "v=v7") // CDN'in eski kopyası atlanır
+}
+
+@Test func staleCopyIsRetriedOnceWithACacheBuster() async throws {
+    let client = SequencedClient(manifest: manifest(version: "v7"),
+                                 timetables: [versionedTimetable("v6", ogle: "12:00"), versionedTimetable("v7")])
+    let repo = PrayerDataRepository(store: makeStore(), client: client, onDataChanged: {})
+    #expect(try await repo.refresh() == .updated)
+    #expect(client.timetableURLs.count == 2)
+    #expect(client.timetableURLs.last?.query?.contains("r=") == true)
+    #expect(repo.cachedTimetable?.dataVersion == "v7")
+}
+
+@Test func persistentlyStaleTableIsNotMarkedCurrent() async throws {
+    let store = makeStore()
+    let good = FakeClient(["manifest.json": manifest(version: "v6"), "9541.json": versionedTimetable("v6")])
+    _ = try await PrayerDataRepository(store: store, client: good, onDataChanged: {}).refresh()
+
+    let stale = SequencedClient(manifest: manifest(version: "v7"), timetables: [versionedTimetable("v6")])
+    let repo = PrayerDataRepository(store: store, client: stale, onDataChanged: {})
+    await #expect(throws: PrayerDataError.staleTimetable) { try await repo.refresh() }
+    #expect(repo.cachedManifest?.dataVersion == "v6") // bir sonraki yenileme v7'yi yeniden ister
+    #expect(repo.cachedTimetable?.dataVersion == "v6") // eldeki geçerli tablo korunur
+}
+
+@Test func oldPublicationsWithoutVersionStillWork() async throws {
+    let client = SequencedClient(manifest: manifest(version: "v7"), timetables: [versionedTimetable(nil)])
+    let repo = PrayerDataRepository(store: makeStore(), client: client, onDataChanged: {})
+    #expect(try await repo.refresh() == .updated)
+    #expect(client.timetableURLs.count == 1)
+}
