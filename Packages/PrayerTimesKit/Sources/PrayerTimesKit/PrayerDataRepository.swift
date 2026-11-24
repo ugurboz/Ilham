@@ -437,10 +437,7 @@ extension PrayerDataRepository {
         if let legacy = store.load(DistrictTimetable.self, from: DistrictTimetable.legacyFileName),
            legacy.districtId == selection.districtId,
            store.load(DistrictTimetable.self, from: DistrictTimetable.fileName(for: legacy.districtId)) == nil {
-            do {
-                try store.save(legacy, to: DistrictTimetable.fileName(for: legacy.districtId))
-            } catch {
-                Self.logger.error("Eski tablo taşınamadı: \(String(describing: error), privacy: .public)")
+            guard store.saveReporting(legacy, to: DistrictTimetable.fileName(for: legacy.districtId)) else {
                 return // eski dosya yerinde kalır, okuma onu kullanmaya devam eder
             }
         }
