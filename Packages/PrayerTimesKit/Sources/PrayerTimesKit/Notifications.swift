@@ -215,14 +215,6 @@ public enum NotificationPlanner {
     public static let prayerInfoKey = "prayer"
     public static let dayInfoKey = "day"
 
-    /// Türkiye gününe göre "yyyy-MM-dd" (günlük hedefin anahtarıyla aynı).
-    static func dayKey(for date: Date) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = PrayerSchedule.turkeyTimeZone
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-    }
-
     /// Dini gün bildiriminin ilçe saatiyle saati.
     public static let religiousDayHour = 10
 
@@ -260,7 +252,7 @@ public enum NotificationPlanner {
                 sound: setting.sound,
                 isTimeSensitive: true,
                 categoryIdentifier: moment.prayer == .gunes ? nil : (offersKazaAction ? prayerWithKazaCategory : prayerCategory),
-                userInfo: moment.prayer == .gunes ? [:] : [prayerInfoKey: moment.prayer.rawValue, dayInfoKey: dayKey(for: moment.date)]
+                userInfo: moment.prayer == .gunes ? [:] : [prayerInfoKey: moment.prayer.rawValue, dayInfoKey: moment.day]
             ))
             if let reminder = reminder(for: moment, setting: setting, districtName: districtName, now: now) {
                 core.append(reminder)

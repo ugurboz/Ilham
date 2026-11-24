@@ -68,7 +68,7 @@ extension AppModel {
             religiousSnippets: ReligiousDayContent.snippets(from: contentItems),
             religiousDays: religiousDays,
             extra: notificationPreferences.remindsDailyGoal
-                ? Self.dailyGoalReminders(now: now(), todayComplete: dailyGoal.today.isComplete) : [],
+                ? Self.dailyGoalReminders(now: now(), todayComplete: dailyGoal.today.isComplete, dayCalendar: dayCalendar) : [],
             offersKazaAction: kaza.state.isSetUp && kaza.totalRemaining > 0
         )
         guard decision != lastNotificationDecision else { return }
@@ -86,18 +86,19 @@ extension AppModel {
         }
     }
 
-    /// Günlük hedef hatırlatmaları: önümüzdeki günlerde 21:00 (Türkiye saati). Bugünün hedefi tamamlandıysa bugünkü
+    /// Günlük hedef hatırlatmaları: önümüzdeki günlerde 21:00 (ilçe saati). Bugünün hedefi tamamlandıysa bugünkü
     /// atlanır; işaretleme değişince kuyruk yeniden kurulur. Yalnızca 3 gün: 64'lük kuyrukta yer vakit
     /// bildirimlerine kalsın (uygulama açıldıkça ileri kayar).
-    nonisolated static func dailyGoalReminders(now: Date, todayComplete: Bool, days: Int = 3) -> [PlannedNotification] {
-        let calendar = DailyGoalModel.calendar
+    nonisolated static func dailyGoalReminders(now: Date, todayComplete: Bool, days: Int = 3,
+                                               dayCalendar: DayCalendar = .turkey) -> [PlannedNotification] {
+        let calendar = dayCalendar.calendar
         let today = calendar.startOfDay(for: now)
         return (0..<days).compactMap { offset -> PlannedNotification? in
             if offset == 0 && todayComplete { return nil }
             guard let day = calendar.date(byAdding: .day, value: offset, to: today),
                   let fire = calendar.date(bySettingHour: 21, minute: 0, second: 0, of: day), fire > now else { return nil }
             return PlannedNotification(
-                identifier: "\(NotificationPlanner.identifierPrefix)hedef.\(DailyGoalModel.key(for: day))",
+                identifier: "\(NotificationPlanner.identifierPrefix)hedef.\(dayCalendar.key(for: day))",
                 fireDate: fire,
                 title: "Günün ayeti ve hadisi",
                 body: "Bugünün ayeti ve hadisi seni bekliyor. Okuyup işaretleyince serin devam eder.",
@@ -206,7 +207,7 @@ extension AppModel {
         guard let rawPrayer, let prayer = Prayer(rawValue: rawPrayer) else { return }
         switch action {
         case NotificationPlanner.prayedAction:
-            dailyGoal.markPrayed(prayer, dayKey: day ?? DailyGoalModel.key(for: now()))
+            dailyGoal.markPrayed(prayer, dayKey: day ?? dayCalendar.key(for: now()))
         case NotificationPlanner.kazaAction:
             if let vakit = KazaState.Vakit(prayer: prayer) { kaza.pray(vakit) }
         default:

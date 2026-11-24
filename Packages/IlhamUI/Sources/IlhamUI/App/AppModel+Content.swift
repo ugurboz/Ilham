@@ -1,5 +1,6 @@
 import ContentKit
 import Foundation
+import PrayerTimesKit
 
 extension AppModel {
     /// "Ana ekranda ve widget'ta gösterilecek içerik" tercihini kaydeder ve widget'ı yeniler.
@@ -17,8 +18,15 @@ extension AppModel {
             items: contentItems,
             date: date,
             favoriteIDs: favorites.ids,
-            source: contentDisplayPreference.source
+            source: contentDisplayPreference.source,
+            picker: DailyContentPicker(timeZone: dayCalendar.timeZone)
         )
+    }
+
+    /// Gün anahtarları ve gece yarısı için seçili ilçenin takvimi; vakit tablosu yokken (ilk açılış, bakım) Türkiye.
+    public var dayCalendar: DayCalendar {
+        guard case let .ready(_, schedule, _) = displayState else { return .turkey }
+        return schedule.dayCalendar(at: now())
     }
 }
 
