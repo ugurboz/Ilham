@@ -68,6 +68,10 @@ public actor PrayerDataRepository {
     public nonisolated let store: AppGroupStore
     private let client: any HTTPClient
     private let baseURL: URL
+    /// Kaydedilen veri ya da kill-switch değiştiğinde çağrılır. Uygulama widget'ları yeniler; widget süreci
+    /// boş kapanış verir: widget kendi zaman çizelgesini yeniletirse `getTimeline` → `refresh` → yeniden yükleme
+    /// döngüsüne girer (kill-switch açıkken yaşanan yenileme fırtınası).
+    private let onDataChanged: @Sendable () -> Void
 
     private struct CachedCatalog: VersionedStorable {
         static let currentSchemaVersion = 1
@@ -79,11 +83,13 @@ public actor PrayerDataRepository {
     public init(
         store: AppGroupStore = AppGroupStore(),
         client: any HTTPClient = URLSessionHTTPClient(),
-        baseURL: URL = PrayerDataRepository.defaultBaseURL
+        baseURL: URL = PrayerDataRepository.defaultBaseURL,
+        onDataChanged: @escaping @Sendable () -> Void = PrayerDataRepository.reloadAllWidgets
     ) {
         self.store = store
         self.client = client
         self.baseURL = baseURL
+        self.onDataChanged = onDataChanged
     }
 
     // MARK: - Yerel okuma
@@ -128,7 +134,7 @@ public actor PrayerDataRepository {
         try store.save(timetable, to: DistrictTimetable.fileName)
         try store.save(newSelection, to: DistrictSelection.fileName)
         try store.save(manifest, to: DataManifest.fileName)
-        reloadWidgets()
+        onDataChanged()
     }
 
     /// İlçe seçimini ağsız kaydeder; ilçe değiştiyse eski tablo silinir. Mümkünse `switchDistrict(to:)` tercih edin.
@@ -170,7 +176,8 @@ public actor PrayerDataRepository {
             // Tablo indirilmedi: veri sürümü "işlendi" sayılmaz, kill-switch kalkınca yeni veri yine indirilir.
             let unprocessed = previousManifest.map { manifest.keepingDataVersion(of: $0) } ?? manifest.withoutDataVersion()
             try store.save(unprocessed, to: DataManifest.fileName)
-            reloadWidgets()
+            // Her bakım kontrolünde değil, yalnızca kill-switch ya da mesajı değiştiğinde.
+            if previousManifest?.killSwitch != manifest.killSwitch { onDataChanged() }
             return .maintenance(message: manifest.killSwitch.message)
         }
 
@@ -182,7 +189,7 @@ public actor PrayerDataRepository {
         let isCurrent = cachedTimetable?.districtId == districtId && previousManifest?.dataVersion == manifest.dataVersion
         if !force, isCurrent {
             try store.save(manifest, to: DataManifest.fileName) // kontrol zamanını tazeler
-            if killSwitchChanged { reloadWidgets() }
+            if killSwitchChanged { onDataChanged() }
             return .unchanged
         }
 
@@ -193,7 +200,7 @@ public actor PrayerDataRepository {
             // Kill-switch durumu yine de güncel olsun; eski dataVersion korunsun ki sonraki deneme tabloyu tekrar indirsin.
             if killSwitchChanged, let previousManifest {
                 try? store.save(manifest.keepingDataVersion(of: previousManifest), to: DataManifest.fileName)
-                reloadWidgets()
+                onDataChanged()
             }
             throw error
         }
@@ -201,7 +208,7 @@ public actor PrayerDataRepository {
         guard selection.districtId == districtId else { return .unchanged }
         try store.save(Self.keepingYesterday(timetable, from: cachedTimetable), to: DistrictTimetable.fileName)
         try store.save(manifest, to: DataManifest.fileName)
-        reloadWidgets()
+        onDataChanged()
         return .updated
     }
 
@@ -312,7 +319,8 @@ public actor PrayerDataRepository {
         baseURL.appendingPathComponent(path, isDirectory: false)
     }
 
-    private nonisolated func reloadWidgets() {
+    /// Uygulama sürecinin varsayılan `onDataChanged` davranışı.
+    public static func reloadAllWidgets() {
         #if canImport(WidgetKit) && !os(macOS)
         WidgetCenter.shared.reloadAllTimelines()
         #endif

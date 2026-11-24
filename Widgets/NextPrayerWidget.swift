@@ -1,4 +1,5 @@
 import CoreKit
+import OSLog
 import PrayerTimesKit
 import SwiftUI
 import WidgetKit
@@ -26,6 +27,8 @@ private struct CompletionBox<Value>: @unchecked Sendable {
 }
 
 struct NextPrayerProvider: TimelineProvider {
+    private static let logger = Logger(subsystem: "com.ugurboz.ilhamapp.widgets", category: "NextPrayer")
+
     func placeholder(in context: Context) -> NextPrayerEntry {
         Self.makeEntries(repository: PrayerDataRepository(), now: .now).entries[0]
     }
@@ -39,22 +42,26 @@ struct NextPrayerProvider: TimelineProvider {
         // (eski derleyiciler `nonisolated(unsafe)` yakalamayı `sending` kapanışa geçirmeyi kabul etmiyor).
         let box = CompletionBox(call: completion)
         Task {
-            let repository = PrayerDataRepository()
+            // Widget kendi zaman çizelgesini yeniletmez: dönen çizelge zaten yeni veriyi taşır, yeniden yükleme
+            // istemek getTimeline → refresh → yeniden yükleme döngüsü kurar.
+            let repository = PrayerDataRepository(onDataChanged: {})
             await repository.installSeedIfNeeded()
             // Uygulama uzun süre açılmasa da kill-switch ve yeni veri birkaç saat içinde widget'a ulaşsın.
             // Manifest küçüktür; tablo yalnızca veri değiştiyse iner.
-            if Self.needsRefresh(repository: repository, now: .now) {
-                _ = try? await repository.refresh()
+            let now = Date.now
+            if WidgetRefreshPolicy.needsRefresh(
+                state: repository.displayState(at: now), manifestCheckedAt: repository.manifestCheckedAt, now: now
+            ) {
+                do {
+                    _ = try await repository.refresh()
+                } catch {
+                    // Çevrimdışı ya da sunucu hatası: önbellekteki veriyle çizilir, bir sonraki yeniden yüklemede denenir.
+                    Self.logger.notice("Widget yenilemesi başarısız: \(String(describing: error), privacy: .public)")
+                }
             }
             let (entries, reloadAt) = Self.makeEntries(repository: repository, now: .now)
             box.call(Timeline(entries: entries, policy: .after(reloadAt)))
         }
-    }
-
-    static func needsRefresh(repository: PrayerDataRepository, now: Date) -> Bool {
-        guard case let .ready(_, _, daysLeft) = repository.displayState(at: now), daysLeft >= 3,
-              let checkedAt = repository.manifestCheckedAt else { return true }
-        return now.timeIntervalSince(checkedAt) > 3 * 60 * 60
     }
 
     static func makeEntries(repository: PrayerDataRepository, now: Date) -> (entries: [NextPrayerEntry], reloadAt: Date) {
