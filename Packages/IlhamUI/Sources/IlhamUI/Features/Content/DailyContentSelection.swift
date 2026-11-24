@@ -62,8 +62,8 @@ extension ContentKind {
 }
 
 extension ContentItem {
-    /// Paylaşım metni: Türkçe metin ve kaynak.
+    /// Paylaşım metni: Türkçe metin, kaynak ve uygulamanın App Store bağlantısı.
     var shareText: String {
-        "\(turkish)\n— \(reference)"
+        AppLinks.withShareFooter("\(turkish)\n— \(reference)")
     }
 }
