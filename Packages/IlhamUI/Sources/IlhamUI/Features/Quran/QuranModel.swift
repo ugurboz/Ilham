@@ -2,6 +2,33 @@ import ContentKit
 import CoreKit
 import Foundation
 import Observation
+#if os(iOS)
+import UIKit
+#endif
+
+#if os(iOS)
+/// Bellek uyarısı gözlemcisini tutar ve nesne bırakıldığında otomatik olarak kaldırır.
+/// `NotificationCenter.removeObserver` iş parçacığı güvenli olduğu için `@unchecked Sendable` güvenlidir.
+private final class MemoryWarningObserver: @unchecked Sendable {
+    private let center: NotificationCenter
+    private let token: any NSObjectProtocol
+
+    init(center: NotificationCenter, onWarning: @escaping @MainActor () -> Void) {
+        self.center = center
+        token = center.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { onWarning() }
+        }
+    }
+
+    deinit {
+        center.removeObserver(token)
+    }
+}
+#endif
 
 /// Kur'an okuma durumu: kaldığı yer, yer imleri ve metin seçimi. Cihazda (App Group) tutulur.
 public struct QuranReadingState: VersionedStorable, Equatable {
@@ -57,14 +84,39 @@ public final class QuranModel {
     public private(set) var state: QuranReadingState
     public private(set) var meal: QuranMeal?
     public private(set) var loadFailed = false
+    @ObservationIgnored public private(set) var isVisible = false
     @ObservationIgnored private let store: AppGroupStore
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    #if os(iOS)
+    @ObservationIgnored private var memoryWarningObserver: MemoryWarningObserver?
+    #endif
 
-    public init(store: AppGroupStore, now: @escaping @Sendable () -> Date = { Date() }) {
+    public init(
+        store: AppGroupStore,
+        now: @escaping @Sendable () -> Date = { Date() },
+        notificationCenter: NotificationCenter = .default
+    ) {
         self.store = store
         self.now = now
         state = store.load(QuranReadingState.self, from: QuranReadingState.fileName) ?? QuranReadingState()
+        #if os(iOS)
+        memoryWarningObserver = MemoryWarningObserver(center: notificationCenter) { [weak self] in
+            guard let self else { return }
+            self.releaseMealIfIdle(isVisible: self.isVisible)
+        }
+        #endif
+    }
+
+    /// Ekran görünürlüğünü günceller.
+    public func setVisible(_ visible: Bool) {
+        isVisible = visible
+    }
+
+    /// Ekran görünür değilken çözülmüş meal verisini bellekten bırakır; okuma konumu ve yer imleri korunur.
+    public func releaseMealIfIdle(isVisible: Bool) {
+        guard !isVisible else { return }
+        meal = nil
     }
 
     /// Meal (~1 MB) ilk açılışta arka planda bir kez çözülür.

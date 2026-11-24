@@ -4,7 +4,6 @@ import Foundation
 /// CDN'deki `districts.json`: ülke → şehir → ilçe kataloğu. İlçe arama ve konumdan eşleştirme bunu kullanır.
 public struct DistrictCatalog: VersionedStorable, Equatable {
     public static let currentSchemaVersion = 1
-    public static let fileName = "districts.json"
 
     public struct Country: Codable, Sendable, Equatable, Identifiable {
         /// Diyanet ülke kimliği (Türkiye = 2).
