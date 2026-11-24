@@ -100,10 +100,7 @@ struct HomeView: View {
                 noData
             }
             ramadan(schedule: schedule, now: now)
-            let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
-            if !religious.isEmpty {
-                ReligiousDayCard(summary: religious, contentItems: model.contentItems)
-            }
+            specialDays(schedule: schedule, now: now)
         case let .maintenance(message):
             StatusBanner(
                 kind: .danger,
@@ -124,6 +121,18 @@ struct HomeView: View {
                 collections: model.collections,
                 readMark: model.dailyGoal.readMark(for: .verse)
             )
+        }
+    }
+
+    /// Dini gün (kandil, bayram) kartı ve Cuma günü "Hayırlı Cumalar" kartı.
+    @ViewBuilder
+    private func specialDays(schedule: PrayerSchedule, now: Date) -> some View {
+        let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
+        if !religious.isEmpty {
+            ReligiousDayCard(summary: religious, contentItems: model.contentItems)
+        }
+        if let friday = Friday.status(in: schedule, at: now) {
+            FridayCard(status: friday, now: now, item: FridayContent.item(in: model.contentItems))
         }
     }
 
