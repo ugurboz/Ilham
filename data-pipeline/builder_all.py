@@ -291,6 +291,8 @@ def full_build(config: dict, out: str, previous: str | None, report_path: str | 
 
     for r in results:
         if r.timetable:
+            # Uygulama, manifest'teki sürümle eşleşmeyen (CDN'in bayat sunduğu) tabloyu güncel saymaz.
+            r.timetable["dataVersion"] = generated_at
             write_json(os.path.join(out, api, "times", f"{r.district_id}.json"), r.timetable)
 
     # Yalnızca yayınlanabilir tablosu olan ilçeler katalogda yer alır; uygulama 404 görmez.

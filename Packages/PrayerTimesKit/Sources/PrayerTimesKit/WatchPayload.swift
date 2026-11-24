@@ -155,6 +155,7 @@ public enum WatchPayloadError: Error, Equatable {
 extension DistrictTimetable {
     func replacingDays(_ days: [DayTimes]) -> DistrictTimetable {
         DistrictTimetable(districtId: districtId, districtName: districtName, cityId: cityId, cityName: cityName,
-                          countryId: countryId, source: source, generatedAt: generatedAt, days: days)
+                          countryId: countryId, source: source, generatedAt: generatedAt, days: days,
+                          dataVersion: dataVersion)
     }
 }

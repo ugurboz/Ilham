@@ -78,6 +78,9 @@ public struct DistrictTimetable: VersionedStorable, Equatable {
     public let source: String
     public let generatedAt: Date
     public let days: [DayTimes]
+    /// Tabloyu yayınlayan derlemenin sürümü (manifest'teki `dataVersion` ile aynı olmalı). Eski yayınlarda yoktur.
+    /// CDN yeni manifest'le birlikte eski bir tablo sunarsa bu alan farklı gelir ve tablo güncel sayılmaz.
+    public let dataVersion: String?
 
     public init(
         districtId: Int,
@@ -87,7 +90,8 @@ public struct DistrictTimetable: VersionedStorable, Equatable {
         countryId: Int,
         source: String,
         generatedAt: Date,
-        days: [DayTimes]
+        days: [DayTimes],
+        dataVersion: String? = nil
     ) {
         self.districtId = districtId
         self.districtName = districtName
@@ -97,6 +101,7 @@ public struct DistrictTimetable: VersionedStorable, Equatable {
         self.source = source
         self.generatedAt = generatedAt
         self.days = days
+        self.dataVersion = dataVersion
     }
 }
 
