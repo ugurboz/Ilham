@@ -45,8 +45,8 @@ struct NamazView: View {
                 switch tool {
                 case .kaza: KazaView(model: model.kaza)
                 case .ogren: NamazOgrenView()
-                case .tesbihat: TesbihatView()
-                case .zikirmatik: ZikirmatikView(model: model.zikirmatik)
+                case .tesbihat: TesbihatView().keepsScreenAwake()
+                case .zikirmatik: ZikirmatikView(model: model.zikirmatik).keepsScreenAwake()
                 case .kible: QiblaView()
                 }
             }

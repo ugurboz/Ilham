@@ -10,10 +10,11 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Group {
+                    // Sık kullanılan önce: konumdan sonra bildirimler, görünüm ve içerik sonra.
                     locationSection
+                    NotificationSettingsSection(model: model)
                     AppearanceSection(model: model)
                     ContentDisplaySection(model: model)
-                    NotificationSettingsSection(model: model)
                     aboutSection
                     contactSection
                 }

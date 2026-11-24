@@ -12,8 +12,14 @@ struct QiblaView: View {
                 case .denied:
                     permissionDenied
                 case .failed:
-                    ContentUnavailableView("Konum alınamadı", systemImage: "location.slash",
-                                           description: Text("Kıble yönünü hesaplamak için konum gerekiyor. Biraz sonra tekrar deneyin."))
+                    ContentUnavailableView {
+                        Label("Konum alınamadı", systemImage: "location.slash")
+                    } description: {
+                        Text("Kıble yönünü hesaplamak için konum gerekiyor.")
+                    } actions: {
+                        Button("Tekrar dene") { model.start() }
+                            .buttonStyle(IlhamProminentButtonStyle())
+                    }
                 case .idle, .locating:
                     ProgressView("Konum alınıyor…")
                         .frame(maxWidth: .infinity, minHeight: 320)
@@ -99,6 +105,9 @@ struct QiblaView: View {
                         .font(.title3.monospacedDigit())
                         .foregroundStyle(IlhamColor.secondaryText)
                 }
+            } else if model.hasCompass {
+                // İlk pusula okuması gelene dek (her iPhone'da pusula var; "yok" yazısı açılışta yanlışlıkla çıkıyordu).
+                ProgressView("Pusula hazırlanıyor…")
             } else {
                 Text("Bu cihazda pusula yok")
                     .font(.system(.title3, design: .serif).weight(.semibold))

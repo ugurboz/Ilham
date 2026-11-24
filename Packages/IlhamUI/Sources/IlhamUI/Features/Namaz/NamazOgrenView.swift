@@ -6,6 +6,7 @@ struct NamazOgrenView: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 NavigationLink {
                     AbdestView()
@@ -47,8 +48,10 @@ struct NamazOgrenView: View {
             } footer: {
                 Text("Kılınışlar Diyanet İşleri Başkanlığı İslam İlmihali'ne (Hanefî) göredir. Rehberde kadın ve erkek duruşları ayrı gösterilir.")
             }
+            }
+            // Satır zemini List'e değil satırlara uygulanmalı (koyu temada sistem grisi çıkıyordu).
+            .listRowBackground(IlhamColor.listRow)
         }
-        .listRowBackground(IlhamColor.listRow)
         .scrollContentBackground(.hidden)
         .ilhamScreenBackground()
         .navigationTitle("Namaz öğren")

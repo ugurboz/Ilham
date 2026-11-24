@@ -211,10 +211,12 @@ struct KazaSetupView: View {
     @State private var isResetConfirmPresented = false
     /// Düzenleme açıldığında ekrana konan bilgiler; bunlar değişmedikçe kayıtlı sayılar korunur.
     @State private var loadedInput: KazaState.SetupInput?
+    @FocusState private var isFieldFocused: Bool
 
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     Picker("Cinsiyet", selection: $isFemale) {
                         Text("Erkek").tag(false)
@@ -242,9 +244,9 @@ struct KazaSetupView: View {
                 }
                 Section {
                     ForEach(KazaState.Vakit.allCases.filter { includesVitir || $0 != .vitir }, id: \.self) { vakit in
-                        CountField(title: vakit.title, value: binding(vakit))
+                        CountField(title: vakit.title, value: binding(vakit), focus: $isFieldFocused)
                     }
-                    CountField(title: "Oruç (gün)", value: $fasts)
+                    CountField(title: "Oruç (gün)", value: $fasts, focus: $isFieldFocused)
                         .disabled(!missedByYear.isEmpty)
                     NavigationLink {
                         RamadanFastsView(years: KazaEstimator.ramadans(after: effectivePuberty, until: Date()), missedByYear: $missedByYear)
@@ -265,11 +267,19 @@ struct KazaSetupView: View {
                         Text("Bütün sayılar, girdiğiniz tarihler ve geçmiş silinir; baştan hesaplayabilirsiniz.")
                     }
                 }
+                }
+                .listRowBackground(IlhamColor.listRow)
             }
             .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .ilhamScreenBackground()
             .navigationTitle("Kaza hesabı")
             .toolbar {
+                // Sayı klavyesinin "Bitti" tuşu yok; alttaki satırları kapatıyordu.
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Bitti") { isFieldFocused = false }
+                }
                 ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Kaydet") {
@@ -370,12 +380,14 @@ struct KazaSetupView: View {
 private struct CountField: View {
     let title: String
     @Binding var value: Int
+    var focus: FocusState<Bool>.Binding
 
     var body: some View {
         HStack {
             Text(title)
             Spacer()
             TextField(title, value: $value, format: .number)
+                .focused(focus)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)
                 #if os(iOS)

@@ -11,7 +11,7 @@ struct FavoritesListView: View {
         let rows = favorites.favorites(in: items)
         List {
             if let collections {
-                CollectionsSection(items: items, collections: collections)
+                CollectionsSection(items: items, collections: collections, favorites: favorites)
             }
             Section("Favoriler") {
                 if rows.isEmpty {
@@ -21,8 +21,13 @@ struct FavoritesListView: View {
                         .listRowBackground(IlhamColor.listRow)
                 }
                 ForEach(rows) { favorite in
-                    FavoriteRow(favorite: favorite)
-                        .listRowBackground(IlhamColor.listRow)
+                    // Satır tam karta açılır: Arapça, koleksiyona ekleme ve görselli paylaşım oradadır.
+                    NavigationLink {
+                        ContentDetailScreen(item: favorite.item, favorites: favorites, collections: collections)
+                    } label: {
+                        FavoriteRow(favorite: favorite)
+                    }
+                    .listRowBackground(IlhamColor.listRow)
                 }
                 .onDelete { offsets in
                     favorites.remove(atOffsets: offsets, in: rows)
@@ -38,15 +43,7 @@ private struct FavoriteRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                KindChip(kind: favorite.item.kind)
-                Spacer()
-                ShareLink(item: favorite.item.shareText) {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("Paylaş")
-            }
+            KindChip(kind: favorite.item.kind)
             Text(favorite.item.turkish)
                 .font(IlhamTypography.body)
                 .fixedSize(horizontal: false, vertical: true)
@@ -63,4 +60,24 @@ private struct FavoriteRow: View {
     model.favorites.add("preview-hadith")
     model.favorites.add("preview-verse")
     return FavoritesListView(items: model.contentItems, favorites: model.favorites)
+}
+
+/// Favori, koleksiyon ya da arama sonucundan açılan tam kart.
+struct ContentDetailScreen: View {
+    let item: ContentItem
+    var favorites: FavoritesModel?
+    var collections: CollectionsModel?
+
+    var body: some View {
+        ScrollView {
+            ContentCard(item: item, isFavorite: favorites?.isFavorite(item.id) ?? false,
+                        onToggleFavorite: { favorites?.toggle(item.id) }, collections: collections)
+                .padding()
+        }
+        .ilhamScreenBackground()
+        .navigationTitle(item.reference)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
 }
