@@ -31,7 +31,8 @@ public struct AppRootView: View {
                 .tabItem { Label("Kur'an", systemImage: "text.book.closed") }
                 .tag(Tab.quran)
             NamazView(model: model)
-                .tabItem { Label("Namaz", systemImage: "hands.and.sparkles") }
+                // Özel SF Symbol adıyla yüklenir: üretilen `ImageResource` erişimcisi eski Xcode'larda (CI) oluşmuyor.
+                .tabItem { Label { Text("Namaz") } icon: { Image("namaz.secde", bundle: .module) } }
                 .tag(Tab.namaz)
             SettingsView(model: model)
                 .tabItem { Label("Ayarlar", systemImage: "gearshape") }
