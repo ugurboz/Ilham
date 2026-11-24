@@ -151,4 +151,22 @@ struct KazaTests {
         let state = try JSONDecoder().decode(KazaState.self, from: Data(legacy.utf8))
         #expect(state.remaining[.sabah] == 3 && state.perVakitPerDay == 2 && state.missedFastsByYear.isEmpty)
     }
+
+    @Test func fastHistoryIsNotPrunedByPrayerDays() {
+        let store = AppGroupStore(directory: FileManager.default.temporaryDirectory
+            .appendingPathComponent("KazaTests-\(UUID().uuidString)"))
+        let early = KazaModel(store: store, now: { [date = at("2026-09-01")] in date })
+        early.setUp(perVakit: [.sabah: 10], fasts: 10)
+        early.fasted()
+        // Bir ay sonra yalnızca bir namaz kılındı: 1 Eylül'ün oruç kaydı (60 günden yeni) silinmemeli.
+        let later = KazaModel(store: store, now: { [date = at("2026-10-01")] in date })
+        later.pray(.sabah)
+        #expect(later.state.fastedByDay["2026-09-01"] == 1)
+        // 60 günden eski kayıtlar budanır.
+        let much = KazaModel(store: store, now: { [date = at("2026-12-15")] in date })
+        much.pray(.sabah)
+        #expect(much.state.fastedByDay["2026-09-01"] == nil)
+        #expect(much.state.prayedByDay["2026-10-01"] == nil)
+        #expect(much.state.prayedByDay["2026-12-15"] != nil)
+    }
 }

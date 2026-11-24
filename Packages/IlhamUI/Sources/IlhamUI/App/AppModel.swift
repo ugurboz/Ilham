@@ -65,7 +65,13 @@ public final class AppModel {
     public internal(set) var locationState: LocationRequestState = .idle
     public var isOnboardingPresented: Bool
     /// Günün içeriği için kayıtlar (ör. `ContentLibrary` yüklendiğinde app tarafından atanır).
-    public var contentItems: [ContentItem]
+    public var contentItems: [ContentItem] {
+        didSet { contentCache = nil }
+    }
+    /// `contentItems`'tan türeyen ağır değerler (arama dizini, bildirim metinleri); ilk kullanımda bir kez kurulur.
+    @ObservationIgnored var contentCache: ContentDerivedCache?
+    /// Veri hattının yayınladığı dini günler; her çizimde diskten okunmasın diye yerel durum yenilenirken tutulur.
+    public internal(set) var religiousDays: [ReligiousDayOccurrence]?
     /// "Bugün" kartlarında ve widget'ta gösterilecek içeriğin kaynağı (bkz. `AppModel+Content`).
     public internal(set) var contentDisplayPreference: ContentDisplayPreference
     /// Görünüm tercihi (Sistem / Açık / Koyu).
@@ -231,6 +237,7 @@ public final class AppModel {
     /// Diskteki seçim ve tabloyu yeniden okur (widget/arka plan değiştirmiş olabilir).
     /// Önbellekteki tablo seçili ilçeye ait değilse (eski ilçe) vakitleri yeni adla göstermez; veri yok sayılır.
     func reloadLocalState() {
+        religiousDays = repository.cachedReligiousDays
         pinnedFeed = pinnedRepository.feed
         hiddenPinnedKeys = Set(UserDefaults.standard.stringArray(forKey: Self.hiddenPinnedKey) ?? [])
         selection = repository.selection
