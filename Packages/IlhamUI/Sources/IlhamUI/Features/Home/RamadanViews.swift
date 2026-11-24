@@ -11,6 +11,7 @@ struct RamadanCard: View {
     /// İftardan sonra (sıradaki sahur yarının orucu için) "bugünkü orucu tutamadım" seçeneği gösterilir.
     var todayISO: String?
     var kaza: KazaModel?
+    var districtName = ""
 
     @ScaledMetric(relativeTo: .title) private var countdownSize: CGFloat = 34
 
@@ -23,7 +24,8 @@ struct RamadanCard: View {
                         .foregroundStyle(IlhamColor.accent)
                     Spacer()
                     NavigationLink {
-                        ImsakiyeView(days: imsakiye, isComplete: isImsakiyeComplete, todayISO: status.date)
+                        ImsakiyeView(days: imsakiye, isComplete: isImsakiyeComplete, todayISO: status.date,
+                                     districtName: districtName)
                     } label: {
                         Text("İmsakiye")
                             .font(.subheadline.weight(.semibold))
@@ -125,10 +127,11 @@ struct UpcomingRamadanRow: View {
     let imsakiye: [DayTimes]
     let isImsakiyeComplete: Bool
     let todayISO: String?
+    var districtName = ""
 
     var body: some View {
         NavigationLink {
-            ImsakiyeView(days: imsakiye, isComplete: isImsakiyeComplete, todayISO: todayISO)
+            ImsakiyeView(days: imsakiye, isComplete: isImsakiyeComplete, todayISO: todayISO, districtName: districtName)
         } label: {
             HStack {
                 Label(title, systemImage: "moon.stars")
@@ -166,6 +169,7 @@ struct ImsakiyeView: View {
     let days: [DayTimes]
     let isComplete: Bool
     let todayISO: String?
+    var districtName = ""
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var timeColumn: CGFloat = 64
 
@@ -198,6 +202,20 @@ struct ImsakiyeView: View {
         .scrollContentBackground(.hidden)
         .ilhamScreenBackground()
         .navigationTitle("İmsakiye")
+        .toolbar {
+            if !days.isEmpty {
+                ToolbarItem(placement: .primaryAction) {
+                    // Görsel yalnızca paylaş menüsü açılınca çizilir.
+                    ShareLink(
+                        item: ImsakiyeShareImage(districtName: districtName, days: days),
+                        message: Text("\(districtName) Ramazan imsakiyesi (Diyanet takvimi) · İlham"),
+                        preview: SharePreview("\(districtName) imsakiyesi", image: Image(systemName: "moon.stars"))
+                    ) {
+                        Label("Paylaş", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
     }
 }
 
