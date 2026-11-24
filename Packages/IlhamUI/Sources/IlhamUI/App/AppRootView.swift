@@ -1,3 +1,4 @@
+import CoreKit
 import StoreKit
 import SwiftUI
 
@@ -65,9 +66,25 @@ public struct AppRootView: View {
                 requestReview()
             }
         }
+        // Widget ve Live Activity dokunuşu ilgili sekmeyi açar (bkz. `AppDestination`).
+        .onOpenURL { url in
+            if let destination = AppDestination(url: url) { selectedTab = Tab(destination) }
+        }
         .ilhamFullScreenCover(isPresented: $model.isOnboardingPresented) {
             OnboardingView(model: model)
                 .preferredColorScheme(model.theme.colorScheme)
+        }
+    }
+}
+
+extension AppRootView.Tab {
+    init(_ destination: AppDestination) {
+        switch destination {
+        case .today: self = .today
+        case .content: self = .content
+        case .quran: self = .quran
+        case .namaz: self = .namaz
+        case .settings: self = .settings
         }
     }
 }

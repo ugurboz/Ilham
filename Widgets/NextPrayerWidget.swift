@@ -10,6 +10,7 @@ struct NextPrayerWidget: Widget {
         StaticConfiguration(kind: "NextPrayerWidget", provider: NextPrayerProvider()) { entry in
             NextPrayerWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
+                .widgetURL(AppDestination.today.url)
         }
         .configurationDisplayName("Sonraki Vakit")
         .description("Bir sonraki ezan vaktine kalan süre ve günün vakitleri.")
