@@ -358,3 +358,48 @@ private func manifestWithReligiousDays(sha: String) -> Data {
     #expect(repo.cachedReligiousDays == nil)
     #expect(!client.requested.contains("religious-days.json"))
 }
+
+// MARK: - Widget yenileme bildirimi (K4: kill-switch altında yenileme fırtınası)
+
+private final class CallCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = 0
+    var count: Int { lock.withLock { value } }
+    func increment() { lock.withLock { value += 1 } }
+}
+
+@Test func maintenanceNotifiesOnlyWhenKillSwitchChanges() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let counter = CallCounter()
+    let repo = PrayerDataRepository(store: makeStore(), client: client, onDataChanged: { counter.increment() })
+    _ = try await repo.refresh()
+    #expect(counter.count == 1) // ilk tablo
+    client.set("manifest.json", manifest(version: "v2", killSwitch: true))
+    #expect(try await repo.refresh() == .maintenance(message: "Bakımdayız"))
+    #expect(counter.count == 2) // kill-switch açıldı
+    #expect(try await repo.refresh() == .maintenance(message: "Bakımdayız"))
+    #expect(try await repo.refresh() == .maintenance(message: "Bakımdayız"))
+    #expect(counter.count == 2) // açık kaldıkça yeniden yükleme yok
+}
+
+@Test func unchangedRefreshDoesNotNotify() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let counter = CallCounter()
+    let repo = PrayerDataRepository(store: makeStore(), client: client, onDataChanged: { counter.increment() })
+    _ = try await repo.refresh()
+    #expect(try await repo.refresh() == .unchanged)
+    #expect(counter.count == 1)
+}
+
+@Test func killSwitchLiftNotifies() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let counter = CallCounter()
+    let repo = PrayerDataRepository(store: makeStore(), client: client, onDataChanged: { counter.increment() })
+    _ = try await repo.refresh()
+    client.set("manifest.json", manifest(version: "v1", killSwitch: true))
+    _ = try await repo.refresh()
+    client.set("manifest.json", manifest(version: "v1", killSwitch: false))
+    _ = try await repo.refresh()
+    #expect(counter.count == 3)
+    guard case .ready = repo.displayState() else { Issue.record("kill-switch kalkınca vakitler dönmeli"); return }
+}
