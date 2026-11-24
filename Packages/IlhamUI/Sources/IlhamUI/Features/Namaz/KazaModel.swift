@@ -312,6 +312,6 @@ public final class KazaModel {
         let kept = Set(state.prayedByDay.keys.sorted().suffix(60))
         state.prayedByDay = state.prayedByDay.filter { kept.contains($0.key) }
         state.fastedByDay = state.fastedByDay.filter { $0.key >= (kept.min() ?? "") }
-        try? store.save(state, to: KazaState.fileName)
+        store.saveReporting(state, to: KazaState.fileName)
     }
 }

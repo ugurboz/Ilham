@@ -7,7 +7,7 @@ extension AppModel {
         guard source != contentDisplayPreference.source else { return }
         let preference = ContentDisplayPreference(source: source)
         contentDisplayPreference = preference
-        try? store.save(preference, to: ContentDisplayPreference.fileName)
+        store.saveReporting(preference, to: ContentDisplayPreference.fileName)
         WidgetReloader.reloadDailyContent()
     }
 

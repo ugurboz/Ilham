@@ -189,7 +189,7 @@ extension AppModel {
 
     private func updatePreferences(_ preferences: NotificationPreferences) {
         notificationPreferences = preferences
-        try? store.save(preferences, to: NotificationPreferences.fileName)
+        store.saveReporting(preferences, to: NotificationPreferences.fileName)
     }
 }
 

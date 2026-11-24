@@ -127,7 +127,7 @@ public final class DailyGoalModel {
             let kept = state.days.keys.sorted().suffix(DailyGoalState.keptDays)
             state.days = state.days.filter { kept.contains($0.key) }
         }
-        try? store.save(state, to: DailyGoalState.fileName)
+        store.saveReporting(state, to: DailyGoalState.fileName)
         onChange()
     }
 }
