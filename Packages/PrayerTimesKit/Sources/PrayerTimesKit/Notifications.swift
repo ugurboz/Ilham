@@ -13,6 +13,18 @@ extension Prayer {
         case .yatsi: "Yatsı"
         }
     }
+
+    /// Her vakit için SF Symbol (uygulama, widget ve saat aynısını kullanır).
+    public var symbolName: String {
+        switch self {
+        case .imsak: "moon.stars"
+        case .gunes: "sunrise"
+        case .ogle: "sun.max"
+        case .ikindi: "sun.min"
+        case .aksam: "sunset"
+        case .yatsi: "moon"
+        }
+    }
 }
 
 /// Bildirim sesi. Uygulamaya ait sesler `Library/Sounds` altına kopyalanır (bkz. `NotificationSoundLibrary`).

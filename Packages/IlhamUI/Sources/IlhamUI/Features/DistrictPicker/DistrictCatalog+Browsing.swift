@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 import PrayerTimesKit
 
@@ -26,9 +27,7 @@ enum TurkishText {
 
     /// "Kadıköy" / "KADIKÖY" / "kadikoy" → "kadikoy" (arama eşleştirmesi için).
     static func normalized(_ text: String) -> String {
-        text.lowercased(with: locale)
-            .replacingOccurrences(of: "ı", with: "i")
-            .folding(options: [.diacriticInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+        TurkishFolding.fold(text)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
