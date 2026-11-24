@@ -177,14 +177,18 @@ public struct PlannedNotification: Sendable, Equatable {
 
 /// Hangi bildirimlerin kurulacağını hesaplayan saf mantık.
 ///
-/// iOS en fazla 64 bekleyen yerel bildirime izin verir. En fazla 35 vakit (varsayılanla 7 gün × 5) ve bunların
-/// ön hatırlatmaları kurulur; toplam 63'ü geçmez, 1 yer "uygulamayı aç" hatırlatmasına kalır.
-/// Uygulama her açıldığında / arka planda yenilendiğinde kuyruk baştan kurulur (rolling).
+/// iOS en fazla 64 bekleyen yerel bildirime izin verir (fazlasını sessizce düşürür). 63 yer öncelik sırasıyla
+/// doldurulur, 1 yer "uygulamayı aç" hatırlatmasına kalır:
+/// 1. vakit bildirimleri ve ön hatırlatmaları zaman sırasıyla, kapsanan süre olabildiğince uzun olsun diye;
+/// 2. dini gün ve günlük hedef bildirimleri yalnızca bu sürenin içindeyse ve yer kaldıysa.
+/// Kapsam bir vakit bildiriminde biter; vaktini kaybetmiş tek başına bir ön hatırlatma kurulmaz.
+/// Uygulama her açıldığında / arka planda yenilendiğinde kuyruk ileri kaydırılır (rolling).
 public enum NotificationPlanner {
     public static let identifierPrefix = "ilham."
-    public static let maxPrayerNotifications = 35
     public static let maxPendingNotifications = 63
     static let refreshReminderIdentifier = "ilham.refresh-reminder"
+    /// "Uygulamayı aç" hatırlatması son vakit bildiriminden bu kadar önce gelir: kullanıcının açmak için bir günü olur.
+    public static let refreshReminderLead: TimeInterval = 24 * 60 * 60
 
     /// Vakit bildirimindeki butonlar: yalnızca "Kıldım" ya da "Kıldım" + "Bir kaza kıldım".
     public static let prayerCategory = "ilham.prayer"
@@ -217,16 +221,12 @@ public enum NotificationPlanner {
         religiousSnippets: [ReligiousDay: String] = [:],
         religiousDays: [ReligiousDayOccurrence]? = nil,
         extra: [PlannedNotification] = [],
-        limit: Int = maxPrayerNotifications,
         offersKazaAction: Bool = false
     ) -> [PlannedNotification] {
         let locale = Locale(identifier: "tr_TR")
-        let moments = schedule.moments
-            .lazy
-            .filter { $0.date > now && preferences.setting(for: $0.prayer).isEnabled }
-            .prefix(limit)
+        let moments = schedule.moments.filter { $0.date > now && preferences.setting(for: $0.prayer).isEnabled }
 
-        var planned: [PlannedNotification] = []
+        var core: [PlannedNotification] = []
         for moment in moments {
             let setting = preferences.setting(for: moment.prayer)
             let name = moment.prayer.displayName
@@ -235,7 +235,7 @@ public enum NotificationPlanner {
                 let index = Int(moment.date.timeIntervalSince1970 / 60) % snippets.count
                 body += "\n\n" + snippets[index]
             }
-            planned.append(PlannedNotification(
+            core.append(PlannedNotification(
                 identifier: "\(identifierPrefix)\(moment.prayer.rawValue).\(Int(moment.date.timeIntervalSince1970))",
                 fireDate: moment.date,
                 title: name,
@@ -246,28 +246,67 @@ public enum NotificationPlanner {
                 userInfo: moment.prayer == .gunes ? [:] : [prayerInfoKey: moment.prayer.rawValue, dayInfoKey: dayKey(for: moment.date)]
             ))
             if let reminder = reminder(for: moment, setting: setting, districtName: districtName, now: now) {
-                planned.append(reminder)
+                core.append(reminder)
             }
         }
-        if let horizon = planned.map(\.fireDate).max() {
-            if preferences.notifiesReligiousDays {
-                planned += religiousDayNotifications(schedule: schedule, now: now, until: horizon, snippets: religiousSnippets,
-                                                     occurrences: religiousDays ?? ReligiousCalendar.occurrences(in: schedule.days))
-            }
-            planned += extra.filter { $0.fireDate > now && $0.fireDate <= horizon }
-        }
-        planned = Array(planned.sorted { $0.fireDate < $1.fireDate }.prefix(maxPendingNotifications))
+        core.sort { $0.fireDate < $1.fireDate }
+        guard let dataEnd = core.last?.fireDate else { return [] }
 
-        // Kuyruk biterse kullanıcı sessizce bildirimsiz kalmasın: son bildirimden sonra bir hatırlatma.
-        if let last = planned.last {
-            planned.append(PlannedNotification(
-                identifier: refreshReminderIdentifier,
-                fireDate: last.fireDate.addingTimeInterval(60 * 60),
-                title: "Vakit bildirimleri duraklayacak",
-                body: "Bildirimlerin devam etmesi için İlham'ı açın."
-            ))
+        var secondary: [PlannedNotification] = []
+        if preferences.notifiesReligiousDays {
+            secondary += religiousDayNotifications(schedule: schedule, now: now, until: dataEnd, snippets: religiousSnippets,
+                                                   occurrences: religiousDays ?? ReligiousCalendar.occurrences(in: schedule.days))
         }
+        secondary += extra.filter { $0.fireDate > now && $0.fireDate <= dataEnd }
+        secondary.sort { $0.fireDate < $1.fireDate }
+
+        var planned = fill(core: core, secondary: secondary, capacity: maxPendingNotifications)
+        guard let lastPrayer = planned.last(where: isPrayerNotification)?.fireDate else { return [] }
+
+        // Kuyruk biterse kullanıcı sessizce bildirimsiz kalmasın. Hatırlatma son vakitten bir gün önce gelir ki
+        // uygulamayı açmaya vakit kalsın; kapsam bir günden kısaysa son vakitten hemen sonra. Odak modlarında da
+        // gelir (zamana duyarlı): kaçarsa sonrasında hiç vakit bildirimi gelmez. Hep listenin sonundadır.
+        let early = lastPrayer.addingTimeInterval(-refreshReminderLead)
+        planned.append(PlannedNotification(
+            identifier: refreshReminderIdentifier,
+            fireDate: early > now.addingTimeInterval(60 * 60) ? early : lastPrayer.addingTimeInterval(60),
+            title: "Vakit bildirimleri duraklayacak",
+            body: "Bildirimlerin devam etmesi için İlham'ı açın.",
+            isTimeSensitive: true
+        ))
         return planned
+    }
+
+    /// Ezan bildirimi mi (ön hatırlatma, dini gün, hedef değil).
+    static func isPrayerNotification(_ notification: PlannedNotification) -> Bool {
+        notification.isTimeSensitive && notification.identifier != refreshReminderIdentifier
+    }
+
+    /// `core`'un en uzun önekini (kendi kapsamındaki ikincil bildirimlerle birlikte) kapasiteye sığdırır.
+    /// Kapsam son sığan vakit bildiriminde kesilir; ondan sonraki ön hatırlatma ve ikincil bildirimler atılır.
+    static func fill(core: [PlannedNotification], secondary: [PlannedNotification], capacity: Int) -> [PlannedNotification] {
+        var used = 0
+        var secondaryTaken = 0
+        var coreTaken = 0
+        var lastPrayerIndex: Int?
+        for (index, item) in core.enumerated() {
+            var needed = 1
+            var next = secondaryTaken
+            while next < secondary.count, secondary[next].fireDate <= item.fireDate {
+                next += 1
+                needed += 1
+            }
+            guard used + needed <= capacity else { break }
+            used += needed
+            secondaryTaken = next
+            coreTaken = index + 1
+            if isPrayerNotification(item) { lastPrayerIndex = index }
+        }
+        guard let lastPrayerIndex else { return [] }
+        let horizon = core[lastPrayerIndex].fireDate
+        let kept = core[..<min(coreTaken, lastPrayerIndex + 1)]
+        let extras = secondary[..<secondaryTaken].filter { $0.fireDate <= horizon }
+        return (kept + extras).sorted { $0.fireDate < $1.fireDate }
     }
 }
 
@@ -322,32 +361,9 @@ public struct NotificationScheduler: Sendable {
         try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
     }
 
-    /// Bizim kurduğumuz bekleyen bildirimleri silip verilen listeyi kurar. Başka kaynaklı bildirimlere dokunmaz.
-    public func replaceAll(with planned: [PlannedNotification]) async throws {
-        let center = UNUserNotificationCenter.current()
-        let ours = await center.pendingNotificationRequests()
-            .map(\.identifier)
-            .filter { $0.hasPrefix(NotificationPlanner.identifierPrefix) }
-        center.removePendingNotificationRequests(withIdentifiers: ours)
-
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
-        for notification in planned {
-            let content = UNMutableNotificationContent()
-            content.title = notification.title
-            content.body = notification.body
-            content.sound = Self.content(for: notification.sound)
-            #if os(iOS)
-            if notification.isTimeSensitive { content.interruptionLevel = .timeSensitive }
-            #endif
-            if let category = notification.categoryIdentifier { content.categoryIdentifier = category }
-            content.userInfo = notification.userInfo
-            var components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: notification.fireDate)
-            components.calendar = calendar
-            components.timeZone = calendar.timeZone
-            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            try await center.add(UNNotificationRequest(identifier: notification.identifier, content: content, trigger: trigger))
-        }
+    /// Bekleyen kuyruğu verilen listeye getirir (bkz. `NotificationQueueSync`). Başka kaynaklı bildirimlere dokunmaz.
+    public func sync(with planned: [PlannedNotification]) async throws {
+        try await NotificationQueueSync.apply(planned, to: SystemNotificationCenter(), now: Date())
     }
 
     static func content(for sound: NotificationSound) -> UNNotificationSound? {

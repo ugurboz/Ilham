@@ -46,8 +46,10 @@ struct AppModelTests {
         let model = makeModel(notifications: notifications)
         await model.start()
         #expect(model.refreshErrorMessage == nil)
-        let plan = (await notifications.lastPlan ?? []).filter { !$0.identifier.contains(".hedef.") } // akşam hatırlatmaları hariç
-        #expect(plan.count == NotificationPlanner.maxPrayerNotifications + 1) // + yenileme hatırlatması
+        let all = await notifications.lastPlan ?? []
+        #expect(all.count <= 64) // iOS sınırı
+        let plan = all.filter { !$0.identifier.contains(".hedef.") } // akşam hatırlatmaları hariç
+        #expect(plan.count > 36) // eskiden 7 gün (35 + yenileme); artık kuyruk kapasiteye kadar dolar
         #expect(!plan.contains { $0.title == Prayer.gunes.displayName })
         #expect(plan.first?.title == Prayer.ogle.displayName) // 06:00'da güneş geçilir, sıradaki öğle
     }

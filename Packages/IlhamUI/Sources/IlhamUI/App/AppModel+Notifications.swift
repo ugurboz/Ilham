@@ -41,7 +41,7 @@ extension AppModel {
 
     /// Mevcut duruma göre kuyruğu kurar. Karar bir öncekiyle aynıysa sistem çağrısı yapılmaz.
     ///
-    /// Tüm çağrılar tek bir zincirde sırayla çalışır (sil-sonra-ekle adımları iç içe geçmesin).
+    /// Tüm çağrılar tek bir zincirde sırayla çalışır (eşitleme adımları iç içe geçmesin).
     /// Karar, sırası geldiğinde güncel durumdan hesaplanır; böylece son çağrı her zaman en son durumu yansıtır.
     func rescheduleNotifications() async {
         let previous = notificationTask
@@ -75,7 +75,7 @@ extension AppModel {
             lastNotificationDecision = decision
         case let .replace(planned):
             do {
-                try await notificationScheduling.replaceAll(with: planned)
+                try await notificationScheduling.sync(with: planned)
                 lastNotificationDecision = decision
             } catch {
                 lastNotificationDecision = nil // bir dahaki fırsatta yeniden denensin
@@ -84,8 +84,9 @@ extension AppModel {
     }
 
     /// Günlük hedef hatırlatmaları: önümüzdeki günlerde 21:00 (Türkiye saati). Bugünün hedefi tamamlandıysa bugünkü
-    /// atlanır; işaretleme değişince kuyruk yeniden kurulur.
-    nonisolated static func dailyGoalReminders(now: Date, todayComplete: Bool, days: Int = 7) -> [PlannedNotification] {
+    /// atlanır; işaretleme değişince kuyruk yeniden kurulur. Yalnızca 3 gün: 64'lük kuyrukta yer vakit
+    /// bildirimlerine kalsın (uygulama açıldıkça ileri kayar).
+    nonisolated static func dailyGoalReminders(now: Date, todayComplete: Bool, days: Int = 3) -> [PlannedNotification] {
         let calendar = DailyGoalModel.calendar
         let today = calendar.startOfDay(for: now)
         return (0..<days).compactMap { offset -> PlannedNotification? in
