@@ -50,3 +50,12 @@ private func istanbul(_ hour: Int, _ minute: Int, day: Int = 5) -> Date {
     #expect(current?.prayer == .yatsi)
     #expect(next.prayer == .imsak)
 }
+
+@Test func timedMaintenanceReloadsWhenItEnds() {
+    let now = Date(timeIntervalSince1970: 2_000_000_000)
+    let soon = now.addingTimeInterval(20 * 60)
+    let result = WidgetTimelinePlanner.entries(for: .maintenance(message: nil), now: now, maintenanceUntil: soon)
+    #expect(result.reloadAt == soon)
+    let far = WidgetTimelinePlanner.entries(for: .maintenance(message: nil), now: now, maintenanceUntil: now.addingTimeInterval(86_400))
+    #expect(far.reloadAt == now.addingTimeInterval(3600))
+}

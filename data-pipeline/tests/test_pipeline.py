@@ -351,3 +351,35 @@ def test_catalog_falls_back_to_bundled_seed(monkeypatch):
     catalog = builder_all.fetch_catalog(None, {"countries": [{"id": 2, "isoCode": "TR"}]}, None)
     assert any(d["id"] == 9541 for d in catalog["districts"])
     assert len(catalog["districts"]) > 800 and catalog["countries"][0]["id"] == 2
+
+
+# --- Kapsamlı kill-switch (K6) ---
+
+def test_kill_switch_passes_plain_and_scoped_values():
+    import builder_all
+    assert builder_all.kill_switch({"killSwitch": {"enabled": False, "message": None}}) == {"enabled": False, "message": None}
+    scoped = builder_all.kill_switch({"killSwitch": {"enabled": True, "message": "Bakım", "districtIds": [9551, 9541, 9541],
+                                                     "until": "2027-02-10T00:00:00Z"}})
+    assert scoped == {"enabled": True, "message": "Bakım", "districtIds": [9541, 9551], "until": "2027-02-10T00:00:00Z"}
+
+
+@pytest.mark.parametrize("bad", [
+    {"enabled": "true", "message": None},
+    {"enabled": True, "message": None, "districtIds": []},
+    {"enabled": True, "message": None, "districtIds": ["9541"]},
+    {"enabled": True, "message": None, "districtIds": [True]},
+    {"enabled": True, "message": None, "until": "2027-02-10"},
+    {"enabled": True, "message": None, "until": "yarin Z"},
+    {"enabled": True, "message": None, "districtId": [9541]},
+    {"enabled": True, "message": 5},
+])
+def test_kill_switch_rejects_malformed_values(bad):
+    import builder_all
+    with pytest.raises(ValueError, match="killSwitch"):
+        builder_all.kill_switch({"killSwitch": bad})
+
+
+def test_repository_config_kill_switch_is_valid():
+    import builder_all
+    with open(os.path.join(os.path.dirname(__file__), "..", "config.json"), encoding="utf-8") as f:
+        builder_all.kill_switch(json.load(f))

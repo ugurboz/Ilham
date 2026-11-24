@@ -403,3 +403,54 @@ private final class CallCounter: @unchecked Sendable {
     #expect(counter.count == 3)
     guard case .ready = repo.displayState() else { Issue.record("kill-switch kalkınca vakitler dönmeli"); return }
 }
+
+// MARK: - Kapsamlı kill-switch (K6)
+
+private func scopedManifest(version: String = "v1", districtIds: String? = nil, until: String? = nil) -> Data {
+    var fields = #""enabled":true,"message":"Bakımdayız""#
+    if let districtIds { fields += #","districtIds":"# + districtIds }
+    if let until { fields += #","until":"# + until }
+    return json("""
+    {"schemaVersion":1,"dataVersion":"\(version)","generatedAt":"2026-10-07T01:00:00Z",
+     "killSwitch":{\(fields)},
+     "defaultDistrictId":9541,"catalogPath":"districts.json","catalogSha256":"x",
+     "timetablePathTemplate":"times/{id}.json"}
+    """)
+}
+
+@Test func scopedKillSwitchOnlyBlocksListedDistricts() async throws {
+    let client = FakeClient(["manifest.json": scopedManifest(districtIds: "[9206]"), "9541.json": timetable()])
+    let repo = PrayerDataRepository(store: makeStore(), client: client, onDataChanged: {})
+    #expect(try await repo.refresh() == .updated) // İstanbul listede değil: normal yenilenir
+    guard case .ready = repo.displayState() else { Issue.record("İstanbul vakitleri görünmeli"); return }
+
+    client.set("manifest.json", scopedManifest(version: "v2", districtIds: "[9541, 9206]"))
+    #expect(try await repo.refresh() == .maintenance(message: "Bakımdayız"))
+    guard case .maintenance = repo.displayState() else { Issue.record("İstanbul engellenmeli"); return }
+}
+
+@Test func timedKillSwitchLiftsByItself() async throws {
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable()])
+    let repo = PrayerDataRepository(store: makeStore(), client: client, onDataChanged: {})
+    _ = try await repo.refresh()
+    client.set("manifest.json", scopedManifest(until: #""2099-01-01T00:00:00Z""#))
+    let before = Date(timeIntervalSince1970: 4_000_000_000) // 2096
+    #expect(try await repo.refresh(now: before) == .maintenance(message: "Bakımdayız"))
+    guard case .maintenance = repo.displayState(at: before) else { Issue.record("süre dolmadan engelli"); return }
+    let after = Date(timeIntervalSince1970: 4_083_955_200) // 2099-06-01: süre doldu, tablo hâlâ geçerli
+    guard case .ready = repo.displayState(at: after) else { Issue.record("süre dolunca vakitler dönmeli"); return }
+}
+
+@Test func malformedScopeFallsBackToGlobalKillSwitch() async throws {
+    // Yazım hatası manifest'i okunamaz yapıp kill-switch'i devre dışı bırakmamalı.
+    let client = FakeClient(["manifest.json": scopedManifest(districtIds: #""9206""#, until: #""yarın""#),
+                             "9541.json": timetable()])
+    let repo = PrayerDataRepository(store: makeStore(), client: client, onDataChanged: {})
+    #expect(try await repo.refresh() == .maintenance(message: "Bakımdayız"))
+}
+
+@Test func legacyKillSwitchWithoutScopeIsGlobal() throws {
+    let decoded = try JSONDecoder().decode(DataManifest.KillSwitch.self, from: json(#"{"enabled":true,"message":null}"#))
+    #expect(decoded.applies(to: 9541, at: Date()) && decoded.applies(to: 1, at: Date()))
+    #expect(!DataManifest.KillSwitch(enabled: false, message: nil, districtIds: [9541]).applies(to: 9541, at: Date()))
+}

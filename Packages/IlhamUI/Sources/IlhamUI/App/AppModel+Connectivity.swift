@@ -43,12 +43,16 @@ extension AppModel {
         }
     }
 
-    /// Bağlantı geri geldi: son deneme başarısızsa, veri azaldıysa ya da hiç yoksa yenile.
+    /// Bağlantı geri geldi: son deneme başarısızsa, veri azaldıysa, hiç yoksa ya da kill-switch açıksa yenile
+    /// (kill-switch kalktıysa vakitler bağlantı gelir gelmez dönsün).
     func connectivityRestored() async {
         guard hasStarted else { return }
-        let noData: Bool
-        if case .noData = displayState { noData = true } else { noData = false }
-        guard refreshErrorMessage != nil || isDataStale || noData else { return }
+        let needsCheck: Bool
+        switch displayState {
+        case .noData, .maintenance: needsCheck = true
+        case .ready: needsCheck = false
+        }
+        guard refreshErrorMessage != nil || isDataStale || needsCheck else { return }
         await refresh()
         await followLocationIfNeeded()
     }

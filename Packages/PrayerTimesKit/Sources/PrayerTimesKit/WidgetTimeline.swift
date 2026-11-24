@@ -20,12 +20,15 @@ public enum WidgetTimelinePlanner {
     public static func entries(
         for state: PrayerDisplayState,
         now: Date,
-        horizon: Int = 12
+        horizon: Int = 12,
+        maintenanceUntil: Date? = nil
     ) -> (entries: [PrayerWidgetSnapshot], reloadAt: Date) {
         switch state {
         case .maintenance(let message):
-            return ([PrayerWidgetSnapshot(date: now, districtName: nil, status: .maintenance(message: message))],
-                    now.addingTimeInterval(60 * 60))
+            // Süreli kill-switch'te bitiş anında hemen yeniden çizilsin (vakitler geri gelir).
+            let hourLater = now.addingTimeInterval(60 * 60)
+            let reloadAt = maintenanceUntil.map { $0 > now ? min($0, hourLater) : hourLater } ?? hourLater
+            return ([PrayerWidgetSnapshot(date: now, districtName: nil, status: .maintenance(message: message))], reloadAt)
         case .noData:
             return ([PrayerWidgetSnapshot(date: now, districtName: nil, status: .noData)], now.addingTimeInterval(60 * 60))
         case let .ready(timetable, schedule, _):
