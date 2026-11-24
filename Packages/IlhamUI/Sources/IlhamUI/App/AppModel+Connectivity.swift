@@ -47,6 +47,7 @@ extension AppModel {
     /// (kill-switch kalktıysa vakitler bağlantı gelir gelmez dönsün).
     func connectivityRestored() async {
         guard hasStarted else { return }
+        await refreshPinned()
         let needsCheck: Bool
         switch displayState {
         case .noData, .maintenance: needsCheck = true

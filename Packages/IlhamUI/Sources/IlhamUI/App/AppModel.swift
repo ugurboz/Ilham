@@ -20,6 +20,11 @@ public final class AppModel {
     public let collections: CollectionsModel
     public let kaza: KazaModel
     public let quran: QuranModel
+    /// Panelden sabitlenmiş mesajlar (feed adresi yoksa hiç ağa çıkmaz).
+    @ObservationIgnored let pinnedRepository: PinnedContentRepository
+    public internal(set) var pinnedFeed: PinnedFeed = .empty
+    /// "Bugün gizle" ile kapatılan mesajlar (kimlik#revizyon#gün; cihaza özel kolaylık).
+    public internal(set) var hiddenPinnedKeys: Set<String> = []
 
     @ObservationIgnored let notificationScheduling: any NotificationScheduling
     @ObservationIgnored let now: @Sendable () -> Date
@@ -87,9 +92,11 @@ public final class AppModel {
         notificationScheduling: any NotificationScheduling,
         locationResolver: (any LocationResolving)? = nil,
         contentItems: [ContentItem] = [],
+        pinnedRepository: PinnedContentRepository? = nil,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.repository = repository
+        self.pinnedRepository = pinnedRepository ?? PinnedContentRepository(store: repository.store)
         self.notificationScheduling = notificationScheduling
         self.locationResolverStorage = locationResolver
         self.contentItems = contentItems
@@ -128,6 +135,7 @@ public final class AppModel {
         notificationAuthorization = await notificationScheduling.authorizationStatus()
         await rescheduleNotifications()
         await refresh()
+        await refreshPinned()
         await followLocationIfNeeded()
     }
 
@@ -138,6 +146,7 @@ public final class AppModel {
         notificationAuthorization = await notificationScheduling.authorizationStatus()
         await rescheduleNotifications()
         if shouldRefreshOnActivation { await refresh() }
+        await refreshPinned()
         await followLocationIfNeeded()
     }
 
@@ -145,7 +154,9 @@ public final class AppModel {
     public func performBackgroundRefresh() async -> Bool {
         _ = await repository.installSeedIfNeeded()
         notificationAuthorization = await notificationScheduling.authorizationStatus()
-        return await refresh()
+        let refreshed = await refresh()
+        await refreshPinned()
+        return refreshed
     }
 
     var shouldRefreshOnActivation: Bool {
@@ -200,6 +211,8 @@ public final class AppModel {
     /// Diskteki seçim ve tabloyu yeniden okur (widget/arka plan değiştirmiş olabilir).
     /// Önbellekteki tablo seçili ilçeye ait değilse (eski ilçe) vakitleri yeni adla göstermez; veri yok sayılır.
     func reloadLocalState() {
+        pinnedFeed = pinnedRepository.feed
+        hiddenPinnedKeys = Set(UserDefaults.standard.stringArray(forKey: Self.hiddenPinnedKey) ?? [])
         selection = repository.selection
         let state = repository.displayState(at: now())
         if case let .ready(timetable, _, _) = state, timetable.districtId != selection.districtId {

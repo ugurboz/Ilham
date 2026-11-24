@@ -26,6 +26,8 @@ struct DailyContentWidget: Widget {
 struct DailyContentEntry: TimelineEntry {
     let date: Date
     let item: ContentItem?
+    /// Panelden sabitlenmiş mesaj gösteriliyorsa onun etiketi ("Günün Mesajı" ya da başlık).
+    var label: String?
     /// Alt satırdaki sıradaki ezan (vakit verisi yoksa ya da bakım modundaysa gösterilmez).
     var nextPrayer: PrayerMoment?
 }
@@ -84,11 +86,23 @@ struct DailyContentProvider: TimelineProvider {
         let horizon = midnights.last ?? now.addingTimeInterval(86_400)
         let boundaries = [now] + Set(prayerBoundaries + midnights).filter { $0 > now && $0 <= horizon }.sorted()
 
+        // Sabitlenmiş mesaj başladığı/bittiği anda ağa çıkmadan değişsin.
+        let pinnedFeed = pinnedFeed()
+        let pinnedBoundaries = pinnedFeed.boundaries(on: .widget, after: now).filter { $0 <= horizon }
+        let allBoundaries = [now] + Set(boundaries.dropFirst() + pinnedBoundaries).sorted()
+
         let settings = displaySettings()
-        let entries = boundaries.map { date in
-            DailyContentEntry(date: date, item: item(on: date, settings: settings), nextPrayer: schedule?.next(after: date))
+        let entries = allBoundaries.map { date in
+            let pinned = pinnedFeed.active(on: .widget, at: date)
+            return DailyContentEntry(date: date, item: pinned?.contentItem ?? item(on: date, settings: settings),
+                                     label: pinned?.label, nextPrayer: schedule?.next(after: date))
         }
-        return (entries, min(boundaries.last ?? horizon, now.addingTimeInterval(6 * 60 * 60)))
+        return (entries, min(allBoundaries.last ?? horizon, now.addingTimeInterval(6 * 60 * 60)))
+    }
+
+    /// Uygulamanın App Group'a yazdığı sabitlenmiş mesajlar (widget ağa çıkmaz).
+    static func pinnedFeed(store: AppGroupStore = AppGroupStore()) -> PinnedFeed {
+        store.load(PinnedFeedCache.self, from: PinnedFeedCache.fileName)?.feed ?? .empty
     }
 }
 
@@ -110,8 +124,8 @@ struct DailyContentWidgetView: View {
         if let item = entry.item {
             VStack(alignment: .leading, spacing: 6) {
                 if family != .accessoryRectangular {
-                    Label(item.kind == .verse ? "Günün Ayeti" : "Günün Hadisi",
-                          systemImage: item.kind == .verse ? "book.closed" : "text.quote")
+                    Label(entry.label ?? (item.kind == .verse ? "Günün Ayeti" : "Günün Hadisi"),
+                          systemImage: entry.label != nil ? "pin.fill" : (item.kind == .verse ? "book.closed" : "text.quote"))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(WidgetPalette.accent(colorScheme))
                 }
