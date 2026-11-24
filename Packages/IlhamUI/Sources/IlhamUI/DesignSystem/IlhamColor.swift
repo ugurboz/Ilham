@@ -81,10 +81,14 @@ public enum DarkPalette: String, Codable, CaseIterable, Sendable {
 
     static let defaultsKey = BrandPalette.darkPaletteDefaultsKey
 
+    /// App Group ayarları tek örnek: dinamik renk sağlayıcısı her trait çözümünde okur, her seferinde yeni
+    /// `UserDefaults(suiteName:)` oluşturulmaz (A-21).
+    nonisolated(unsafe) private static let sharedDefaults = UserDefaults(suiteName: AppGroup.identifier)
+
     /// Dinamik renkler her çizimde bunu okur (UserDefaults bellekte önbellekli, ucuz).
     public static var current: DarkPalette {
-        get { UserDefaults(suiteName: AppGroup.identifier)?.string(forKey: defaultsKey).flatMap(DarkPalette.init) ?? .navy }
-        set { UserDefaults(suiteName: AppGroup.identifier)?.set(newValue.rawValue, forKey: defaultsKey) }
+        get { sharedDefaults?.string(forKey: defaultsKey).flatMap(DarkPalette.init) ?? .navy }
+        set { sharedDefaults?.set(newValue.rawValue, forKey: defaultsKey) }
     }
 }
 

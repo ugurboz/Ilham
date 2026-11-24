@@ -67,7 +67,11 @@ public struct DayTimes: Codable, Sendable, Equatable {
 /// Bir ilçenin vakit tablosu. Veri hattının ürettiği `times/<id>.json` ile aynı yapı.
 public struct DistrictTimetable: VersionedStorable, Equatable {
     public static let currentSchemaVersion = 2
-    public static let fileName = "timetable.json"
+    /// Her ilçenin tablosu kendi dosyasında: uygulama ve widget süreçleri aynı anda yazsa da seçili ilçenin tablosu
+    /// başka ilçenin tablosuyla ezilemez (eskiden tek dosyada son yazan kazanır, vakitler "yok" görünebilirdi).
+    public static func fileName(for districtId: Int) -> String { "timetable-\(districtId).json" }
+    /// 1.x sürümlerinin tek tablo dosyası; ilk açılışta ilçe dosyasına taşınır.
+    public static let legacyFileName = "timetable.json"
 
     public let districtId: Int
     public let districtName: String

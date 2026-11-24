@@ -252,10 +252,11 @@ struct VerseAndPrayerProvider: TimelineProvider {
         let prayers = NextPrayerProvider.makeEntries(repository: repository, now: now)
         let settings = DailyContentProvider.displaySettings()
         let pinnedFeed = DailyContentProvider.pinnedFeed()
+        let dayCalendar = DailyContentProvider.dayCalendar(state: repository.displayState(at: now), now: now)
         let entries = prayers.entries.map { entry in
             VerseAndPrayerEntry(snapshot: entry.snapshot,
                                 verse: pinnedFeed.active(on: .widget, at: entry.date)?.contentItem
-                                    ?? DailyContentProvider.item(on: entry.date, settings: settings))
+                                    ?? DailyContentProvider.item(on: entry.date, settings: settings, dayCalendar: dayCalendar))
         }
         // Sabitlenmiş mesajın başlangıç/bitişinde de yeniden çizilsin.
         let nextPinnedChange = pinnedFeed.boundaries(on: .widget, after: now).first

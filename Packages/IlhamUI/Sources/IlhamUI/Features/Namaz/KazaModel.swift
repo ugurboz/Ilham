@@ -57,6 +57,8 @@ public struct KazaState: VersionedStorable, Equatable {
     /// Gün anahtarı ("yyyy-MM-dd") -> o gün kılınan kazalar. Son 60 gün tutulur.
     public var prayedByDay: [String: [Vakit: Int]] = [:]
     public var fastedByDay: [String: Int] = [:]
+    /// `prayedByDay` ve `fastedByDay`'in tuttuğu gün sayısı.
+    static let keptDays = 60
     /// Ramazan'da "tutamadım" denilen günler (aynı gün iki kez eklenmesin).
     public var missedRamadanDays: Set<String> = []
     public var lastAction: Action?
@@ -214,7 +216,10 @@ public final class KazaModel {
 
     var storeForTests: AppGroupStore { store }
 
-    private var todayKey: String { DailyGoalModel.key(for: now()) }
+    /// Seçili ilçenin takvimi (AppModel bağlar); vakit tablosu yokken Türkiye.
+    @ObservationIgnored var dayCalendar: @MainActor () -> DayCalendar = { .turkey }
+
+    private var todayKey: String { dayCalendar().key(for: now()) }
 
     public var totalRemaining: Int { state.remaining.values.reduce(0, +) }
     public func todayCount(_ vakit: KazaState.Vakit) -> Int { state.prayedByDay[todayKey]?[vakit] ?? 0 }
@@ -309,9 +314,11 @@ public final class KazaModel {
     private func update(_ change: (inout KazaState) -> Void) {
         change(&state)
         if state.lastAction != nil { state.lastActionAt = now() }
-        let kept = Set(state.prayedByDay.keys.sorted().suffix(60))
-        state.prayedByDay = state.prayedByDay.filter { kept.contains($0.key) }
-        state.fastedByDay = state.fastedByDay.filter { $0.key >= (kept.min() ?? "") }
-        try? store.save(state, to: KazaState.fileName)
+        // Günlük geçmiş son 60 gün tutulur; iki liste aynı tarihten budanır (eskiden oruç geçmişi kılınan namaz
+        // günlerine bağlıydı: yalnız oruç işaretleyen biri tek namaz işaretleyince eski oruç günleri siliniyordu).
+        let cutoff = dayCalendar().key(for: now().addingTimeInterval(-Double(KazaState.keptDays) * 86_400))
+        state.prayedByDay = state.prayedByDay.filter { $0.key >= cutoff }
+        state.fastedByDay = state.fastedByDay.filter { $0.key >= cutoff }
+        store.saveReporting(state, to: KazaState.fileName)
     }
 }

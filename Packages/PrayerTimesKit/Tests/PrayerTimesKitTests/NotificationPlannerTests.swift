@@ -38,6 +38,7 @@ private let start: Date = {
 
 @Test func coverageEndsOnPrayerNotOrphanReminder() {
     var preferences = NotificationPreferences.default
+    preferences.remindsFriday = false // yalnızca vakit + ön hatırlatma çiftleri sayılsın
     for prayer in Prayer.allCases { preferences.update(prayer) { $0.reminderMinutes = 10 } }
     let plan = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 30)), districtName: "İstanbul",
                                         preferences: preferences, now: start).dropLast()
@@ -100,6 +101,7 @@ private let start: Date = {
 
 @Test func remindersNeverExceedSystemLimit() {
     var preferences = NotificationPreferences.default
+    preferences.remindsFriday = false // yalnızca vakit + ön hatırlatma çiftleri sayılsın
     for prayer in Prayer.allCases { preferences.update(prayer) { $0.reminderMinutes = 10 } }
     let plan = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 30)), districtName: "İstanbul",
                                         preferences: preferences, now: start)
@@ -130,6 +132,8 @@ private let start: Date = {
     #expect(loaded.enabledPrayers == [.gunes, .aksam])
     #expect(loaded.setting(for: .aksam).reminderMinutes == nil)
     #expect(loaded.includesContent)
+    // Eski dosya taşındı, "okunamadı" yedeği alınmadı.
+    #expect(!FileManager.default.fileExists(atPath: store.unreadableBackupURL(for: NotificationPreferences.fileName).path))
 }
 
 @Test func religiousDayNotificationAtTenWithSnippet() throws {

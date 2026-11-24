@@ -1,0 +1,603 @@
+{
+ "version": 1,
+ "source": "Din İşleri Yüksek Kurulu, \"Allah’ın 99 ismi hakkında bilgi verir misiniz?\" (16 Şubat 2023)",
+ "sourceURL": "https://kurul.diyanet.gov.tr/tr/fetva/allahin-99-ismi-hakkinda-bilgi-verir-misiniz/56aa0e7b-6fe0-45ce-0892-08dd1c135351",
+ "retrieved": "2026-11-24",
+ "notice": "Metin kaynaktaki haliyle, değiştirilmeden alınmıştır. Liste Tirmizî (De‘avât, 83) rivayetine göredir.",
+ "names": [
+  {
+   "number": 1,
+   "name": "Allah",
+   "arabic": "اللَّهُ",
+   "meaning": "Tek yaratıcının özel ismi, varlığı zorunlu olan, bütün kemâl sıfatları kendisinde toplayan hakiki ma‘bûd."
+  },
+  {
+   "number": 2,
+   "name": "er-Rahmân",
+   "arabic": "الرَّحْمنُ",
+   "meaning": "Sonsuz merhametiyle lütuf ve ihsanda bulunan."
+  },
+  {
+   "number": 3,
+   "name": "er-Rahîm",
+   "arabic": "الرَّحِيمُ",
+   "meaning": "Rahmetiyle her şeyi kuşatan."
+  },
+  {
+   "number": 4,
+   "name": "el-Melik",
+   "arabic": "الْمَلِكُ",
+   "meaning": "Bütün varlıkların sahibi/hükümdârı."
+  },
+  {
+   "number": 5,
+   "name": "el-Kuddûs",
+   "arabic": "الْقُدُّوسُ",
+   "meaning": "Eksiklik ve kusurlardan münezzeh/uzak olan, bütün kemâl sıfatları kendisinde toplayan."
+  },
+  {
+   "number": 6,
+   "name": "es-Selâm",
+   "arabic": "السَّلاَمُ",
+   "meaning": "Esenlik ve selâmet veren, yaratılmışlara özgü değişikliklerden ve yok oluştan münezzeh olan."
+  },
+  {
+   "number": 7,
+   "name": "el-Mü’min",
+   "arabic": "الْمُؤْمِنُ",
+   "meaning": "Bütün mahlûkâta emniyet/güven veren ve kendisine güvenilen."
+  },
+  {
+   "number": 8,
+   "name": "el-Müheymin",
+   "arabic": "الْمُهَيْمِنُ",
+   "meaning": "Kâinatın bütün işlerini gözetip yöneten, her şeyi hükmü altına alan."
+  },
+  {
+   "number": 9,
+   "name": "el-Azîz",
+   "arabic": "الْعَزِيزُ",
+   "meaning": "Ulu, galip, her şeye üstün gelen izzet sahibi."
+  },
+  {
+   "number": 10,
+   "name": "el-Cebbâr",
+   "arabic": "الْجَبَّارُ",
+   "meaning": "Dilediğini yaptırma gücüne sahip olan, her şeyi tasarrufu altına alan ve irâdesini her durumda yürüten."
+  },
+  {
+   "number": 11,
+   "name": "el-Mütekebbir",
+   "arabic": "الْمُتَكَبِّرُ",
+   "meaning": "Büyüklüğünü izhar eden, son derece ulu, yüce."
+  },
+  {
+   "number": 12,
+   "name": "el-Hâlik",
+   "arabic": "الْخَالِقُ",
+   "meaning": "Her şeyin yaratıcısı, hikmeti gereği her şeyi ölçülü yaratan."
+  },
+  {
+   "number": 13,
+   "name": "el-Bâri’",
+   "arabic": "الْبَارِئُ",
+   "meaning": "Yoktan yaratan, maddesi ve örneği olmadan îcat eden."
+  },
+  {
+   "number": 14,
+   "name": "el-Musavvir",
+   "arabic": "الْمُصَوِّرُ",
+   "meaning": "Varlığa şekil ve sûret veren."
+  },
+  {
+   "number": 15,
+   "name": "el-Gaffâr",
+   "arabic": "الْغَفَّارُ",
+   "meaning": "Kusur ve günahları örten, çokça bağışlayan."
+  },
+  {
+   "number": 16,
+   "name": "el-Kahhâr",
+   "arabic": "الْقَهَّارُ",
+   "meaning": "Yenilmeyen, dilediğini yerine getiren, kendisine her şeyin boyun eğdiği yegâne kudret ve tasarruf sahibi."
+  },
+  {
+   "number": 17,
+   "name": "el-Vehhâb",
+   "arabic": "الْوَهَّابُ",
+   "meaning": "Karşılıksız olarak çokça nimet veren ve ihsanda bulunan."
+  },
+  {
+   "number": 18,
+   "name": "er-Rezzâk",
+   "arabic": "الرَّزَّاقُ",
+   "meaning": "Maddî ve manevî bol rızık veren, her türlü rızık imkânlarını yaratan."
+  },
+  {
+   "number": 19,
+   "name": "el-Fettâh",
+   "arabic": "الْفَتَّاحُ",
+   "meaning": "Hayır kapılarını açan, hükmüyle adaleti sağlayan."
+  },
+  {
+   "number": 20,
+   "name": "el-Alîm",
+   "arabic": "الْعَلِيمُ",
+   "meaning": "İlmi her şeyi kuşatan."
+  },
+  {
+   "number": 21,
+   "name": "el-Kâbız",
+   "arabic": "الْقَابِضُ",
+   "meaning": "Her şeyi teslim alan, hikmeti gereği rızkı ve her türlü nimeti ölçülü veren, eceli gelenlerin ruhlarını teslim alan."
+  },
+  {
+   "number": 22,
+   "name": "el-Bâsıt",
+   "arabic": "الْبَاسِطُ",
+   "meaning": "Rızkı ve her türlü rızık imkânını genişleten, ömürleri uzatan."
+  },
+  {
+   "number": 23,
+   "name": "el-Hâfıd",
+   "arabic": "الْخَافِضُ",
+   "meaning": "Kâfirleri ve zalimleri alçaltan."
+  },
+  {
+   "number": 24,
+   "name": "er-Râfi`",
+   "arabic": "الرَّافِعُ",
+   "meaning": "Müminleri yükselten, izzetli ve şerefli kılan."
+  },
+  {
+   "number": 25,
+   "name": "el-Muizz",
+   "arabic": "الْمُعِزُّ",
+   "meaning": "Yücelten, güçlü ve aziz kılan."
+  },
+  {
+   "number": 26,
+   "name": "el-Müzill",
+   "arabic": "الْمُذِلُّ",
+   "meaning": "Boyun eğdiren, değersiz kılan."
+  },
+  {
+   "number": 27,
+   "name": "es-Semî`",
+   "arabic": "السَّمِيعُ",
+   "meaning": "Her şeyi işiten."
+  },
+  {
+   "number": 28,
+   "name": "el-Basîr",
+   "arabic": "الْبَصِيرُ",
+   "meaning": "Her şeyi gören."
+  },
+  {
+   "number": 29,
+   "name": "el-Hakem",
+   "arabic": "الْحَكَمُ",
+   "meaning": "Nihaî hükmü veren."
+  },
+  {
+   "number": 30,
+   "name": "el-Adl",
+   "arabic": "الْعَدْلُ",
+   "meaning": "Adaletli, her şeyi yerli yerinde yapan."
+  },
+  {
+   "number": 31,
+   "name": "el-Latîf",
+   "arabic": "اللَّطِيفُ",
+   "meaning": "En gizli ve ince hususları dahi bilen, lütufta bulunan, zâtı duyularla algılanamayan, fiillerini rıfk ile gerçekleştiren."
+  },
+  {
+   "number": 32,
+   "name": "el-Habîr",
+   "arabic": "الْخَبِيرُ",
+   "meaning": "Gizli ve açık her şeyden haberdar olan, dilediğini haber veren."
+  },
+  {
+   "number": 33,
+   "name": "el-Halîm",
+   "arabic": "الْحَلِيمُ",
+   "meaning": "Sabırlı, acele ve kızgınlıkla muamele etmeyen, kudreti olduğu hâlde hemen cezalandırmayan."
+  },
+  {
+   "number": 34,
+   "name": "el-Azîm",
+   "arabic": "الْعَظِيمُ",
+   "meaning": "Zât ve sıfatları bakımından pek yüce olan, azametli olan."
+  },
+  {
+   "number": 35,
+   "name": "el-Gafûr",
+   "arabic": "الْغَفُورُ",
+   "meaning": "Çok affedici ve bağışlayıcı olan."
+  },
+  {
+   "number": 36,
+   "name": "eş-Şekûr",
+   "arabic": "الشَّكُورُ",
+   "meaning": "Yapılan iyi amellerin karşılığını bolca veren."
+  },
+  {
+   "number": 37,
+   "name": "el-Aliyy",
+   "arabic": "الْعَلِيُّ",
+   "meaning": "Yücelik ve hükümranlıkta kendisine eşit veya kendisinden daha üstün bir varlık bulunmayan."
+  },
+  {
+   "number": 38,
+   "name": "el-Kebîr",
+   "arabic": "الْكَبِيرُ",
+   "meaning": "Zâtının ve sıfatlarının mahiyeti bilinemeyecek kadar büyük ve ulu olan."
+  },
+  {
+   "number": 39,
+   "name": "el-Hafîz",
+   "arabic": "الْحَفِيظُ",
+   "meaning": "Her şey gözetiminde olan, koruyan ve kâinatı dengede tutan."
+  },
+  {
+   "number": 40,
+   "name": "el-Mukît",
+   "arabic": "الْمُقِيتُ",
+   "meaning": "Mahlukatın gıdasını yaratıp veren, güç yetiren ve koruyup gözeten."
+  },
+  {
+   "number": 41,
+   "name": "el-Hasîb",
+   "arabic": "الْحَسِيبُ",
+   "meaning": "Hesaba çeken, her şeyin neticesini bilen."
+  },
+  {
+   "number": 42,
+   "name": "el-Celîl",
+   "arabic": "الْجَلِيلُ",
+   "meaning": "Hiçbir kayıt ve kıyas kabul etmeksizin azamet sahibi, kıymeti ve mertebesi en yüce olan."
+  },
+  {
+   "number": 43,
+   "name": "el-Kerîm",
+   "arabic": "الْكَرِيمُ",
+   "meaning": "Çok cömert, nimet ve ihsanı bol olan."
+  },
+  {
+   "number": 44,
+   "name": "er-Rakîb",
+   "arabic": "الرَّقِيبُ",
+   "meaning": "Gözeten, koruyan ve bütün işler murakabesi/kontrolü altında olan."
+  },
+  {
+   "number": 45,
+   "name": "el-Mücîb",
+   "arabic": "الْمُجِيبُ",
+   "meaning": "Dua ve dilekleri kabul eden."
+  },
+  {
+   "number": 46,
+   "name": "el-Vâsi`",
+   "arabic": "الْوَاسِعُ",
+   "meaning": "İlmi, rahmeti ve kudreti her şeyi kuşatan."
+  },
+  {
+   "number": 47,
+   "name": "el-Hakîm",
+   "arabic": "الْحَكِيمُ",
+   "meaning": "Her işi, emri ve yasağı yerli yerinde olan."
+  },
+  {
+   "number": 48,
+   "name": "el-Vedûd",
+   "arabic": "الْوَدُودُ",
+   "meaning": "Müminleri seven ve onlar tarafından da sevilen."
+  },
+  {
+   "number": 49,
+   "name": "el-Mecîd",
+   "arabic": "الْمَجِيدُ",
+   "meaning": "Her türlü eksiklikten münezzeh, lütuf ve ikramı bol olan."
+  },
+  {
+   "number": 50,
+   "name": "el-Bâis",
+   "arabic": "الْبَاعِثُ",
+   "meaning": "Ölüleri dirilten, peygamberler gönderen."
+  },
+  {
+   "number": 51,
+   "name": "eş-Şehîd",
+   "arabic": "الشَّهِيدُ",
+   "meaning": "Her şeye muttali olan, kendisine hiçbir şey gizli kalmayan."
+  },
+  {
+   "number": 52,
+   "name": "el-Hakk",
+   "arabic": "الْحَقُّ",
+   "meaning": "Bizzat ve sürekli olarak var olan, varlığı kendinden olan, uluhiyet ve rububiyeti gerçek olan."
+  },
+  {
+   "number": 53,
+   "name": "el-Vekîl",
+   "arabic": "الْوَكِيلُ",
+   "meaning": "Bütün yaratıkların işlerinin görülmesinde güvenilip dayanılan, bu konuda tam yeterli olan."
+  },
+  {
+   "number": 54,
+   "name": "el-Kavî",
+   "arabic": "الْقَوِيُّ",
+   "meaning": "Gücü ve kuvveti her şeye yeten."
+  },
+  {
+   "number": 55,
+   "name": "el-Metîn",
+   "arabic": "الْمَتِينُ",
+   "meaning": "Âcizliği, zafiyeti ve güçsüzlüğü olmayan, güçlü olan."
+  },
+  {
+   "number": 56,
+   "name": "el-Velî",
+   "arabic": "الْوَلِيُّ",
+   "meaning": "Müminlere dost ve yardımcı olan."
+  },
+  {
+   "number": 57,
+   "name": "el-Hamîd",
+   "arabic": "الْحَمِيدُ",
+   "meaning": "Çok övülen, bütün övgülere ve övgülerin en yücesine layık olan."
+  },
+  {
+   "number": 58,
+   "name": "el-Muhsî",
+   "arabic": "الْمُحْصِي",
+   "meaning": "Gizli ve âşikâr her şeyin ölçü ve sayısını bütün ayrıntılarıyla bilen."
+  },
+  {
+   "number": 59,
+   "name": "el-Mübdi’",
+   "arabic": "الْمُبْدِئُ",
+   "meaning": "Her şeyi yoktan var eden."
+  },
+  {
+   "number": 60,
+   "name": "el-Muîd",
+   "arabic": "الْمُعِيدُ",
+   "meaning": "Varlıkları ölümlerinden sonra tekrar yaratan."
+  },
+  {
+   "number": 61,
+   "name": "el-Muhyî",
+   "arabic": "الْمُحْيِي",
+   "meaning": "Hayat veren, yaşatan ve dirilten."
+  },
+  {
+   "number": 62,
+   "name": "el-Mümît",
+   "arabic": "الْمُمِيتُ",
+   "meaning": "Öldüren, canları kabzeden."
+  },
+  {
+   "number": 63,
+   "name": "el-Hayy",
+   "arabic": "الْحَيُّ",
+   "meaning": "Ezelî ve ebedî olarak diri ve ölümsüz olan."
+  },
+  {
+   "number": 64,
+   "name": "el-Kayyûm",
+   "arabic": "الْقَيُّومُ",
+   "meaning": "Varlığı kendinden olan, her şeyin varlığı kendisine bağlı olan, kâinatı idare eden."
+  },
+  {
+   "number": 65,
+   "name": "el-Vâcid",
+   "arabic": "الْوَاجِدُ",
+   "meaning": "Her şeyi bilen, hiçbir şeye muhtaç olmayan, emrini ve isteğini daima gerçekleştiren."
+  },
+  {
+   "number": 66,
+   "name": "el-Mâcid",
+   "arabic": "الْمَاجِدُ",
+   "meaning": "Şânı yüce ve sonsuz kerem sahibi olan."
+  },
+  {
+   "number": 67,
+   "name": "el-Vâhid",
+   "arabic": "الْوَاحِدُ",
+   "meaning": "Bir, tek, yegâne varlık; zâtında, ilah ve rab oluşunda ortağı olmayan."
+  },
+  {
+   "number": 68,
+   "name": "es-Samed",
+   "arabic": "الصَّمَدُ",
+   "meaning": "Herkesin kendisine muhtaç olduğu, kendisi ise kimseye muhtaç olmayan, ezelî ve ebedî olan."
+  },
+  {
+   "number": 69,
+   "name": "el-Kâdir",
+   "arabic": "الْقَادِرُ",
+   "meaning": "Her şeye gücü yeten."
+  },
+  {
+   "number": 70,
+   "name": "el-Muktedir",
+   "arabic": "الْمُقْتَدِرُ",
+   "meaning": "Güç ve kuvvetinde hiçbir sınır olmayan."
+  },
+  {
+   "number": 71,
+   "name": "el-Mukaddim",
+   "arabic": "الْمُقَدِّمُ",
+   "meaning": "Hikmeti gereği istediğini öne alan, ileri geçiren."
+  },
+  {
+   "number": 72,
+   "name": "el-Muahhir",
+   "arabic": "الْمُؤَخِّرُ",
+   "meaning": "Hikmeti gereği dilediğini geriye bırakan."
+  },
+  {
+   "number": 73,
+   "name": "el-Evvel",
+   "arabic": "الأَوَّلُ",
+   "meaning": "Varlığının başlangıcı olmayan, ezelî olan."
+  },
+  {
+   "number": 74,
+   "name": "el-Âhir",
+   "arabic": "الآخِرُ",
+   "meaning": "Varlığının sonu olmayan, ebedî olan."
+  },
+  {
+   "number": 75,
+   "name": "ez-Zâhir",
+   "arabic": "الظَّاهِرُ",
+   "meaning": "Varlığını ve birliğini belgeleyen birçok delilin bulunması açısından varlığı açık olan."
+  },
+  {
+   "number": 76,
+   "name": "el-Bâtın",
+   "arabic": "الْبَاطِنُ",
+   "meaning": "Zâtı itibarıyla gizli olan, bütün gizlilikleri bilen."
+  },
+  {
+   "number": 77,
+   "name": "el-Vâlî",
+   "arabic": "الْوَالِي",
+   "meaning": "Kâinatı yöneten, onlar için gerekli olan her şeyi üstlenen."
+  },
+  {
+   "number": 78,
+   "name": "el-Müteâlî",
+   "arabic": "الْمُتَعَالِي",
+   "meaning": "Noksanlıklardan berî, aşkın ve yüce olan."
+  },
+  {
+   "number": 79,
+   "name": "el-Berr",
+   "arabic": "الْبَرُّ",
+   "meaning": "Çokça iyilik eden."
+  },
+  {
+   "number": 80,
+   "name": "et-Tevvâb",
+   "arabic": "التَّوَّابُ",
+   "meaning": "Kullarını tövbelerini kabul eden."
+  },
+  {
+   "number": 81,
+   "name": "el-Müntakım",
+   "arabic": "الْمُنْتَقِمُ",
+   "meaning": "Suçluları yaptıklarına karşılık cezalandıran."
+  },
+  {
+   "number": 82,
+   "name": "el-Afüvv",
+   "arabic": "الْعَفُوُّ",
+   "meaning": "Çokça affeden."
+  },
+  {
+   "number": 83,
+   "name": "er-Raûf",
+   "arabic": "الرَّؤُوفُ",
+   "meaning": "Merhameti ve şefkati çok olan."
+  },
+  {
+   "number": 84,
+   "name": "Mâlikü’l-mülk",
+   "arabic": "مَالِكُ الْمُلْكِ",
+   "meaning": "Mülkün gerçek sahibi, tüm mevcûdâtı idare eden."
+  },
+  {
+   "number": 85,
+   "name": "Zü’l-celâli ve’l-ikrâm",
+   "arabic": "ذُو الْجَلاَلِ وَالإِكْرَامِ",
+   "meaning": "Sonsuz yücelik ve ikram sahibi olan."
+  },
+  {
+   "number": 86,
+   "name": "el-Muksit",
+   "arabic": "الْمُقْسِطُ",
+   "meaning": "Adaleti gerçekleştiren, hakkaniyetle hükmeden."
+  },
+  {
+   "number": 87,
+   "name": "el-Câmi‘",
+   "arabic": "الْجَامِعُ",
+   "meaning": "Dünya ve ahirette bütün mahlûkâtı bir araya getirme kudretine sahip olan."
+  },
+  {
+   "number": 88,
+   "name": "el-Ganî",
+   "arabic": "الْغَنِيُّ",
+   "meaning": "Hiçbir şeye ihtiyacı olmayan."
+  },
+  {
+   "number": 89,
+   "name": "el-Muğnî",
+   "arabic": "الْمُغْنِي",
+   "meaning": "İhtiyaçtan kurtaran zengin kılan."
+  },
+  {
+   "number": 90,
+   "name": "el-Mâni`",
+   "arabic": "الْمَانِعُ",
+   "meaning": "Hikmeti gereği engel koyan, mâni olan."
+  },
+  {
+   "number": 91,
+   "name": "ed-Dârr",
+   "arabic": "الضَّارُّ",
+   "meaning": "Hikmeti gereği elem ve zarar verici şeyleri yaratan."
+  },
+  {
+   "number": 92,
+   "name": "en-Nâfi`",
+   "arabic": "النَّافِعُ",
+   "meaning": "Hayrı ve faydayı yaratan ve veren."
+  },
+  {
+   "number": 93,
+   "name": "en-Nûr",
+   "arabic": "النُّورُ",
+   "meaning": "Nurlandıran, her şeyi aydınlatan, kalplere nur ve iman veren."
+  },
+  {
+   "number": 94,
+   "name": "el-Hâdî",
+   "arabic": "الْهَادِي",
+   "meaning": "Doğru yolu gösteren, hidâyete erdiren."
+  },
+  {
+   "number": 95,
+   "name": "el-Bedî`",
+   "arabic": "الْبَدِيعُ",
+   "meaning": "Örneksiz ve benzersiz olarak yoktan yaratan."
+  },
+  {
+   "number": 96,
+   "name": "el-Bâkî",
+   "arabic": "الْبَاقِي",
+   "meaning": "Varlığı sürekli olan, ebedî, sonsuz olan."
+  },
+  {
+   "number": 97,
+   "name": "el-Vâris",
+   "arabic": "الْوَارِثُ",
+   "meaning": "Varlığının sonunun bulunmaması vasfıyla kâinatın gerçek sahibi."
+  },
+  {
+   "number": 98,
+   "name": "er-Reşîd",
+   "arabic": "الرَّشِيدُ",
+   "meaning": "Yol gösteren, her işi isabetli olan."
+  },
+  {
+   "number": 99,
+   "name": "es-Sabûr",
+   "arabic": "الصَّبُورُ",
+   "meaning": "Günahkârları hemen cezalandırmayıp onlara mühlet tanıyan."
+  }
+ ]
+}

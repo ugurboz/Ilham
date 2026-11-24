@@ -21,3 +21,12 @@ private let items = [
     #expect(ContentSearch.search("اذكروني", in: items).map(\.id) == ["v1"])
     #expect(ContentSearch.search("أذكركم", in: items).map(\.id) == ["v1"])
 }
+
+@Test func prebuiltIndexMatchesOneShotSearch() throws {
+    let items = try ContentLibrary.bundled().items
+    let index = ContentSearchIndex(items: items)
+    #expect(index.count == items.count)
+    for query in ["namaz", "sabır şükür", "buhari 1", "الحمد", "  ", "Âl-i İmrân"] {
+        #expect(index.search(query).map(\.id) == ContentSearch.search(query, in: items).map(\.id))
+    }
+}
