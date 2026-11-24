@@ -381,7 +381,13 @@ public struct NotificationScheduler: Sendable {
         switch sound {
         case .silent: nil
         case .standard: .default
-        default: sound.fileName.map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
+        default:
+            #if os(watchOS)
+            // watchOS dosyadan ses yüklemez; saat bildirim kurmaz zaten (iPhone'dakiler yansır).
+            .default
+            #else
+            sound.fileName.map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
+            #endif
         }
     }
 

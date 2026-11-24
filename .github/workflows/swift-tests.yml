@@ -24,3 +24,18 @@ jobs:
             (cd Packages/$p && swift test) || exit 1
             echo "::endgroup::"
           done
+
+  # Apple Watch uygulaması bu üç paketi kullanır: watchOS'ta derlenmeyen bir değişiklik burada yakalanır.
+  watchos-build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paketleri watchOS simülatörü için derle
+        run: |
+          for p in CoreKit PrayerTimesKit ContentKit; do
+            echo "::group::$p (watchOS)"
+            (cd Packages/$p && xcodebuild -scheme $p -destination 'generic/platform=watchOS Simulator' \
+              -derivedDataPath "$RUNNER_TEMP/dd" build -quiet) || exit 1
+            echo "::endgroup::"
+          done

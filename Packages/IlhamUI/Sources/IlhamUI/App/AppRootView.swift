@@ -51,7 +51,10 @@ public struct AppRootView: View {
             #endif
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
+            guard phase == .active else {
+                model.zikirmatik.flush() // bekleyen sayaç yazımı arka plana geçmeden diske
+                return
+            }
             Task { await model.sceneBecameActive() }
         }
         // Olumlu an: bugün bir namaz daha işaretlendi. Dokunuşun geri bildirimi bitsin diye kısa bir bekleme.

@@ -11,7 +11,18 @@ import Testing
     let model = ZikirmatikModel(store: store)
     model.increment()
     model.increment()
+    model.flush()
     #expect(ZikirmatikModel(store: store).state.count == 2)
+}
+
+@MainActor
+@Test func rapidTapsAreSavedOnceAfterAShortDelay() async throws {
+    let store = makeStore()
+    let model = ZikirmatikModel(store: store)
+    for _ in 0..<10 { model.increment() }
+    #expect(ZikirmatikModel(store: store).state.count == 0) // henüz diske yazılmadı (her dokunuşta yazım yok)
+    try await Task.sleep(for: ZikirmatikModel.saveDelay + .milliseconds(400))
+    #expect(ZikirmatikModel(store: store).state.count == 10)
 }
 
 @MainActor

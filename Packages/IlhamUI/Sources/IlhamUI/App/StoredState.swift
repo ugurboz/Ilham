@@ -102,29 +102,6 @@ struct AppearanceState: VersionedStorable, Equatable {
     }
 }
 
-/// Zikirmatik sayacı. App Group'ta tutulur (ileride widget da okuyabilir).
-public struct ZikirState: VersionedStorable, Equatable {
-    public static let currentSchemaVersion = 1
-    public static let fileName = "zikirmatik.json"
-
-    /// Toplam çekilen zikir sayısı (turlar dahil).
-    public var count: Int
-    /// Bir turun hedefi (33, 99, 100 veya özel).
-    public var target: Int
-
-    public init(count: Int = 0, target: Int = 33) {
-        self.count = count
-        self.target = target
-    }
-
-    /// Tamamlanan tur sayısı.
-    public var rounds: Int { target > 0 ? count / target : 0 }
-    /// İçinde bulunulan turdaki sayı.
-    public var countInRound: Int { target > 0 ? count % target : count }
-    /// İçinde bulunulan turun ilerlemesi (0...1).
-    public var progress: Double { target > 0 ? Double(countInRound) / Double(target) : 0 }
-}
-
 extension DistrictTimetable {
     /// Tablodaki büyük harfli adları Türkçe kurallarla gösterime hazırlar.
     var displayDistrict: DistrictCatalog.District {
