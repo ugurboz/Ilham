@@ -396,7 +396,7 @@ public actor PrayerDataRepository {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = first.timeZone
         let parts = calendar.dateComponents([.year, .month, .day], from: firstDate.addingTimeInterval(-86_400))
-        let yesterday = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        let yesterday = DayCalendar.isoKey(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
         guard let carried = cached.days.first(where: { $0.date == yesterday }) else { return new }
         return DistrictTimetable(districtId: new.districtId, districtName: new.districtName, cityId: new.cityId,
                                  cityName: new.cityName, countryId: new.countryId, source: new.source,
