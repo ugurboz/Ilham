@@ -29,6 +29,8 @@ public enum PrayerDataError: Error, Equatable {
     case unsupportedSchema(Int)
     case integrityCheckFailed
     case invalidTimetable(String)
+    /// CDN, manifest'ten eski bir tablo sundu (yeniden denendi, yine eski).
+    case staleTimetable
 }
 
 public enum RefreshOutcome: Sendable, Equatable {
@@ -130,10 +132,12 @@ public actor PrayerDataRepository {
         await acquire()
         defer { release() }
         let manifest = try await fetchManifest()
-        let timetable = try await downloadTimetable(districtId: newSelection.districtId, manifest: manifest)
-        try store.save(timetable, to: DistrictTimetable.fileName)
+        let download = try await downloadTimetable(districtId: newSelection.districtId, manifest: manifest)
+        try store.save(download.timetable, to: DistrictTimetable.fileName)
         try store.save(newSelection, to: DistrictSelection.fileName)
-        try store.save(manifest, to: DataManifest.fileName)
+        // CDN eski tablo verdiyse ilçe yine değişir (geçerli vakitler var), ama sürüm "işlendi" sayılmaz:
+        // bir sonraki yenileme tabloyu yeniden ister.
+        try store.save(download.isCurrent ? manifest : manifest.withoutDataVersion(), to: DataManifest.fileName)
         onDataChanged()
     }
 
@@ -196,7 +200,9 @@ public actor PrayerDataRepository {
 
         let timetable: DistrictTimetable
         do {
-            timetable = try await downloadTimetable(districtId: districtId, manifest: manifest)
+            let download = try await downloadTimetable(districtId: districtId, manifest: manifest)
+            guard download.isCurrent else { throw PrayerDataError.staleTimetable }
+            timetable = download.timetable
         } catch {
             // Kill-switch durumu yine de güncel olsun; eski dataVersion korunsun ki sonraki deneme tabloyu tekrar indirsin.
             if killSwitchChanged, let previousManifest {
@@ -279,9 +285,25 @@ public actor PrayerDataRepository {
         try store.save(CachedReligiousDays(sha256: sha, days: entries), to: CachedReligiousDays.fileName)
     }
 
-    private func downloadTimetable(districtId: Int, manifest: DataManifest) async throws -> DistrictTimetable {
-        let data = try await client.get(url(manifest.timetablePath(for: districtId)))
-        return try Self.decodeTimetable(data, expectedDistrictId: districtId)
+    /// Tabloyu manifest sürümüyle ister (`?v=`): CDN'in eski kopyası atlanır. Gelen tablo yine eskiyse bir kez,
+    /// önbelleği kesin atlayan bir anahtarla yeniden denenir. Eski yayınlarda (sürüm alanı yok) tablo güncel sayılır.
+    private func downloadTimetable(districtId: Int, manifest: DataManifest) async throws
+        -> (timetable: DistrictTimetable, isCurrent: Bool) {
+        let path = manifest.timetablePath(for: districtId)
+        var timetable = try Self.decodeTimetable(
+            try await client.get(url(path, version: manifest.dataVersion)), expectedDistrictId: districtId
+        )
+        if Self.isStale(timetable, for: manifest) {
+            timetable = try Self.decodeTimetable(
+                try await client.get(url(path, version: manifest.dataVersion, bust: true)), expectedDistrictId: districtId
+            )
+        }
+        return (timetable, !Self.isStale(timetable, for: manifest))
+    }
+
+    static func isStale(_ timetable: DistrictTimetable, for manifest: DataManifest) -> Bool {
+        guard let version = timetable.dataVersion, !manifest.dataVersion.isEmpty else { return false }
+        return version != manifest.dataVersion
     }
 
     // MARK: - Sıralama
@@ -320,6 +342,14 @@ public actor PrayerDataRepository {
         baseURL.appendingPathComponent(path, isDirectory: false)
     }
 
+    private func url(_ path: String, version: String, bust: Bool = false) -> URL {
+        var components = URLComponents(url: url(path), resolvingAgainstBaseURL: false)
+        var items = [URLQueryItem(name: "v", value: version)]
+        if bust { items.append(URLQueryItem(name: "r", value: UUID().uuidString)) }
+        components?.queryItems = items
+        return components?.url ?? url(path)
+    }
+
     /// Uygulama sürecinin varsayılan `onDataChanged` davranışı.
     public static func reloadAllWidgets() {
         #if canImport(WidgetKit) && !os(macOS)
@@ -348,7 +378,7 @@ public actor PrayerDataRepository {
         guard let carried = cached.days.first(where: { $0.date == yesterday }) else { return new }
         return DistrictTimetable(districtId: new.districtId, districtName: new.districtName, cityId: new.cityId,
                                  cityName: new.cityName, countryId: new.countryId, source: new.source,
-                                 generatedAt: new.generatedAt, days: [carried] + new.days)
+                                 generatedAt: new.generatedAt, days: [carried] + new.days, dataVersion: new.dataVersion)
     }
 
     static func sha256(_ data: Data) -> String {

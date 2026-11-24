@@ -395,3 +395,31 @@ def test_short_last_good_table_is_carried_not_dropped():
                                     previous, "diyanet")
     assert result.status == "carried"
     assert result.timetable is previous
+
+
+def test_every_published_timetable_carries_the_manifest_data_version(tmp_path, monkeypatch):
+    # X1: CDN eski times/<id>.json sunarsa uygulama bunu manifest'teki sürümle karşılaştırıp yakalar.
+    import builder_all
+    import fetcher
+
+    class Fake:
+        def __init__(self, name):
+            self.name, self.calls = name, []
+
+        def times(self, session, district_id):
+            return make_days(40, start=builder_all.turkey_today())
+
+    districts = [dict(DISTRICT, id=i) for i in (9541, 2)]
+    source = Fake("p")
+    monkeypatch.setattr(fetcher, "SOURCES", {"p": source, "c": Fake("c")})
+    monkeypatch.setattr(builder_all, "fetch_catalog", lambda *a: {"countries": [], "districts": list(districts)})
+    config = {"apiVersion": "v1", "defaultDistrictId": 9541, "killSwitch": {"enabled": False, "message": None},
+              "sources": {"catalog": "p", "primary": "p", "fallbacks": [],
+                          "check": {"source": "c", "sampleSize": 0, "maxMismatchRatio": 0.1}},
+              "minDaysAhead": 28, "minCoverageDaysAlert": 15, "minCommonDaysWithSecondary": 7,
+              "maxDailyShiftMinutes": 30, "maxFailedDistrictRatio": 0.5, "maxRewrittenDistrictRatio": 0.5}
+    assert builder_all.full_build(config, str(tmp_path / "out"), None, str(tmp_path / "r.md"), None) == 0
+    v1 = tmp_path / "out" / "v1"
+    version = json.loads((v1 / "manifest.json").read_text())["dataVersion"]
+    for district_id in (9541, 2):
+        assert json.loads((v1 / "times" / f"{district_id}.json").read_text())["dataVersion"] == version
