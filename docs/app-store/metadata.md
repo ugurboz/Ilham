@@ -66,7 +66,7 @@ The app is in Turkish. Not affiliated with Diyanet.
 
 ## App Privacy
 
-**Data Not Collected.** Uygulama hiçbir veriyi geliştiriciye veya üçüncü kişilere göndermez. Konum yalnızca cihazda ilçe bulmak (bir kez) ve kıble ekranı açıkken kıble yönünü hesaplamak için kullanılır; saklanmaz, gönderilmez. Analitik, reklam ve takip SDK'sı yoktur.
+**Data Not Collected.** Uygulama hiçbir veriyi geliştiriciye veya üçüncü kişilere göndermez. Konum yalnızca cihazda ilçe bulmak (uygulama açılışında tek ölçüm; arka planda takip yok) ve kıble ekranı açıkken kıble yönünü hesaplamak için kullanılır; saklanmaz, gönderilmez. Analitik, reklam ve takip SDK'sı yoktur.
 
 ## URL'ler
 

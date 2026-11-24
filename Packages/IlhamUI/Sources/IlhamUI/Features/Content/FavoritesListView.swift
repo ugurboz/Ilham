@@ -15,7 +15,7 @@ struct FavoritesListView: View {
             }
             Section("Favoriler") {
                 if rows.isEmpty {
-                    Text("Bugün veya Keşfet sekmesindeki kalbe dokunarak ayet ve hadisleri buraya ekleyebilirsiniz.")
+                    Text("Bugün, Keşfet veya Dualar'daki kalbe dokunarak ayet, hadis ve duaları buraya ekleyebilirsiniz.")
                         .font(IlhamTypography.caption)
                         .foregroundStyle(IlhamColor.secondaryText)
                         .listRowBackground(IlhamColor.listRow)

@@ -29,8 +29,9 @@ public enum IlhamColor {
                                                charcoal: rgb(0x3A3D44, opacity: 0.9))
     /// Liste ve form satırlarının zemini.
     public static let listRow = Color(light: rgb(0xFFFFFF), navy: rgb(0x2A3A4F, opacity: 0.85), charcoal: rgb(0x2C2E33, opacity: 0.9))
-    /// İkincil metin (açıkta sistem `secondaryLabel` tonu).
-    public static let secondaryText = Color(light: rgb(0x3C3C43, opacity: 0.6), navy: rgb(0xA9B4C2), charcoal: rgb(0xA3A7AF))
+    /// İkincil metin. Açıkta opak #5E5E66: krem zeminde 5,8:1, beyaz kartta 6,4:1 (WCAG AA ≥ 4,5:1). Sistemin
+    /// yarı saydam `secondaryLabel` tonu krem zeminde 3,3:1'de kalıyordu.
+    public static let secondaryText = Color(light: rgb(0x5E5E66), navy: rgb(0xA9B4C2), charcoal: rgb(0xA3A7AF))
     /// Arapça metin (koyuda neredeyse beyaz).
     public static let arabicText = Color(light: rgb(0x1C1C1E), dark: rgb(0xF5F1E6))
     /// Halka/ilerleme izi (zikirmatik). Koyuda altının saydamı arduvaz üstünde bulanıklaştığı için düz ton.

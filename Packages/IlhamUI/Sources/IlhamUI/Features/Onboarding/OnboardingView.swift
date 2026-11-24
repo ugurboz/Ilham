@@ -23,8 +23,9 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     FeatureRow(
                         symbol: "location.circle",
-                        title: "Konum bir kez kullanılır",
-                        text: "Yalnızca ilçenizi bulmak için; saklanmaz ve sunucuya gönderilmez."
+                        title: "Konum cihazınızda kalır",
+                        text: "Yalnızca ilçenizi bulmak için kullanılır; saklanmaz, sunucuya gönderilmez. "
+                            + "Başka bir ilçeye gittiğinizde vakitler kendiliğinden güncellenir."
                     )
                     FeatureRow(
                         symbol: "wifi.slash",

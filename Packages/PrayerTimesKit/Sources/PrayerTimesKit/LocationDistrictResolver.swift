@@ -9,7 +9,7 @@ public enum LocationResolveError: Error, Equatable {
 
 /// Tek seferlik konum alır, ters coğrafi kodlamayla adlarını çıkarır ve katalogdaki Diyanet ilçesine eşler.
 ///
-/// Konum yalnızca ilçe bulmak için bir kez kullanılır; saklanmaz, sunucuya gönderilmez
+/// Konum yalnızca ilçe bulmak için kullanılır (her istekte tek ölçüm, sürekli takip yok); saklanmaz, sunucuya gönderilmez
 /// (ters kodlama Apple'ın CLGeocoder servisiyle yapılır).
 @MainActor
 public final class LocationDistrictResolver: NSObject {

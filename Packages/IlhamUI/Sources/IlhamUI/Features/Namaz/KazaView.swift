@@ -1,3 +1,4 @@
+import CoreKit
 import SwiftUI
 
 private let turkish = Locale(identifier: "tr_TR")
@@ -91,7 +92,7 @@ struct KazaView: View {
                 .padding(.vertical, 6)
                 .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
             if let date = model.finishDate(perDay: model.state.perVakitPerDay) {
-                Text("Her vakitte \(model.state.perVakitPerDay) kaza ile \(longDate(date))'de biter.")
+                Text("Her vakitte \(model.state.perVakitPerDay) kaza ile \(TurkishSuffix.attach(.locative, to: longDate(date))) biter.")
                     .font(IlhamTypography.caption)
             }
             if let last = model.state.lastActionAt {

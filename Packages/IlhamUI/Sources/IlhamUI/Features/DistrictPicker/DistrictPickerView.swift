@@ -89,7 +89,7 @@ struct DistrictPickerView: View {
                     .disabled(picker.isSelecting)
                     .listRowBackground(IlhamColor.listRow)
             } footer: {
-                Text("Konumunuz yalnızca ilçenizi bulmak için bir kez kullanılır; saklanmaz.")
+                Text("Konumunuz yalnızca ilçenizi bulmak için kullanılır; saklanmaz ve sunucuya gönderilmez.")
             }
             Section("İller") {
                 ForEach(picker.cities) { city in
