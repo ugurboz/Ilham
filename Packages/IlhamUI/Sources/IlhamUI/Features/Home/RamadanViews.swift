@@ -49,7 +49,7 @@ struct RamadanCard: View {
                         .accessibilityHidden(true)
                 }
 
-                HStack(spacing: 8) {
+                AdaptiveChipStack(spacing: 8) {
                     TimeChip(title: "Sahur (imsak)", time: status.imsakTime, isActive: status.phase == .sahur)
                     TimeChip(title: "İftar (akşam)", time: status.iftarTime, isActive: status.phase == .fasting)
                 }
@@ -88,17 +88,31 @@ private struct TimeChip: View {
     let title: String
     let time: String
     let isActive: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(spacing: 2) {
-            Text(title)
-                .font(.caption2.weight(.semibold))
-            Text(time)
-                .font(.title3.weight(.semibold).monospacedDigit())
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                HStack {
+                    Text(title).font(.body.weight(.semibold))
+                    Spacer(minLength: 8)
+                    Text(time).font(.title3.weight(.semibold).monospacedDigit()).fixedSize()
+                }
+                .accessibilityRowText()
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 52)
+            } else {
+                VStack(spacing: 2) {
+                    Text(title)
+                        .font(.caption2.weight(.semibold))
+                    Text(time)
+                        .font(.title3.weight(.semibold).monospacedDigit())
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 52)
+            }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(maxWidth: .infinity, minHeight: 52)
         .foregroundStyle(isActive ? IlhamColor.onAccent : .primary)
         .background(isActive ? IlhamColor.accent : IlhamColor.surfaceHighlight,
                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -152,6 +166,8 @@ struct ImsakiyeView: View {
     let days: [DayTimes]
     let isComplete: Bool
     let todayISO: String?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var timeColumn: CGFloat = 64
 
     var body: some View {
         List {
@@ -168,11 +184,13 @@ struct ImsakiyeView: View {
                     ImsakiyeRow(day: day, isToday: day.date == todayISO)
                 }
             } header: {
-                HStack {
-                    Text("Gün")
-                    Spacer()
-                    Text("Sahur").frame(width: 64, alignment: .trailing)
-                    Text("İftar").frame(width: 64, alignment: .trailing)
+                if !dynamicTypeSize.isAccessibilitySize { // büyük yazıda satırlar kendi etiketini taşır
+                    HStack {
+                        Text("Gün")
+                        Spacer()
+                        Text("Sahur").frame(width: timeColumn, alignment: .trailing)
+                        Text("İftar").frame(width: timeColumn, alignment: .trailing)
+                    }
                 }
             }
             .listRowBackground(IlhamColor.listRow)
@@ -186,25 +204,42 @@ struct ImsakiyeView: View {
 private struct ImsakiyeRow: View {
     let day: DayTimes
     let isToday: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Saat sütunu yazı boyutuyla büyür (sabit 64 pt büyük yazıda "05…" yapıyordu).
+    @ScaledMetric(relativeTo: .body) private var timeColumn: CGFloat = 64
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(day.hijriDate?.day ?? 0). gün")
-                    .font(.body.weight(isToday ? .bold : .regular))
-                Text(Self.dateText(day))
-                    .font(IlhamTypography.caption)
-                    .foregroundStyle(IlhamColor.secondaryText)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    dayLabel
+                    Text("Sahur \(day.imsak) · İftar \(day.aksam)")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack {
+                    dayLabel
+                    Spacer()
+                    Text(day.imsak).frame(width: timeColumn, alignment: .trailing)
+                    Text(day.aksam).frame(width: timeColumn, alignment: .trailing)
+                }
             }
-            Spacer()
-            Text(day.imsak).frame(width: 64, alignment: .trailing)
-            Text(day.aksam).frame(width: 64, alignment: .trailing)
         }
         .font(.body.monospacedDigit().weight(isToday ? .bold : .regular))
         .foregroundStyle(isToday ? IlhamColor.accent : .primary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ramazan'ın \(day.hijriDate?.day ?? 0). günü, \(Self.dateText(day))")
         .accessibilityValue("Sahur \(day.imsak), iftar \(day.aksam)\(isToday ? ", bugün" : "")")
+    }
+
+    private var dayLabel: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(day.hijriDate?.day ?? 0). gün")
+                .font(.body.weight(isToday ? .bold : .regular))
+            Text(Self.dateText(day))
+                .font(IlhamTypography.caption)
+                .foregroundStyle(IlhamColor.secondaryText)
+        }
     }
 
     static func dateText(_ day: DayTimes) -> String {

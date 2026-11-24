@@ -57,14 +57,14 @@ struct DailyGoalCard: View {
                             .foregroundStyle(IlhamColor.secondaryText)
                             .rotationEffect(.degrees(showsPrayers ? 180 : 0))
                     }
-                    .frame(minHeight: 28)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityValue(showsPrayers ? "Açık" : "Kapalı")
 
                 if showsPrayers {
-                    HStack(spacing: 6) {
+                    AdaptiveChipStack {
                         ForEach(Prayer.allCases.filter { $0 != .gunes }, id: \.self) { prayer in
                             PrayerChip(prayer: prayer, isDone: goal.isDone(prayer)) { goal.toggle(prayer) }
                         }
@@ -143,21 +143,61 @@ struct PrayerChip: View {
 
     let prayer: Prayer
     let isDone: Bool
+    /// Büyük yazıda satırın sağında gösterilen vakit (yalnızca erişilebilirlik boyutlarında).
+    var time: String?
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    init(prayer: Prayer, isDone: Bool, time: String? = nil, action: @escaping () -> Void) {
+        self.prayer = prayer
+        self.isDone = isDone
+        self.time = time
+        self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
-            Text(Self.title(for: prayer))
-                .font(.caption.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: 36)
-                .foregroundStyle(isDone ? IlhamColor.onAccent : .primary)
-                .background(isDone ? IlhamColor.accent : IlhamColor.surfaceHighlight,
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    HStack(spacing: 10) {
+                        Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                            .accessibilityHidden(true)
+                        Text(Self.title(for: prayer))
+                        Spacer(minLength: 8)
+                        if let time { Text(time).monospacedDigit().fixedSize() }
+                    }
+                    .font(.body.weight(.semibold))
+                    .accessibilityRowText()
+                    .padding(.horizontal, 14)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                } else {
+                    // Kılındı durumu yalnızca renkle değil işaretle de anlaşılsın (renk ayırt etmeyen kullanıcı).
+                    HStack(spacing: 3) {
+                        if isDone {
+                            Image(systemName: "checkmark").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                        }
+                        Text(Self.title(for: prayer))
+                    }
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                }
+            }
+            .foregroundStyle(isDone ? IlhamColor.onAccent : .primary)
+            .background(isDone ? IlhamColor.accent : IlhamColor.surfaceHighlight,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay {
+                if !isDone {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(IlhamColor.accent.opacity(0.35), lineWidth: 1)
+                }
+            }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(Self.title(for: prayer)) namazı kılındı")
+        .accessibilityLabel("\(Self.title(for: prayer)) namazı")
+        .accessibilityValue(isDone ? "kılındı" : "kılınmadı")
+        .accessibilityHint(isDone ? "Kaydı kaldırmak için dokunun" : "Kıldım olarak işaretlemek için dokunun")
         .accessibilityAddTraits(isDone ? .isSelected : [])
     }
 }

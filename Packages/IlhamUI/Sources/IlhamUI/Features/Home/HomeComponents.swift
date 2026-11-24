@@ -145,20 +145,34 @@ struct GirihPattern: Shape {
 struct PrayerStrip: View {
     let rows: [TimesSnapshot.Row]
     let next: Prayer?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: 6) {
+        AdaptiveChipStack {
             ForEach(rows) { row in
                 let isNext = row.prayer == next
-                VStack(spacing: 4) {
-                    Text(row.prayer.displayName)
-                        .font(.caption2.weight(.semibold))
-                    Text(row.time)
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                Group {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        HStack {
+                            Text(row.prayer.displayName).font(.body.weight(.semibold))
+                            Spacer(minLength: 8)
+                            Text(row.time).font(.body.weight(.semibold).monospacedDigit()).fixedSize()
+                        }
+                        .accessibilityRowText()
+                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                    } else {
+                        VStack(spacing: 4) {
+                            Text(row.prayer.displayName)
+                                .font(.caption2.weight(.semibold))
+                            Text(row.time)
+                                .font(.subheadline.weight(.semibold).monospacedDigit())
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                    }
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, minHeight: 52)
                 .foregroundStyle(isNext ? IlhamColor.onAccent : (isPast(row) ? IlhamColor.secondaryText : .primary))
                 .background(isNext ? IlhamColor.accent : IlhamColor.surface,
                             in: RoundedRectangle(cornerRadius: 12, style: .continuous))

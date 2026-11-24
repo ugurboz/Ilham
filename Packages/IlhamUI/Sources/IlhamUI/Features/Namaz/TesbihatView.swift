@@ -12,7 +12,7 @@ struct TesbihatView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            HStack(spacing: 8) {
+            AdaptiveChipStack(spacing: 8) {
                 ForEach(Array(Self.phrases.enumerated()), id: \.offset) { index, phrase in
                     StepChip(title: phrase, progress: progress(for: index), isActive: index == step)
                 }
@@ -79,17 +79,31 @@ private struct StepChip: View {
     let title: String
     let progress: Int
     let isActive: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(spacing: 2) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text("\(progress)/\(TesbihatView.target)")
-                .font(.caption2.monospacedDigit())
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                HStack {
+                    Text(title).font(.body.weight(.semibold))
+                    Spacer(minLength: 8)
+                    Text("\(progress)/\(TesbihatView.target)").font(.body.monospacedDigit()).fixedSize()
+                }
+                .accessibilityRowText()
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 44)
+            } else {
+                VStack(spacing: 2) {
+                    Text(title)
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text("\(progress)/\(TesbihatView.target)")
+                        .font(.caption2.monospacedDigit())
+                }
+                .frame(maxWidth: .infinity, minHeight: 52)
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: 52)
         .foregroundStyle(isActive ? IlhamColor.onAccent : (progress == TesbihatView.target ? IlhamColor.accent : IlhamColor.secondaryText))
         .background(isActive ? IlhamColor.accent : IlhamColor.surfaceHighlight, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .combine)

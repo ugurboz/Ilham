@@ -73,6 +73,7 @@ struct NamazView: View {
 private struct TodayPrayersCard: View {
     let goal: DailyGoalModel
     let day: DayTimes?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let prayers = Prayer.allCases.filter { $0 != .gunes }
 
@@ -87,14 +88,21 @@ private struct TodayPrayersCard: View {
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(IlhamColor.accent)
                 }
-                HStack(spacing: 6) {
+                AdaptiveChipStack {
                     ForEach(Self.prayers, id: \.self) { prayer in
-                        VStack(spacing: 4) {
-                            PrayerChip(prayer: prayer, isDone: goal.isDone(prayer)) { goal.toggle(prayer) }
-                            if let time = day?.time(for: prayer) {
-                                Text(time)
-                                    .font(.caption2.monospacedDigit())
-                                    .foregroundStyle(IlhamColor.secondaryText)
+                        if dynamicTypeSize.isAccessibilitySize {
+                            // Büyük yazıda tek satır: "✓ Öğle ……… 12:58"
+                            PrayerChip(prayer: prayer, isDone: goal.isDone(prayer), time: day?.time(for: prayer)) {
+                                goal.toggle(prayer)
+                            }
+                        } else {
+                            VStack(spacing: 4) {
+                                PrayerChip(prayer: prayer, isDone: goal.isDone(prayer)) { goal.toggle(prayer) }
+                                if let time = day?.time(for: prayer) {
+                                    Text(time)
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(IlhamColor.secondaryText)
+                                }
                             }
                         }
                     }
