@@ -1,4 +1,5 @@
 import ContentKit
+import CoreKit
 import CoreTransferable
 import SwiftUI
 import UniformTypeIdentifiers
@@ -53,10 +54,10 @@ struct ShareCardView: View {
         .frame(width: Self.size.width, height: Self.size.height)
     }
 
-    static let gold = Color(red: 0xD4 / 255, green: 0xB0 / 255, blue: 0x6A / 255)
-    static let ivory = Color(red: 0xF5 / 255, green: 0xF1 / 255, blue: 0xE6 / 255)
-    static let navyTop = Color(red: 0x14 / 255, green: 0x26 / 255, blue: 0x3F / 255)
-    static let navyBottom = Color(red: 0x0E / 255, green: 0x1A / 255, blue: 0x2B / 255)
+    static let gold = IlhamColor.rgb(BrandPalette.gold)
+    static let ivory = IlhamColor.rgb(BrandPalette.ivory)
+    static let navyTop = IlhamColor.rgb(BrandPalette.navyTop)
+    static let navyBottom = IlhamColor.rgb(BrandPalette.navy)
 
     /// PNG verisi; `ImageRenderer` ana iş parçacığında çalışmalıdır.
     @MainActor

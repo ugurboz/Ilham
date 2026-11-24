@@ -245,12 +245,12 @@ struct MessageView: View {
 /// Widget renkleri: uygulamanın paleti. Açıkta krem zemin ve deniz yeşili; koyuda uygulamada seçilen palet
 /// (Lacivert / Antrasit, App Group'taki `ilham.darkPalette`) ve altın vurgu.
 enum WidgetPalette {
-    static let gold = rgb(0xD4B06A)
-    static let green = rgb(0x1F7A6D)
-    static let nearWhite = rgb(0xF5F1E6)
+    static let gold = rgb(BrandPalette.gold)
+    static let green = rgb(BrandPalette.green)
+    static let nearWhite = rgb(BrandPalette.ivory)
 
     static var isCharcoal: Bool {
-        UserDefaults(suiteName: AppGroup.identifier)?.string(forKey: "ilham.darkPalette") == "charcoal"
+        UserDefaults(suiteName: AppGroup.identifier)?.string(forKey: BrandPalette.darkPaletteDefaultsKey) == "charcoal"
     }
 
     static func accent(_ scheme: ColorScheme) -> Color {
@@ -259,13 +259,13 @@ enum WidgetPalette {
 
     static func secondary(_ scheme: ColorScheme) -> Color {
         guard scheme == .dark else { return .secondary }
-        return isCharcoal ? rgb(0xA3A7AF) : rgb(0xA9B4C2)
+        return isCharcoal ? rgb(BrandPalette.charcoalSecondaryText) : rgb(BrandPalette.navySecondaryText)
     }
 
     /// Vurgu dolgulu kutucuğun üstündeki yazı (koyuda altın üstünde koyu zemin rengi).
     static func onAccent(_ scheme: ColorScheme) -> Color {
         guard scheme == .dark else { return .white }
-        return isCharcoal ? rgb(0x17181B) : rgb(0x0E1A2B)
+        return isCharcoal ? rgb(BrandPalette.charcoal) : rgb(BrandPalette.navy)
     }
 
     /// Vurgusuz kutucuk zemini.
@@ -278,8 +278,10 @@ enum WidgetPalette {
     }
 
     static func background(_ scheme: ColorScheme) -> [Color] {
-        guard scheme == .dark else { return [rgb(0xF6F4EF), rgb(0xEFEBE2)] }
-        return isCharcoal ? [rgb(0x17181B), rgb(0x1F2024)] : [rgb(0x0E1A2B), rgb(0x14263F)]
+        guard scheme == .dark else { return [rgb(BrandPalette.cream), rgb(BrandPalette.creamBottom)] }
+        return isCharcoal
+            ? [rgb(BrandPalette.charcoal), rgb(BrandPalette.charcoalTop)]
+            : [rgb(BrandPalette.navy), rgb(BrandPalette.navyTop)]
     }
 
     static func rgb(_ hex: UInt32) -> Color {

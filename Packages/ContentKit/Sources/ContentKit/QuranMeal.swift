@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 
 /// Diyanet İşleri Başkanlığı Kur'an-ı Kerim Meâli ve Arapça metni (114 sure, 6236 ayet). Birkaç ayetin tek cümlede
@@ -89,7 +90,6 @@ public struct QuranMeal: Decodable, Sendable {
     }
 
     static func fold(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "tr_TR"))
-            .replacingOccurrences(of: "ı", with: "i")
+        TurkishFolding.fold(text)
     }
 }

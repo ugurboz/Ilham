@@ -34,3 +34,11 @@ import Testing
     #expect(fatiha.arabicText?.hasSuffix("\u{FD3F}4\u{FD3E}") == true)
     #expect(fatiha.arabicText?.contains("\u{FD3F}2\u{FD3E}") == true)
 }
+
+@Test func quranSearchFoldsTurkishLettersLikeContentSearch() throws {
+    let meal = try QuranMeal.bundled()
+    let plain = meal.search("sukredin").map(\.id)
+    #expect(!plain.isEmpty)
+    #expect(plain == meal.search("şükredin").map(\.id))
+    #expect(meal.search("ŞÜKREDİN").map(\.id) == plain)
+}

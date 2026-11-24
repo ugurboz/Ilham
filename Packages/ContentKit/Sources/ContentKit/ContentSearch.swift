@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 
 /// Ayet ve hadislerde arama: Türkçe metin, kaynak ("Bakara 2:152", "Buhârî, 13") ve Arapça.
@@ -11,9 +12,7 @@ public enum ContentSearch {
     }
 
     static func normalizedLatin(_ text: String) -> String {
-        text.lowercased(with: Locale(identifier: "tr_TR"))
-            .replacingOccurrences(of: "ı", with: "i")
-            .folding(options: [.diacriticInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+        TurkishFolding.fold(text)
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
             .filter { !$0.isEmpty }
             .joined(separator: " ")
