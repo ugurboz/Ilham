@@ -84,6 +84,9 @@ public final class AppModel {
     @ObservationIgnored var iconSetter: any AppIconSetting = SystemAppIconSetter()
     /// Apple Watch eşitlemesi; saat desteklenmiyorsa ya da testlerde `nil`.
     @ObservationIgnored var watchSync: WatchSync?
+    /// Seçili ilçenin tablosu artık yayında değil (B-05): Bugün'de "İlçe seç" uyarısı; kayıtlı vakitler bitene kadar
+    /// gösterilmeye devam eder.
+    public internal(set) var isDistrictUnpublished = false
     /// Bir kayıt (işaret, favori, ayar…) diske yazılamadı; Bugün ekranında oturumda bir kez sakin uyarı gösterilir.
     public internal(set) var showsStorageWarning = false
     @ObservationIgnored var storageWarningDismissed = false
@@ -180,6 +183,10 @@ public final class AppModel {
     public func performBackgroundRefresh() async -> Bool {
         _ = await repository.installSeedIfNeeded()
         notificationAuthorization = await notificationScheduling.authorizationStatus()
+        // Önce kayıtlı vakitlerle kuyruk ileri kaydırılır: arka plan süresi ağ beklerken biterse bildirimler yine
+        // kurulmuş olur (A-11). Yenileme veri değiştirirse kuyruk ikinci kez (yalnızca fark) kurulur.
+        reloadLocalState()
+        await rescheduleNotifications()
         let refreshed = await refresh()
         await refreshPinned()
         return refreshed
@@ -224,9 +231,11 @@ public final class AppModel {
         do {
             _ = try await repository.refresh(force: force)
             refreshErrorMessage = nil
+            isDistrictUnpublished = false
             success = true
         } catch {
             refreshErrorMessage = Self.message(for: error)
+            if case PrayerDataError.districtNotPublished = error { isDistrictUnpublished = true }
             success = false
         }
         reloadLocalState()
@@ -282,6 +291,9 @@ public final class AppModel {
     static func message(for error: any Error) -> String {
         if error is URLError {
             return "İnternet bağlantısı yok. Kayıtlı vakitler gösteriliyor."
+        }
+        if case PrayerDataError.districtNotPublished = error {
+            return "Bu ilçenin vakitleri artık yayınlanmıyor. Yakındaki bir ilçeyi seçin."
         }
         if case PrayerDataError.badStatus = error {
             return "Sunucuya şu an ulaşılamıyor. Kayıtlı vakitler gösteriliyor."

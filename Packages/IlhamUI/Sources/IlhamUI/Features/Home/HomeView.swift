@@ -16,15 +16,7 @@ struct HomeView: View {
                     VStack(spacing: 18) {
                         CalligraphyHeader()
                         header(now: context.date)
-                        if model.showsStorageWarning {
-                            StatusBanner(
-                                kind: .warning,
-                                title: "Bazı değişiklikler kaydedilemedi",
-                                message: "Telefonun depolama alanı dolmuş olabilir. Yer açtıktan sonra son işlemi tekrarlayın.",
-                                systemImage: "externaldrive.badge.exclamationmark",
-                                action: ("Tamam", { model.dismissStorageWarning() })
-                            )
-                        }
+                        statusBanners
                         content(now: context.date)
                         LegalFooter()
                     }
@@ -40,6 +32,29 @@ struct HomeView: View {
             .sheet(isPresented: $isPickerPresented) {
                 DistrictPickerView(model: model)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var statusBanners: some View {
+        if model.isDistrictUnpublished {
+            StatusBanner(
+                kind: .warning,
+                title: "Bu ilçenin vakitleri güncellenemiyor",
+                message: "Diyanet bu ilçe için artık vakit yayınlamıyor olabilir. Yakındaki bir ilçeyi seçin; "
+                    + "kayıtlı vakitler bitene kadar gösterilmeye devam eder.",
+                systemImage: "mappin.slash",
+                action: ("İlçe seç", { isPickerPresented = true })
+            )
+        }
+        if model.showsStorageWarning {
+            StatusBanner(
+                kind: .warning,
+                title: "Bazı değişiklikler kaydedilemedi",
+                message: "Telefonun depolama alanı dolmuş olabilir. Yer açtıktan sonra son işlemi tekrarlayın.",
+                systemImage: "externaldrive.badge.exclamationmark",
+                action: ("Tamam", { model.dismissStorageWarning() })
+            )
         }
     }
 

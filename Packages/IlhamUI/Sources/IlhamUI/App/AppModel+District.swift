@@ -59,6 +59,7 @@ extension AppModel {
         lastSelectedDistrict = district
         guard generation == selectionGeneration else { return .superseded }
         refreshErrorMessage = nil
+        isDistrictUnpublished = false
         reloadLocalState()
         await rescheduleNotifications()
         return .applied

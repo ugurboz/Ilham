@@ -101,16 +101,20 @@ public struct DistrictCatalog: VersionedStorable, Equatable {
             cityNames.contains(PlaceNameNormalizer.normalize(district.city))
                 || cityNames.contains(PlaceNameNormalizer.normalize(district.cityEn))
         }
-        let candidates = inCity.isEmpty ? inCountry : inCity
-
         let districtNames = [place.subAdministrativeArea, place.locality, place.subLocality]
             .compactMap { $0 }
             .map(PlaceNameNormalizer.normalize)
         for name in districtNames {
-            if let found = candidates.first(where: {
-                PlaceNameNormalizer.normalize($0.name) == name || PlaceNameNormalizer.normalize($0.nameEn) == name
-            }) {
-                return found
+            let named = { (district: District) in
+                PlaceNameNormalizer.normalize(district.name) == name || PlaceNameNormalizer.normalize(district.nameEn) == name
+            }
+            if !inCity.isEmpty {
+                if let found = inCity.first(where: named) { return found }
+            } else {
+                // İl tanınmadıysa ülke genelinde ad yalnızca tekse kabul edilir: Pazar (Rize/Tokat), Yenice
+                // (Çanakkale/Karabük) gibi adlarda yanlış ilçe 5–20 dakika farklı vakit gösterirdi (B-17).
+                let matches = inCountry.filter(named)
+                if matches.count == 1 { return matches[0] }
             }
         }
         // Merkez ilçe: şehirle aynı adı taşıyan ilçe (örn. İSTANBUL/İSTANBUL).

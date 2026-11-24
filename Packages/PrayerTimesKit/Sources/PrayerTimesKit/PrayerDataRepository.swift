@@ -32,6 +32,8 @@ public enum PrayerDataError: Error, Equatable {
     case invalidTimetable(String)
     /// CDN, manifest'ten eski bir tablo sundu (yeniden denendi, yine eski).
     case staleTimetable
+    /// Manifest alındı ama ilçenin tablosu yayında yok (404): ilçe katalogdan kalkmış olabilir.
+    case districtNotPublished(Int)
 }
 
 public enum RefreshOutcome: Sendable, Equatable {
@@ -306,9 +308,13 @@ public actor PrayerDataRepository {
     private func downloadTimetable(districtId: Int, manifest: DataManifest) async throws
         -> (timetable: DistrictTimetable, isCurrent: Bool) {
         let path = manifest.timetablePath(for: districtId)
-        var timetable = try Self.decodeTimetable(
-            try await client.get(url(path, version: manifest.dataVersion)), expectedDistrictId: districtId
-        )
+        let data: Data
+        do {
+            data = try await client.get(url(path, version: manifest.dataVersion))
+        } catch PrayerDataError.badStatus(404) {
+            throw PrayerDataError.districtNotPublished(districtId)
+        }
+        var timetable = try Self.decodeTimetable(data, expectedDistrictId: districtId)
         if Self.isStale(timetable, for: manifest) {
             timetable = try Self.decodeTimetable(
                 try await client.get(url(path, version: manifest.dataVersion, bust: true)), expectedDistrictId: districtId
