@@ -21,10 +21,15 @@ public struct DayCalendar: Sendable, Equatable {
         return calendar
     }
 
+    /// "yyyy-MM-dd" (tek biçim; anahtar dosyaları bu biçime bağlıdır, değiştirme).
+    public static func isoKey(year: Int, month: Int, day: Int) -> String {
+        String(format: "%04d-%02d-%02d", year, month, day)
+    }
+
     /// "yyyy-MM-dd"
     public func key(for date: Date) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        return Self.isoKey(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
     }
 }
 

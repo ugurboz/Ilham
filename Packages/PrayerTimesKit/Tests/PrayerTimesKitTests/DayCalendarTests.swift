@@ -50,3 +50,7 @@ private func turkey(_ day: String, _ time: String) throws -> Date {
     let moments = schedule(utcOffsetMinutes: 120).moments
     #expect(moments.filter { $0.day == "2026-07-10" }.count == Prayer.allCases.count)
 }
+
+@Test func isoKeyPadsMonthAndDayWithZeroes() {
+    #expect(DayCalendar.isoKey(year: 2027, month: 2, day: 8) == "2027-02-08")
+}

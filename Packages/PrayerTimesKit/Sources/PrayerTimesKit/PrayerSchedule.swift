@@ -79,7 +79,7 @@ public struct PrayerSchedule: Sendable {
             calendar.timeZone = day.timeZone
             let parts = calendar.dateComponents([.year, .month, .day], from: now)
             guard let year = parts.year, let month = parts.month, let dayOfMonth = parts.day else { return false }
-            return day.date == String(format: "%04d-%02d-%02d", year, month, dayOfMonth)
+            return day.date == DayCalendar.isoKey(year: year, month: month, day: dayOfMonth)
         }
     }
 
