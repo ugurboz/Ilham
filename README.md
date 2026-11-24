@@ -48,7 +48,11 @@ emushaf (~32 gün) ───┘                  └─ times/<id>.json (gün ba
   yeni tarih yayınlanır ve issue ile bildirilir. Elle düzeltme: `data-pipeline/religious-days-overrides.json`
   (main'e push → dakikalar içinde yayın).
 - **Kill-switch:** `data-pipeline/config.json` → `"killSwitch": {"enabled": true, "message": "..."}` ve main'e push.
-  Uygulama ve widget'lar vakit göstermeyi bırakıp mesajı gösterir; `false` yapınca geri döner.
+  Uygulama ve widget'lar vakit göstermeyi bırakıp mesajı gösterir; `false` yapınca geri döner. İsteğe bağlı:
+  `"districtIds": [9541, 9551]` yalnızca bu ilçelerde, `"until": "2027-02-10T00:00:00Z"` bu andan sonra kendiliğinden
+  kalkar. 1.0.x gibi eski sürümler bu iki alanı bilmez ve kill-switch'i **her yerde** uygular (güvenli taraf).
+  Biçim bozuksa workflow durur ve yayın yapılmaz (`builder_all.kill_switch`); uygulama tarafında bozuk kapsam
+  alanları yok sayılıp her yerde uygulanır. Bağlantı geri gelince açık kill-switch hemen yeniden kontrol edilir.
 - Uygulama: ilk açılışta İstanbul seed'i (çevrimdışı), konumdan ya da listeden ilçe seçimi; tablo indirilip
   istemcide yeniden doğrulanmadan önbellek değişmez. Yurtdışı için `config.json`'a ülke eklemek yeterli
   (ör. `{"id": 13, "isoCode": "DE"}`); model gün bazında UTC ofseti taşır.

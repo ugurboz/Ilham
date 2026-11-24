@@ -10,10 +10,37 @@ public struct DataManifest: VersionedStorable, Equatable {
         /// true ise uygulama ve widget'lar vakit göstermez, bakım mesajı gösterir.
         public let enabled: Bool
         public let message: String?
+        /// Yalnızca bu ilçelerde uygulanır; `nil` ise her yerde. Eski sürümler bu alanı bilmez ve her yerde uygular
+        /// (güvenli taraf: yanlış vakit göstermektense vakit göstermez).
+        public let districtIds: [Int]?
+        /// Bu andan sonra kendiliğinden kalkar; `nil` ise elle kapatılana dek sürer. Eski sürümler bilmez.
+        public let until: Date?
 
-        public init(enabled: Bool, message: String?) {
+        public init(enabled: Bool, message: String?, districtIds: [Int]? = nil, until: Date? = nil) {
             self.enabled = enabled
             self.message = message
+            self.districtIds = districtIds
+            self.until = until
+        }
+
+        private enum CodingKeys: String, CodingKey { case enabled, message, districtIds, until }
+
+        /// Kapsam alanları bozuksa yok sayılır: kill-switch her yerde ve süresiz uygulanır. Yazım hatası
+        /// manifest'in tamamını okunamaz yapıp kill-switch'i sessizce devre dışı bırakmamalı.
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            enabled = try container.decode(Bool.self, forKey: .enabled)
+            message = try? container.decodeIfPresent(String.self, forKey: .message)
+            districtIds = (try? container.decodeIfPresent([Int].self, forKey: .districtIds)) ?? nil
+            until = (try? container.decodeIfPresent(Date.self, forKey: .until)) ?? nil
+        }
+
+        /// Seçili ilçede, verilen anda vakitler gizlenmeli mi.
+        public func applies(to districtId: Int, at now: Date) -> Bool {
+            guard enabled else { return false }
+            if let until, now >= until { return false }
+            if let districtIds { return districtIds.contains(districtId) }
+            return true
         }
     }
 

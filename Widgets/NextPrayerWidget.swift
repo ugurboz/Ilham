@@ -65,7 +65,9 @@ struct NextPrayerProvider: TimelineProvider {
     }
 
     static func makeEntries(repository: PrayerDataRepository, now: Date) -> (entries: [NextPrayerEntry], reloadAt: Date) {
-        let result = WidgetTimelinePlanner.entries(for: repository.displayState(at: now), now: now)
+        let result = WidgetTimelinePlanner.entries(
+            for: repository.displayState(at: now), now: now, maintenanceUntil: repository.cachedManifest?.killSwitch.until
+        )
         return (result.entries.map(NextPrayerEntry.init), result.reloadAt)
     }
 }

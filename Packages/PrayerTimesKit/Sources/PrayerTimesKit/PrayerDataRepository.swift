@@ -111,7 +111,7 @@ public actor PrayerDataRepository {
     }
 
     public nonisolated func displayState(at now: Date = Date()) -> PrayerDisplayState {
-        if let killSwitch = cachedManifest?.killSwitch, killSwitch.enabled {
+        if let killSwitch = cachedManifest?.killSwitch, killSwitch.applies(to: selection.districtId, at: now) {
             return .maintenance(message: killSwitch.message)
         }
         // Başka bir süreç (widget/uygulama) seçimi değiştirmiş olabilir: başka ilçenin vakitleri asla gösterilmez.
@@ -166,13 +166,14 @@ public actor PrayerDataRepository {
     ///
     /// Manifest yalnızca tablo başarıyla kaydedildikten sonra yazılır; aksi halde yarıda kalan bir indirme
     /// yeni `dataVersion`'ı "zaten güncel" sanıp sonraki yenilemeleri atlatırdı.
-    public func refresh(force: Bool = false) async throws -> RefreshOutcome {
+    public func refresh(force: Bool = false, now: Date = Date()) async throws -> RefreshOutcome {
         await acquire()
         defer { release() }
         let previousManifest = cachedManifest
         let manifest = try await fetchManifest()
 
-        if manifest.killSwitch.enabled {
+        // Kapsamlı kill-switch başka ilçeleri hedefliyorsa bu ilçe normal yenilenir.
+        if manifest.killSwitch.applies(to: selection.districtId, at: now) {
             // Tablo indirilmedi: veri sürümü "işlendi" sayılmaz, kill-switch kalkınca yeni veri yine indirilir.
             let unprocessed = previousManifest.map { manifest.keepingDataVersion(of: $0) } ?? manifest.withoutDataVersion()
             try store.save(unprocessed, to: DataManifest.fileName)

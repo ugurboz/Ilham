@@ -19,7 +19,7 @@ import os
 import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime
 
 from builder import build_district, load_previous, turkey_today, utc_now_iso
 from validator import remaining_days
@@ -140,12 +140,46 @@ def load_published_religious_days(previous: str | None, api: str) -> list:
         return []
 
 
+def kill_switch(config: dict) -> dict:
+    """config.json → "killSwitch"; biçimi bozuksa yayın durur (yanlış yazılmış bir kill-switch sessizce yok sayılmasın).
+
+    Alanlar: enabled (bool), message (str|null), districtIds (int listesi, isteğe bağlı: yalnızca bu ilçeler),
+    until (ISO 8601 UTC "2027-02-10T00:00:00Z", isteğe bağlı: bu andan sonra kendiliğinden kalkar).
+    Uygulamanın eski sürümleri districtIds/until alanlarını bilmez; enabled true ise her yerde uygular.
+    """
+    raw = config.get("killSwitch")
+    if not isinstance(raw, dict) or not isinstance(raw.get("enabled"), bool):
+        raise ValueError("killSwitch: {'enabled': true/false, 'message': ...} olmalı")
+    unknown = set(raw) - {"enabled", "message", "districtIds", "until"}
+    if unknown:
+        raise ValueError(f"killSwitch: bilinmeyen alan(lar) {sorted(unknown)}")
+    message = raw.get("message")
+    if message is not None and not isinstance(message, str):
+        raise ValueError("killSwitch.message metin ya da null olmalı")
+    result = {"enabled": raw["enabled"], "message": message}
+    if raw.get("districtIds") is not None:
+        ids = raw["districtIds"]
+        if not isinstance(ids, list) or not ids or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids):
+            raise ValueError("killSwitch.districtIds boş olmayan bir tamsayı listesi olmalı (ör. [9541, 9551])")
+        result["districtIds"] = sorted(set(ids))
+    if raw.get("until") is not None:
+        until = raw["until"]
+        if not isinstance(until, str) or not until.endswith("Z"):
+            raise ValueError("killSwitch.until UTC ISO 8601 olmalı (ör. \"2027-02-10T00:00:00Z\")")
+        try:
+            datetime.fromisoformat(until.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError(f"killSwitch.until okunamadı: {until}") from exc
+        result["until"] = until
+    return result
+
+
 def make_manifest(config: dict, data_version: str, catalog_sha: str, religious_sha: str | None = None) -> dict:
     manifest = {
         "schemaVersion": MANIFEST_SCHEMA_VERSION,
         "dataVersion": data_version,
         "generatedAt": utc_now_iso(),
-        "killSwitch": config["killSwitch"],
+        "killSwitch": kill_switch(config),
         "defaultDistrictId": config["defaultDistrictId"],
         "catalogPath": "districts.json",
         "catalogSha256": catalog_sha,
@@ -374,6 +408,11 @@ def main() -> int:
 
     with open(args.config, encoding="utf-8") as f:
         config = json.load(f)
+    try:
+        kill_switch(config)  # derlemeye başlamadan doğrula (tam derleme saatler sürebilir)
+    except ValueError as exc:
+        logging.error("config.json: %s", exc)
+        return 2
     if args.manifest_only:
         if not args.previous:
             parser.error("--manifest-only için --previous gerekli")
