@@ -234,7 +234,7 @@ private struct VerseRow: View {
     private var showsTurkish: Bool { mode.showsTurkish || arabic == nil }
     private var shareText: String {
         let body = [arabic, showsTurkish ? verse.text : nil].compactMap { $0 }.joined(separator: "\n\n")
-        return "\(body)\n— \(surah.name) \(surah.number):\(verse.label), Diyanet İşleri Başkanlığı"
+        return AppLinks.withShareFooter("\(body)\n— \(surah.name) \(surah.number):\(verse.label), Diyanet İşleri Başkanlığı")
     }
 
     var body: some View {

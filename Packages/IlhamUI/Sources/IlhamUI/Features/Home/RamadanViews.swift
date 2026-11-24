@@ -208,7 +208,7 @@ struct ImsakiyeView: View {
                     // Görsel yalnızca paylaş menüsü açılınca çizilir.
                     ShareLink(
                         item: ImsakiyeShareImage(districtName: districtName, days: days),
-                        message: Text("\(districtName) Ramazan imsakiyesi (Diyanet takvimi) · İlham"),
+                        message: Text(AppLinks.withShareFooter("\(districtName) Ramazan imsakiyesi (Diyanet takvimi)")),
                         preview: SharePreview("\(districtName) imsakiyesi", image: Image(systemName: "moon.stars"))
                     ) {
                         Label("Paylaş", systemImage: "square.and.arrow.up")
