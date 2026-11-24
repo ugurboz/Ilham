@@ -7,6 +7,7 @@ import SwiftUI
 struct HomeView: View {
     let model: AppModel
     @State private var isPickerPresented = false
+    @State private var isHijriCalendarPresented = Self.opensHijriCalendar
 
     var body: some View {
         NavigationStack {
@@ -31,6 +32,9 @@ struct HomeView: View {
             #endif
             .sheet(isPresented: $isPickerPresented) {
                 DistrictPickerView(model: model)
+            }
+            .sheet(isPresented: $isHijriCalendarPresented) {
+                hijriCalendar
             }
         }
     }
@@ -85,10 +89,22 @@ struct HomeView: View {
                 .font(IlhamTypography.caption)
                 .foregroundStyle(IlhamColor.secondaryText)
             if let hijri = dates.hijri {
-                Text(hijri)
+                Button {
+                    isHijriCalendarPresented = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(hijri)
+                        Image(systemName: "calendar")
+                            .font(.caption2)
+                    }
                     .font(IlhamTypography.caption.weight(.semibold))
                     .foregroundStyle(IlhamColor.accent)
-                    .accessibilityLabel("Hicri tarih: \(hijri)")
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Hicri tarih: \(hijri)")
+                .accessibilityHint("Hicri takvimi açar")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -175,6 +191,25 @@ struct HomeView: View {
         } else if !imsakiye.isEmpty {
             UpcomingRamadanRow(imsakiye: imsakiye, isImsakiyeComplete: isComplete, todayISO: todayISO,
                                districtName: model.districtName)
+        }
+    }
+
+    /// Ekran görüntüsü/test için: `-IlhamHijriCalendar 1` başlatma argümanı (yalnızca DEBUG).
+    private static var opensHijriCalendar: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "IlhamHijriCalendar")
+        #else
+        return false
+        #endif
+    }
+
+    @ViewBuilder
+    private var hijriCalendar: some View {
+        if case let .ready(_, schedule, _) = model.displayState {
+            HijriCalendarView(months: HijriCalendar.months(in: schedule.days, occurrences: model.religiousDays),
+                              todayISO: schedule.dayTimes(at: model.now())?.date)
+        } else {
+            HijriCalendarView(months: [], todayISO: nil)
         }
     }
 
