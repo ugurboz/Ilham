@@ -134,6 +134,8 @@ public final class AppModel {
         reloadLocalState()
         // Hedef tamamlanınca bugünkü akşam hatırlatması kaldırılsın.
         dailyGoal.onChange = { [weak self] in Task { await self?.rescheduleNotifications() } }
+        dailyGoal.dayCalendar = { [weak self] in self?.dayCalendar ?? .turkey }
+        kaza.dayCalendar = { [weak self] in self?.dayCalendar ?? .turkey }
         kaza.onSetUp = { [weak self] in Task { await self?.rescheduleNotifications() } }
         storageFailureObserver = NotificationCenter.default.addObserver(
             forName: AppGroupStore.saveFailedNotification, object: nil, queue: .main

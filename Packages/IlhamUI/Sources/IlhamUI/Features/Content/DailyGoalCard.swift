@@ -39,7 +39,8 @@ struct DailyGoalCard: View {
 
                 HStack {
                     ForEach(Array(goal.week.enumerated()), id: \.offset) { _, day in
-                        WeekDayDot(date: day.date, isComplete: day.isComplete, isToday: day.isToday, isFuture: day.isFuture)
+                        WeekDayDot(date: day.date, timeZone: goal.timeZone, isComplete: day.isComplete, isToday: day.isToday,
+                                   isFuture: day.isFuture)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -78,13 +79,14 @@ struct DailyGoalCard: View {
 
 private struct WeekDayDot: View {
     let date: Date
+    let timeZone: TimeZone
     let isComplete: Bool
     let isToday: Bool
     let isFuture: Bool
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(date.formatted(Date.FormatStyle(locale: TimesSnapshot.locale, timeZone: PrayerSchedule.turkeyTimeZone)
+            Text(date.formatted(Date.FormatStyle(locale: TimesSnapshot.locale, timeZone: timeZone)
                 .weekday(.abbreviated)))
                 .font(.caption2)
                 .foregroundStyle(IlhamColor.secondaryText)

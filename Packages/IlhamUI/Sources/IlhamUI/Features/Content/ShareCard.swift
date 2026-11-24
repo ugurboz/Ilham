@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 /// Paylaşım görseli: motifli lacivert zemin, (ayetlerde) Arapça, Türkçe metin ve kaynak. 1080×1350 (4:5).
 struct ShareCardView: View {
     let item: ContentItem
+    /// Üst satır; `nil` ise "Günün Ayeti" / "Günün Hadisi".
+    var title: String?
 
     static let size = CGSize(width: 1080, height: 1350)
 
@@ -15,7 +17,7 @@ struct ShareCardView: View {
             GirihPattern(tile: 96)
                 .stroke(Self.gold.opacity(0.08), lineWidth: 2)
             VStack(alignment: .leading, spacing: 44) {
-                Text(item.kind.dailyTitle.uppercased(with: Locale(identifier: "tr_TR")))
+                Text((title ?? item.kind.dailyTitle).uppercased(with: Locale(identifier: "tr_TR")))
                     .font(.system(size: 30, weight: .semibold))
                     .tracking(4)
                     .foregroundStyle(Self.gold)
@@ -58,9 +60,9 @@ struct ShareCardView: View {
 
     /// PNG verisi; `ImageRenderer` ana iş parçacığında çalışmalıdır.
     @MainActor
-    static func pngData(for item: ContentItem) -> Data? {
+    static func pngData(for item: ContentItem, title: String? = nil) -> Data? {
         IlhamFonts.registerIfNeeded()
-        let renderer = ImageRenderer(content: ShareCardView(item: item))
+        let renderer = ImageRenderer(content: ShareCardView(item: item, title: title))
         renderer.scale = 1
         #if canImport(UIKit)
         return renderer.uiImage?.pngData()
@@ -76,10 +78,11 @@ struct ShareCardView: View {
 /// Paylaşılabilir görsel: istenince çizilir (paylaş menüsü açılmadan çizim yapılmaz).
 struct ShareCardImage: Transferable {
     let item: ContentItem
+    var title: String?
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { card in
-            guard let data = await ShareCardView.pngData(for: card.item) else {
+            guard let data = await ShareCardView.pngData(for: card.item, title: card.title) else {
                 throw CocoaError(.fileWriteUnknown)
             }
             return data

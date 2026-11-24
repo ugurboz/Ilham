@@ -1,4 +1,5 @@
 import CoreLocation
+import Dispatch
 import Foundation
 
 public enum LocationResolveError: Error, Equatable {
@@ -7,16 +8,76 @@ public enum LocationResolveError: Error, Equatable {
     case placeNotFound
 }
 
+/// Tek seferlik konum/izin isteğini iptal edilebilir kılar ve continuation'ın en fazla bir kez tamamlanmasını sağlar.
+@MainActor
+final class OneShotLocationGate<Value: Sendable> {
+    private struct Pending {
+        let id: UUID
+        var continuation: CheckedContinuation<Value, any Error>?
+        var isFinished = false
+    }
+
+    private var pending: Pending?
+
+    var hasPending: Bool {
+        pending.map { !$0.isFinished } ?? false
+    }
+
+    func perform(
+        start: @escaping @MainActor () -> Void,
+        onCancel: @escaping @MainActor () -> Void
+    ) async throws -> Value {
+        if Task.isCancelled {
+            onCancel()
+            throw CancellationError()
+        }
+        finish(.failure(CancellationError()))
+        let requestID = UUID()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                if Task.isCancelled {
+                    onCancel()
+                    continuation.resume(throwing: CancellationError())
+                    return
+                }
+                pending = Pending(id: requestID, continuation: continuation)
+                start()
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                self?.cancel(id: requestID, onCancel: onCancel)
+            }
+        }
+    }
+
+    func finish(_ result: Result<Value, any Error>) {
+        guard var current = pending, !current.isFinished else { return }
+        current.isFinished = true
+        let continuation = current.continuation
+        pending = nil
+        continuation?.resume(with: result)
+    }
+
+    private func cancel(id: UUID, onCancel: @MainActor () -> Void) {
+        guard let current = pending, current.id == id, !current.isFinished else { return }
+        onCancel()
+        finish(.failure(CancellationError()))
+    }
+}
+
 /// Tek seferlik konum alır, ters coğrafi kodlamayla adlarını çıkarır ve katalogdaki Diyanet ilçesine eşler.
 ///
 /// Konum yalnızca ilçe bulmak için kullanılır (her istekte tek ölçüm, sürekli takip yok); saklanmaz, sunucuya gönderilmez
 /// (ters kodlama Apple'ın CLGeocoder servisiyle yapılır).
 @MainActor
 public final class LocationDistrictResolver: NSObject {
-    private let manager = CLLocationManager()
-    private var continuation: CheckedContinuation<CLLocation, any Error>?
+    private let manager: CLLocationManager
+    private let gate = OneShotLocationGate<CLLocation>()
 
     override public init() {
+        // Delegate geri çağrıları `MainActor.assumeIsolated` kullanır; yönetici ana kuyrukta oluşturulmalıdır.
+        dispatchPrecondition(condition: .onQueue(.main))
+        manager = CLLocationManager()
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
@@ -51,20 +112,23 @@ public final class LocationDistrictResolver: NSObject {
 
     private func requestLocation() async throws -> CLLocation {
         if isDenied { throw LocationResolveError.permissionDenied }
-        continuation?.resume(throwing: CancellationError())
-        return try await withCheckedThrowingContinuation { continuation in
-            self.continuation = continuation
-            if manager.authorizationStatus == .notDetermined {
-                manager.requestWhenInUseAuthorization() // sonuç delegate'e gelir
-            } else {
-                manager.requestLocation()
+        return try await gate.perform(
+            start: { [weak self] in
+                guard let self else { return }
+                if self.manager.authorizationStatus == .notDetermined {
+                    self.manager.requestWhenInUseAuthorization() // sonuç delegate'e gelir
+                } else {
+                    self.manager.requestLocation()
+                }
+            },
+            onCancel: { [weak self] in
+                self?.manager.stopUpdatingLocation()
             }
-        }
+        )
     }
 
     private func finish(_ result: Result<CLLocation, any Error>) {
-        continuation?.resume(with: result)
-        continuation = nil
+        gate.finish(result)
     }
 }
 
@@ -72,7 +136,7 @@ extension LocationDistrictResolver: CLLocationManagerDelegate {
     // CLLocationManager delegate'i, yöneticinin oluşturulduğu (ana) thread'de çağırır.
     nonisolated public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         MainActor.assumeIsolated {
-            guard continuation != nil else { return }
+            guard gate.hasPending else { return }
             switch self.manager.authorizationStatus {
             case .notDetermined:
                 return

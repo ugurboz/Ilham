@@ -1,4 +1,5 @@
 import CoreLocation
+import Dispatch
 import Observation
 import PrayerTimesKit
 
@@ -28,9 +29,12 @@ final class QiblaModel: NSObject {
     let hasCompass = false
     #endif
 
-    @ObservationIgnored private let manager = CLLocationManager()
+    @ObservationIgnored private let manager: CLLocationManager
 
     override init() {
+        // Delegate geri çağrıları `MainActor.assumeIsolated` kullanır; yönetici ana kuyrukta oluşturulmalıdır.
+        dispatchPrecondition(condition: .onQueue(.main))
+        manager = CLLocationManager()
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyKilometer

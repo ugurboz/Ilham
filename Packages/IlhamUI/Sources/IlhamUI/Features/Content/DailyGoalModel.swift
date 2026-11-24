@@ -5,8 +5,8 @@ import PrayerTimesKit
 
 /// Günlük hedef ve seri. App Group'ta tutulur.
 ///
-/// Gün, Türkiye takvimine göre "yyyy-MM-dd". Hedef: günün ayetini ve hadisini okumak (ikisi de işaretlenince gün
-/// tamamlanır, seri bir artar). Vakitler ayrıca işaretlenebilir; seriyi etkilemez.
+/// Gün, seçili ilçenin takvimine göre "yyyy-MM-dd" (bkz. `DayCalendar`). Hedef: günün ayetini ve hadisini okumak
+/// (ikisi de işaretlenince gün tamamlanır, seri bir artar). Vakitler ayrıca işaretlenebilir; seriyi etkilemez.
 public struct DailyGoalState: VersionedStorable, Equatable {
     public static let currentSchemaVersion = 1
     public static let fileName = "daily-goal.json"
@@ -36,6 +36,8 @@ public final class DailyGoalModel {
     @ObservationIgnored private let now: @Sendable () -> Date
     /// İşaretler değişince (ör. akşam hatırlatmasını kaldırmak için bildirimler yeniden kurulur).
     @ObservationIgnored var onChange: () -> Void = {}
+    /// Seçili ilçenin takvimi (AppModel bağlar); vakit tablosu yokken Türkiye.
+    @ObservationIgnored var dayCalendar: @MainActor () -> DayCalendar = { .turkey }
 
     public init(store: AppGroupStore, now: @escaping @Sendable () -> Date = { Date() }) {
         self.store = store
@@ -43,18 +45,10 @@ public final class DailyGoalModel {
         state = store.load(DailyGoalState.self, from: DailyGoalState.fileName) ?? DailyGoalState()
     }
 
-    nonisolated static var calendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = PrayerSchedule.turkeyTimeZone
-        return calendar
-    }
+    /// Haftalık noktaların gün adları bu saat dilimiyle yazılır.
+    public var timeZone: TimeZone { dayCalendar().timeZone }
 
-    nonisolated static func key(for date: Date) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-    }
-
-    public var today: DailyGoalState.Day { state.days[Self.key(for: now())] ?? .init() }
+    public var today: DailyGoalState.Day { state.days[dayCalendar().key(for: now())] ?? .init() }
 
     public func isDone(_ item: DailyGoalState.Item) -> Bool { today.items.contains(item) }
     public func isDone(_ prayer: Prayer) -> Bool { today.prayers.contains(prayer) }
@@ -74,17 +68,18 @@ public final class DailyGoalModel {
     /// Bugün dahil (bugün tamamlandıysa) ardışık tamamlanan gün sayısı. Bugün henüz tamamlanmadıysa seri dünden
     /// sayılır ve bozulmuş sayılmaz.
     public var streak: Int {
-        Self.streak(in: state, endingAt: now())
+        Self.streak(in: state, endingAt: now(), dayCalendar: dayCalendar())
     }
 
-    nonisolated static func streak(in state: DailyGoalState, endingAt date: Date) -> Int {
+    nonisolated static func streak(in state: DailyGoalState, endingAt date: Date, dayCalendar: DayCalendar = .turkey) -> Int {
+        let calendar = dayCalendar.calendar
         var day = date
-        if state.days[key(for: day)]?.isComplete != true {
+        if state.days[dayCalendar.key(for: day)]?.isComplete != true {
             guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day) else { return 0 }
             day = yesterday
         }
         var count = 0
-        while state.days[key(for: day)]?.isComplete == true {
+        while state.days[dayCalendar.key(for: day)]?.isComplete == true {
             count += 1
             guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
             day = previous
@@ -101,13 +96,14 @@ public final class DailyGoalModel {
 
     /// Bu haftanın (pazartesiden pazara) günleri: tarih ve tamamlanma.
     public var week: [WeekDay] {
-        var calendar = Self.calendar
+        let dayCalendar = dayCalendar()
+        var calendar = dayCalendar.calendar
         calendar.firstWeekday = 2
         let today = calendar.startOfDay(for: now())
         guard let start = calendar.dateInterval(of: .weekOfYear, for: today)?.start else { return [] }
         return (0..<7).compactMap { offset in
             guard let date = calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
-            return WeekDay(date: date, isComplete: state.days[Self.key(for: date)]?.isComplete == true,
+            return WeekDay(date: date, isComplete: state.days[dayCalendar.key(for: date)]?.isComplete == true,
                            isToday: calendar.isDate(date, inSameDayAs: today), isFuture: date > today)
         }
     }
@@ -119,7 +115,7 @@ public final class DailyGoalModel {
     }
 
     private func update(key: String? = nil, _ change: (inout DailyGoalState.Day) -> Void) {
-        let key = key ?? Self.key(for: now())
+        let key = key ?? dayCalendar().key(for: now())
         var day = state.days[key] ?? .init()
         change(&day)
         state.days[key] = day

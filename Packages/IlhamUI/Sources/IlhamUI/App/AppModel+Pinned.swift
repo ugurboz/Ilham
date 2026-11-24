@@ -1,6 +1,7 @@
 import ContentKit
 import Foundation
 import OSLog
+import PrayerTimesKit
 #if canImport(WidgetKit)
 import WidgetKit
 #endif
@@ -12,16 +13,16 @@ extension AppModel {
     /// Bugün ekranında gösterilecek sabitlenmiş mesaj (kullanıcı bugün gizlediyse yok).
     public func visiblePinnedMessage(at date: Date) -> PinnedMessage? {
         guard let message = pinnedFeed.active(on: .app, at: date) else { return nil }
-        return hiddenPinnedKeys.contains(Self.hiddenKey(for: message, on: date)) ? nil : message
+        return hiddenPinnedKeys.contains(hiddenKey(for: message, on: date)) ? nil : message
     }
 
     /// "Bugün gizle": yalnızca bu cihazda, bu gün için; mesaj güncellenirse (yeni revizyon) yeniden görünür.
     public func hidePinnedForToday(_ message: PinnedMessage) {
         let date = now()
-        let today = DailyGoalModel.key(for: date)
+        let today = dayCalendar.key(for: date)
         // Eski günlerin kayıtları atılır; liste büyümez.
         var keys = hiddenPinnedKeys.filter { $0.hasSuffix("#\(today)") }
-        keys.insert(Self.hiddenKey(for: message, on: date))
+        keys.insert(hiddenKey(for: message, on: date))
         hiddenPinnedKeys = keys
         UserDefaults.standard.set(Array(keys), forKey: Self.hiddenPinnedKey)
     }
@@ -42,7 +43,7 @@ extension AppModel {
         }
     }
 
-    private static func hiddenKey(for message: PinnedMessage, on date: Date) -> String {
-        "\(message.id)#\(message.revision)#\(DailyGoalModel.key(for: date))"
+    private func hiddenKey(for message: PinnedMessage, on date: Date) -> String {
+        "\(message.id)#\(message.revision)#\(dayCalendar.key(for: date))"
     }
 }

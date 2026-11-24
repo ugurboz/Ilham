@@ -105,14 +105,14 @@ struct HomeView: View {
                 if !snapshot.rows.isEmpty {
                     PrayerStrip(rows: snapshot.rows, next: snapshot.nextToday)
                 }
+                if let kerahat = Kerahat.current(in: schedule, at: now) {
+                    KerahatNotice(window: kerahat, timeZone: schedule.dayTimes(at: now)?.timeZone ?? .current)
+                }
             } else {
                 noData
             }
             ramadan(schedule: schedule, now: now)
-            let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
-            if !religious.isEmpty {
-                ReligiousDayCard(summary: religious, contentItems: model.contentItems)
-            }
+            specialDays(schedule: schedule, now: now)
         case let .maintenance(message):
             StatusBanner(
                 kind: .danger,
@@ -133,6 +133,18 @@ struct HomeView: View {
                 collections: model.collections,
                 readMark: model.dailyGoal.readMark(for: .verse)
             )
+        }
+    }
+
+    /// Dini gün (kandil, bayram) kartı ve Cuma günü "Hayırlı Cumalar" kartı.
+    @ViewBuilder
+    private func specialDays(schedule: PrayerSchedule, now: Date) -> some View {
+        let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
+        if !religious.isEmpty {
+            ReligiousDayCard(summary: religious, contentItems: model.contentItems)
+        }
+        if let friday = Friday.status(in: schedule, at: now) {
+            FridayCard(status: friday, now: now, item: FridayContent.item(in: model.contentItems))
         }
     }
 
@@ -170,4 +182,23 @@ struct HomeView: View {
     let model = PreviewSupport.makeModel()
     return HomeView(model: model)
         .task { await model.start() }
+}
+
+/// Kerâhet vaktindeyken sakin bir not: hangi vakit, ne zaman biter (yaklaşık), hüküm ve kaynak.
+private struct KerahatNotice: View {
+    let window: Kerahat.Window
+    let timeZone: TimeZone
+
+    private var endText: String {
+        window.end.formatted(Date.FormatStyle(locale: TimesSnapshot.locale, timeZone: timeZone).hour().minute())
+    }
+
+    var body: some View {
+        StatusBanner(
+            kind: .info,
+            title: "Kerâhet vakti · \(window.kind.title.lowercased(with: TimesSnapshot.locale)) (bitiş yaklaşık \(endText))",
+            message: "\(window.kind.note) Kaynak: Din İşleri Yüksek Kurulu.",
+            systemImage: "sun.horizon"
+        )
+    }
 }
