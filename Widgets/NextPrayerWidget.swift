@@ -279,7 +279,9 @@ enum WidgetPalette {
 
     static func background(_ scheme: ColorScheme) -> [Color] {
         guard scheme == .dark else { return [rgb(BrandPalette.cream), rgb(BrandPalette.creamBottom)] }
-        return isCharcoal ? [rgb(BrandPalette.charcoal), rgb(BrandPalette.charcoalTop)] : [rgb(BrandPalette.navy), rgb(BrandPalette.navyTop)]
+        return isCharcoal
+            ? [rgb(BrandPalette.charcoal), rgb(BrandPalette.charcoalTop)]
+            : [rgb(BrandPalette.navy), rgb(BrandPalette.navyTop)]
     }
 
     static func rgb(_ hex: UInt32) -> Color {

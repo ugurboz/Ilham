@@ -31,7 +31,8 @@ public enum IlhamColor {
     public static let listRow = Color(light: rgb(0xFFFFFF), navy: rgb(0x2A3A4F, opacity: 0.85), charcoal: rgb(0x2C2E33, opacity: 0.9))
     /// İkincil metin. Açıkta opak #5E5E66: krem zeminde 5,8:1, beyaz kartta 6,4:1 (WCAG AA ≥ 4,5:1). Sistemin
     /// yarı saydam `secondaryLabel` tonu krem zeminde 3,3:1'de kalıyordu.
-    public static let secondaryText = Color(light: rgb(0x5E5E66), navy: rgb(BrandPalette.navySecondaryText), charcoal: rgb(BrandPalette.charcoalSecondaryText))
+    public static let secondaryText = Color(light: rgb(0x5E5E66), navy: rgb(BrandPalette.navySecondaryText),
+                                            charcoal: rgb(BrandPalette.charcoalSecondaryText))
     /// Arapça metin (koyuda neredeyse beyaz).
     public static let arabicText = Color(light: rgb(0x1C1C1E), dark: rgb(BrandPalette.ivory))
     /// Halka/ilerleme izi (zikirmatik). Koyuda altının saydamı arduvaz üstünde bulanıklaştığı için düz ton.
@@ -39,7 +40,8 @@ public enum IlhamColor {
     public static let warning = Color(light: rgb(0xA35F00), dark: rgb(0xF2B04A))
     public static let danger = Color(light: rgb(0xB3261E), dark: rgb(0xF2827A))
     public static let heroGradientStart = Color(light: rgb(BrandPalette.green), navy: rgb(0x22406A), charcoal: rgb(0x2A2C31))
-    public static let heroGradientEnd = Color(light: rgb(0x2E5E7E), navy: rgb(BrandPalette.navyTop), charcoal: rgb(BrandPalette.charcoalTop))
+    public static let heroGradientEnd = Color(light: rgb(0x2E5E7E), navy: rgb(BrandPalette.navyTop),
+                                              charcoal: rgb(BrandPalette.charcoalTop))
 
     /// Ana ekrandaki hat (Kaf 50:1): yukarıdan aşağıya hafifleyen altın (açıkta bronz) geçiş.
     public static let calligraphyTop = Color(light: rgb(0xA6762A, opacity: 0.55), dark: rgb(0xE8CD92, opacity: 0.62))
