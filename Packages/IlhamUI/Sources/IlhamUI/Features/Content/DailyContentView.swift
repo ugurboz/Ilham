@@ -173,7 +173,7 @@ private struct ContentSearchResults: View {
     let model: AppModel
 
     var body: some View {
-        let results = ContentSearch.search(query, in: ContentCorpus.all(model.contentItems))
+        let results = model.derivedContent.searchIndex.search(query)
         List(results) { item in
             NavigationLink {
                 ScrollView {

@@ -532,3 +532,58 @@ private func versionedTimetable(_ version: String?, ogle: String = "12:58") -> D
     let offline = PrayerDataRepository(store: store, client: FakeClient([:]))
     await #expect(throws: PrayerDataError.badStatus(404)) { try await offline.refresh() }
 }
+
+// MARK: - Süreçler arası (X2): ilçeye göre tablo dosyası
+
+@Test func widgetWritingTheOldDistrictCannotBlankTheNewOne() async throws {
+    let store = makeStore()
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable(), "9551.json": timetable(id: 9551)])
+    let app = PrayerDataRepository(store: store, client: client)
+    let widget = PrayerDataRepository(store: store, client: client)
+    _ = try await app.refresh()
+    // Widget eski ilçenin (9541) yenilemesini başlattı; bu sırada uygulama 9551'e geçti.
+    client.set("manifest.json", manifest(version: "v2"))
+    client.hold("9541.json")
+    let widgetRefresh = Task { try await widget.refresh() }
+    while client.waitingCount("9541.json") == 0 { await Task.yield() }
+    try await app.switchDistrict(to: DistrictSelection(districtId: 9551, origin: .manual))
+    client.open("9541.json")
+    _ = try? await widgetRefresh.value
+    // Eski ilçenin tablosu yazılsa bile yeni seçimin tablosu ayrı dosyada; vakitler görünmeye devam eder.
+    try store.save(PrayerDataRepository.decoder.decode(DistrictTimetable.self, from: timetable()),
+                   to: DistrictTimetable.fileName(for: 9541))
+    #expect(app.selection.districtId == 9551)
+    guard case let .ready(table, _, _) = app.displayState() else { Issue.record("vakitler görünmeli"); return }
+    #expect(table.districtId == 9551)
+}
+
+@Test func switchingRemovesOtherDistrictsTables() async throws {
+    let store = makeStore()
+    let client = FakeClient(["manifest.json": manifest(), "9541.json": timetable(), "9551.json": timetable(id: 9551)])
+    let repo = PrayerDataRepository(store: store, client: client)
+    _ = try await repo.refresh()
+    try await repo.switchDistrict(to: DistrictSelection(districtId: 9551, origin: .manual))
+    let files = try FileManager.default.contentsOfDirectory(atPath: store.directory.path).filter { $0.hasPrefix("timetable") }
+    #expect(files == ["timetable-9551.json"])
+}
+
+@Test func legacySingleTimetableFileIsMigrated() async throws {
+    let store = makeStore()
+    // 1.x sürümünün yazdığı tek dosya.
+    try store.save(PrayerDataRepository.decoder.decode(DistrictTimetable.self, from: timetable()),
+                   to: DistrictTimetable.legacyFileName)
+    let repo = PrayerDataRepository(store: store, client: FakeClient([:]))
+    #expect(repo.cachedTimetable?.districtId == 9541) // güncellemeden sonra çevrimdışı da vakitler var
+    guard case .ready = repo.displayState() else { Issue.record("eski dosya okunmalı"); return }
+    await repo.migrateLegacyTimetableIfNeeded()
+    #expect(FileManager.default.fileExists(atPath: store.url(for: DistrictTimetable.fileName(for: 9541)).path))
+    #expect(!FileManager.default.fileExists(atPath: store.url(for: DistrictTimetable.legacyFileName).path))
+    #expect(repo.cachedTimetable?.districtId == 9541)
+}
+
+@Test func legacyFileOfAnotherDistrictIsIgnored() throws {
+    let store = makeStore()
+    try store.save(PrayerDataRepository.decoder.decode(DistrictTimetable.self, from: timetable(id: 9551)),
+                   to: DistrictTimetable.legacyFileName)
+    #expect(PrayerDataRepository(store: store, client: FakeClient([:])).cachedTimetable == nil)
+}

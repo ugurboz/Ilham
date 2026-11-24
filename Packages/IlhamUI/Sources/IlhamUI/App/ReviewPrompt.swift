@@ -55,7 +55,7 @@ extension AppModel {
         let date = now()
         guard ReviewPromptPolicy.shouldRequest(
             goal: dailyGoal.state,
-            todayKey: DailyGoalModel.key(for: date),
+            todayKey: dayCalendar.key(for: date),
             lastRequestAt: record.lastRequestAt,
             lastRequestVersion: record.lastRequestVersion,
             currentVersion: version,

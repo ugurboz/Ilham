@@ -36,6 +36,13 @@ struct NotificationSettingsSection: View {
             }
             .disabled(model.notificationAuthorization == .denied)
             Toggle(isOn: Binding(
+                get: { model.notificationPreferences.remindsFriday },
+                set: { value in Task { await model.setRemindsFriday(value) } }
+            )) {
+                Label("Cuma hatırlatması (öğleden 1 saat önce)", systemImage: "hands.and.sparkles")
+            }
+            .disabled(model.notificationAuthorization == .denied)
+            Toggle(isOn: Binding(
                 get: { model.notificationPreferences.remindsDailyGoal },
                 set: { value in Task { await model.setDailyGoalReminder(value) } }
             )) {

@@ -4,7 +4,6 @@ import Foundation
 /// CDN'deki `districts.json`: ülke → şehir → ilçe kataloğu. İlçe arama ve konumdan eşleştirme bunu kullanır.
 public struct DistrictCatalog: VersionedStorable, Equatable {
     public static let currentSchemaVersion = 1
-    public static let fileName = "districts.json"
 
     public struct Country: Codable, Sendable, Equatable, Identifiable {
         /// Diyanet ülke kimliği (Türkiye = 2).
@@ -151,10 +150,7 @@ public struct PlaceNames: Sendable, Equatable {
 enum PlaceNameNormalizer {
     /// "Kadıköy" / "KADIKÖY" / "kadikoy" → "kadikoy"; "München" → "munchen", "MUENCHEN" → "muenchen".
     static func normalize(_ text: String) -> String {
-        let lowered = text.lowercased(with: Locale(identifier: "tr_TR"))
-        let folded = lowered
-            .replacingOccurrences(of: "ı", with: "i")
-            .folding(options: [.diacriticInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+        let folded = TurkishFolding.fold(text)
         return String(folded.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.map(Character.init))
     }
 }
