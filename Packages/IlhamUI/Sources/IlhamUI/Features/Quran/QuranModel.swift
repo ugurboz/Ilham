@@ -164,6 +164,6 @@ public final class QuranModel {
 
     public func save() {
         saveTask?.cancel()
-        try? store.save(state, to: QuranReadingState.fileName)
+        store.saveReporting(state, to: QuranReadingState.fileName)
     }
 }

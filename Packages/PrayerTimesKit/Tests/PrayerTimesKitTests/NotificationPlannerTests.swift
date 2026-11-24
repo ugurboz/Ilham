@@ -132,6 +132,8 @@ private let start: Date = {
     #expect(loaded.enabledPrayers == [.gunes, .aksam])
     #expect(loaded.setting(for: .aksam).reminderMinutes == nil)
     #expect(loaded.includesContent)
+    // Eski dosya taşındı, "okunamadı" yedeği alınmadı.
+    #expect(!FileManager.default.fileExists(atPath: store.unreadableBackupURL(for: NotificationPreferences.fileName).path))
 }
 
 @Test func religiousDayNotificationAtTenWithSnippet() throws {

@@ -16,6 +16,15 @@ struct HomeView: View {
                     VStack(spacing: 18) {
                         CalligraphyHeader()
                         header(now: context.date)
+                        if model.showsStorageWarning {
+                            StatusBanner(
+                                kind: .warning,
+                                title: "Bazı değişiklikler kaydedilemedi",
+                                message: "Telefonun depolama alanı dolmuş olabilir. Yer açtıktan sonra son işlemi tekrarlayın.",
+                                systemImage: "externaldrive.badge.exclamationmark",
+                                action: ("Tamam", { model.dismissStorageWarning() })
+                            )
+                        }
                         content(now: context.date)
                         LegalFooter()
                     }

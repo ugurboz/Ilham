@@ -78,6 +78,10 @@ public final class AppModel {
     @ObservationIgnored var iconSetter: any AppIconSetting = SystemAppIconSetter()
     /// Apple Watch eşitlemesi; saat desteklenmiyorsa ya da testlerde `nil`.
     @ObservationIgnored var watchSync: WatchSync?
+    /// Bir kayıt (işaret, favori, ayar…) diske yazılamadı; Bugün ekranında oturumda bir kez sakin uyarı gösterilir.
+    public internal(set) var showsStorageWarning = false
+    @ObservationIgnored var storageWarningDismissed = false
+    @ObservationIgnored private var storageFailureObserver: (any NSObjectProtocol)?
 
     var store: AppGroupStore { repository.store }
 
@@ -133,6 +137,11 @@ public final class AppModel {
         dailyGoal.dayCalendar = { [weak self] in self?.dayCalendar ?? .turkey }
         kaza.dayCalendar = { [weak self] in self?.dayCalendar ?? .turkey }
         kaza.onSetUp = { [weak self] in Task { await self?.rescheduleNotifications() } }
+        storageFailureObserver = NotificationCenter.default.addObserver(
+            forName: AppGroupStore.saveFailedNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.noteStorageFailure() }
+        }
     }
 
     // MARK: - Yaşam döngüsü
@@ -284,7 +293,7 @@ public final class AppModel {
 
     /// Tanıtımı kapatır, bayrağı kaydeder ve bildirim iznini ister.
     public func completeOnboarding() async {
-        try? store.save(OnboardingState(completed: true), to: OnboardingState.fileName)
+        store.saveReporting(OnboardingState(completed: true), to: OnboardingState.fileName)
         isOnboardingPresented = false
         if notificationAuthorization == .notDetermined {
             await requestNotificationPermission()
@@ -298,5 +307,18 @@ public final class AppModel {
         let resolver = LocationDistrictResolver()
         locationResolverStorage = resolver
         return resolver
+    }
+}
+
+extension AppModel {
+    func noteStorageFailure() {
+        guard !storageWarningDismissed else { return }
+        showsStorageWarning = true
+    }
+
+    /// "Tamam": bu oturumda bir daha gösterilmez.
+    public func dismissStorageWarning() {
+        showsStorageWarning = false
+        storageWarningDismissed = true
     }
 }

@@ -66,7 +66,7 @@ extension AppModel {
     }
 
     private func saveAppearance() {
-        try? repository.store.save(AppearanceState(theme: theme, darkPalette: darkPalette, icon: appIcon),
+        repository.store.saveReporting(AppearanceState(theme: theme, darkPalette: darkPalette, icon: appIcon),
                                    to: AppearanceState.fileName)
     }
 }

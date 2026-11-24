@@ -150,13 +150,16 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
     /// Varsayılan: 5 vakit (güneş ezan vakti değildir), ezan sesi, ön hatırlatma yok, içerik açık.
     public static let `default` = NotificationPreferences(enabledPrayers: defaultEnabled, sound: defaultSound)
 
-    /// Şema 2 okunamazsa şema 1 dosyasındaki açık vakitler korunur.
+    /// Şema 1 dosyasındaki açık vakitler korunur (bkz. `migrate`); dosya yoksa varsayılan.
     public static func load(from store: AppGroupStore) -> NotificationPreferences {
-        if let current = store.load(NotificationPreferences.self, from: fileName) { return current }
-        if let legacy = store.load(LegacyNotificationPreferencesV1.self, from: fileName) {
-            return NotificationPreferences(enabledPrayers: legacy.enabledPrayers)
-        }
-        return .default
+        store.load(NotificationPreferences.self, from: fileName) ?? .default
+    }
+
+    /// Şema 1: yalnızca açık vakitler vardı.
+    public static func migrate(fromSchemaVersion version: Int, value: Data) throws -> NotificationPreferences? {
+        guard version == LegacyNotificationPreferencesV1.currentSchemaVersion else { return nil }
+        let legacy = try JSONDecoder().decode(LegacyNotificationPreferencesV1.self, from: value)
+        return NotificationPreferences(enabledPrayers: legacy.enabledPrayers)
     }
 }
 
