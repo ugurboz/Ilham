@@ -24,6 +24,7 @@
 		BF3ADDE7EDB8BD9D14E784BD /* IlhamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */; };
 		CCCB3F8BD8A3F87F00E512CB /* IlhamWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F43A71A37D5A256278A982D /* IlhamWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ED07718CF3F012EC1F2EB306 /* IlhamUI in Frameworks */ = {isa = PBXBuildFile; productRef = DE169883A4CEF696DABC3CA1 /* IlhamUI */; };
+		2412085E4CB95D49AB681F21 /* IlhamIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55786ACD579C6028161408F /* IlhamIntents.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -66,6 +67,7 @@
 		CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyContentWidget.swift; sourceTree = "<group>"; };
 		DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextPrayerWidget.swift; sourceTree = "<group>"; };
 		E696515B06C867916D089D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		E55786ACD579C6028161408F /* IlhamIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IlhamIntents.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,6 +133,7 @@
 			children = (
 				10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */,
 				E696515B06C867916D089D8B /* RootView.swift */,
+				E55786ACD579C6028161408F /* IlhamIntents.swift */,
 				CCC219A2B8A7D6FE62BC357D /* PrivacyInfo.xcprivacy */,
 				E339A47243B598B4DD52951E /* Resources */,
 			);
@@ -278,6 +281,7 @@
 			files = (
 				BF3ADDE7EDB8BD9D14E784BD /* IlhamApp.swift in Sources */,
 				B9F0F9F48388BC66945950AB /* RootView.swift in Sources */,
+				2412085E4CB95D49AB681F21 /* IlhamIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
