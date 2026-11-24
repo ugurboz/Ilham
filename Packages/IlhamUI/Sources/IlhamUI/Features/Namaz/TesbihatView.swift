@@ -49,7 +49,8 @@ struct TesbihatView: View {
                     step = 0
                     count = 0
                 }
-                .disabled(step == 0 && count == 0)
+                // swiftlint:disable:next empty_count
+                .disabled(step == 0 && count == 0) // `count` zikir sayısı, koleksiyon değil
             }
         }
         .sensoryFeedback(trigger: count) { old, new in new > old ? .increase : nil }

@@ -261,7 +261,9 @@ struct AbdestView: View {
         CleansingStepsView(
             title: "Abdest",
             steps: AbdestStep.all,
-            footer: "Hanefî mezhebine göre abdestin farzları dörttür (Mâide 5/6): yüzü yıkamak, kolları dirseklerle beraber yıkamak, başın dörtte birini mesh etmek, ayakları topuklarla beraber yıkamak. Kaynak: Diyanet İslam İlmihali."
+            footer: "Hanefî mezhebine göre abdestin farzları dörttür (Mâide 5/6): yüzü yıkamak, kolları dirseklerle "
+                + "beraber yıkamak, başın dörtte birini mesh etmek, ayakları topuklarla beraber yıkamak. "
+                + "Kaynak: Diyanet İslam İlmihali."
         )
     }
 }

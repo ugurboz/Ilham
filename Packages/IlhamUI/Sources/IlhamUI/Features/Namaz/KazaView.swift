@@ -230,7 +230,9 @@ struct KazaSetupView: View {
                     }
                     DatePicker("Namaza başladığım tarih", selection: $start, in: min(effectivePuberty, Date())...Date(), displayedComponents: .date)
                 } footer: {
-                    Text("Diyanet İslam İlmihali'ne göre ergenlik erkeklerde 12–15, kızlarda 9–15 yaş arasında olur; 15 yaşını bitiren, belirti görülmese de ergen sayılır. Bu yüzden buluğ tarihi doğumdan 15 yıl sonrası alınır. Belirtiler daha erken başladıysa tarihi kendiniz girebilirsiniz.")
+                    Text("Diyanet İslam İlmihali'ne göre ergenlik erkeklerde 12–15, kızlarda 9–15 yaş arasında olur; "
+                        + "15 yaşını bitiren, belirti görülmese de ergen sayılır. Bu yüzden buluğ tarihi doğumdan 15 yıl "
+                        + "sonrası alınır. Belirtiler daha erken başladıysa tarihi kendiniz girebilirsiniz.")
                 }
                 Section {
                     if isFemale {
@@ -430,4 +432,3 @@ private struct RamadanFastsView: View {
         Binding(get: { missedByYear[year] ?? 0 }, set: { missedByYear[year] = $0 })
     }
 }
-

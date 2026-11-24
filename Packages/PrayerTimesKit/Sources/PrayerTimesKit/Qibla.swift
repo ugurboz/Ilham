@@ -10,9 +10,9 @@ public enum Qibla {
     /// Kuzeyden saat yönünde derece, 0..<360.
     public static func bearing(latitude: Double, longitude: Double) -> Double {
         let φ1 = latitude * .pi / 180, φ2 = kaabaLatitude * .pi / 180
-        let Δλ = (kaabaLongitude - longitude) * .pi / 180
-        let y = sin(Δλ) * cos(φ2)
-        let x = cos(φ1) * sin(φ2) - sin(φ1) * cos(φ2) * cos(Δλ)
+        let deltaLambda = (kaabaLongitude - longitude) * .pi / 180
+        let y = sin(deltaLambda) * cos(φ2)
+        let x = cos(φ1) * sin(φ2) - sin(φ1) * cos(φ2) * cos(deltaLambda)
         let degrees = atan2(y, x) * 180 / .pi
         return (degrees + 360).truncatingRemainder(dividingBy: 360)
     }
@@ -20,8 +20,8 @@ public enum Qibla {
     /// Kâbe'ye büyük daire uzaklığı, kilometre.
     public static func distanceKilometers(latitude: Double, longitude: Double) -> Double {
         let φ1 = latitude * .pi / 180, φ2 = kaabaLatitude * .pi / 180
-        let Δφ = φ2 - φ1, Δλ = (kaabaLongitude - longitude) * .pi / 180
-        let a = sin(Δφ / 2) * sin(Δφ / 2) + cos(φ1) * cos(φ2) * sin(Δλ / 2) * sin(Δλ / 2)
+        let deltaPhi = φ2 - φ1, deltaLambda = (kaabaLongitude - longitude) * .pi / 180
+        let a = sin(deltaPhi / 2) * sin(deltaPhi / 2) + cos(φ1) * cos(φ2) * sin(deltaLambda / 2) * sin(deltaLambda / 2)
         return 6371.0088 * 2 * atan2(sqrt(a), sqrt(1 - a))
     }
 

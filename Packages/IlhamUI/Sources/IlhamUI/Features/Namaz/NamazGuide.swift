@@ -1,3 +1,5 @@
+// swiftlint:disable line_length
+// Bu dosya Diyanet İslam İlmihali'nden alınan metinleri olduğu gibi tutar; satırlar metni bölmemek için uzundur.
 import Foundation
 
 // Kaynaklar:
