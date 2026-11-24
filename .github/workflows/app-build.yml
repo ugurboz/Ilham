@@ -5,6 +5,9 @@ name: App Build
 on:
   pull_request:
     paths: ['App/**', 'Widgets/**', 'Config/**', 'Ilham.xcodeproj/**', 'Packages/**', '.github/workflows/app-build.yml']
+  push:
+    branches: [main]
+    paths: ['App/**', 'Widgets/**', 'Config/**', 'Ilham.xcodeproj/**', 'Packages/**', '.github/workflows/app-build.yml']
   workflow_dispatch:
 
 concurrency:
@@ -24,6 +27,11 @@ jobs:
           xcodebuild -project Ilham.xcodeproj -scheme Ilham \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath DerivedData build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Release derlemesi (DEBUG kodu dışarıda kalmalı)
+        run: |
+          xcodebuild -project Ilham.xcodeproj -scheme Ilham -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath DerivedDataRelease build CODE_SIGNING_ALLOWED=NO -quiet
       - name: Gizlilik manifestleri pakette mi
         run: |
           test -f DerivedData/Build/Products/Debug-iphonesimulator/Ilham.app/PrivacyInfo.xcprivacy

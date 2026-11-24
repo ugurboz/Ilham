@@ -46,4 +46,46 @@ struct QuranModelTests {
         #expect(QuranSearchText.matches("İsrâ", "ISRA"))
         #expect(QuranSearchText.matches("Şuarâ", "suara"))
     }
+
+    @Test func releaseMealIfIdleReleasesWhenHiddenAndPreservesState() async {
+        let model = QuranModel(store: makeStore())
+        await model.load()
+        #expect(model.meal?.surahs.count == 114)
+
+        model.markRead(surah: 2, verse: 255)
+        model.toggleBookmark(surah: 1, verse: 1)
+        model.setTextMode(.both)
+
+        model.releaseMealIfIdle(isVisible: false)
+        #expect(model.meal == nil)
+        #expect(model.state.lastRead == .init(surah: 2, verse: 255))
+        #expect(model.isBookmarked(surah: 1, verse: 1))
+        #expect(model.state.textMode == .both)
+
+        await model.load()
+        #expect(model.meal?.surahs.count == 114)
+    }
+
+    @Test func releaseMealIfIdleKeepsMealWhenVisible() async {
+        let model = QuranModel(store: makeStore())
+        await model.load()
+        #expect(model.meal != nil)
+
+        model.releaseMealIfIdle(isVisible: true)
+        #expect(model.meal != nil)
+    }
+
+    @Test func setVisibleTracksVisibilityForMemoryRelease() async {
+        let model = QuranModel(store: makeStore())
+        await model.load()
+        model.setVisible(true)
+        #expect(model.isVisible)
+        model.releaseMealIfIdle(isVisible: model.isVisible)
+        #expect(model.meal != nil)
+
+        model.setVisible(false)
+        #expect(!model.isVisible)
+        model.releaseMealIfIdle(isVisible: model.isVisible)
+        #expect(model.meal == nil)
+    }
 }
