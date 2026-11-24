@@ -20,10 +20,11 @@ extension Prayer {
 /// iOS'ta bildirim titreşimi yalnızca sesi olan bildirimde çalar; telefon sessize alınmışsa da (Ayarlar > Sesler ve
 /// Dokunuş > "Sessiz modda dokunuş" açıkken) titreşir. `vibrate` bu yüzden duyulmayan bir ses dosyası kullanır.
 public enum NotificationSound: String, Codable, CaseIterable, Sendable {
-    case standard, zil, esinti, damla, kristal, vibrate, silent
+    case ezan, standard, zil, esinti, damla, kristal, vibrate, silent
 
     public var displayName: String {
         switch self {
+        case .ezan: "Ezan (ney, Hicaz)"
         case .standard: "iPhone varsayılanı"
         case .zil: "Zil"
         case .esinti: "Esinti"
@@ -37,10 +38,16 @@ public enum NotificationSound: String, Codable, CaseIterable, Sendable {
     /// Kısa özet (Ayarlar listesindeki satır).
     public var shortName: String {
         switch self {
+        case .ezan: "Ezan"
         case .vibrate: "Titreşim"
         case .silent: "Sessiz"
         default: displayName
         }
+    }
+
+    /// Ön hatırlatmada çalınacak ses: uzun ezan motifi "vakte 10 dakika" için uygun değil, kısa zil çalar.
+    public var reminderSound: NotificationSound {
+        self == .ezan ? .zil : self
     }
 
     /// `Library/Sounds` altındaki dosya adı; `nil` ise sistem sesi ya da sessiz.
@@ -108,14 +115,15 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
         remindsDailyGoal = try container.decodeIfPresent(Bool.self, forKey: .remindsDailyGoal) ?? true
     }
 
-    public init(enabledPrayers: Set<Prayer>, includesContent: Bool = true) {
+    public init(enabledPrayers: Set<Prayer>, includesContent: Bool = true, sound: NotificationSound = .standard) {
         self.init(settings: Dictionary(uniqueKeysWithValues: Prayer.allCases.map {
-            ($0, PrayerNotificationSetting(isEnabled: enabledPrayers.contains($0)))
+            ($0, PrayerNotificationSetting(isEnabled: enabledPrayers.contains($0), sound: sound))
         }), includesContent: includesContent)
     }
 
     public func setting(for prayer: Prayer) -> PrayerNotificationSetting {
-        settings[prayer.rawValue] ?? PrayerNotificationSetting(isEnabled: Self.defaultEnabled.contains(prayer))
+        settings[prayer.rawValue]
+            ?? PrayerNotificationSetting(isEnabled: Self.defaultEnabled.contains(prayer), sound: Self.defaultSound)
     }
 
     public mutating func update(_ prayer: Prayer, _ change: (inout PrayerNotificationSetting) -> Void) {
@@ -130,8 +138,11 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
 
     static let defaultEnabled: Set<Prayer> = [.imsak, .ogle, .ikindi, .aksam, .yatsi]
 
-    /// Varsayılan: 5 vakit (güneş ezan vakti değildir), standart ses, ön hatırlatma yok, içerik açık.
-    public static let `default` = NotificationPreferences(enabledPrayers: defaultEnabled)
+    /// Yeni kurulumlarda vakit bildiriminin sesi. Kayıtlı tercihi olan kullanıcının seçimi değişmez.
+    public static let defaultSound: NotificationSound = .ezan
+
+    /// Varsayılan: 5 vakit (güneş ezan vakti değildir), ezan sesi, ön hatırlatma yok, içerik açık.
+    public static let `default` = NotificationPreferences(enabledPrayers: defaultEnabled, sound: defaultSound)
 
     /// Şema 2 okunamazsa şema 1 dosyasındaki açık vakitler korunur.
     public static func load(from store: AppGroupStore) -> NotificationPreferences {
@@ -284,7 +295,7 @@ extension NotificationPlanner {
             fireDate: fireDate,
             title: "\(name) vaktine \(minutes) dakika",
             body: "\(districtName) için \(name.lowercased(with: Locale(identifier: "tr_TR"))) vakti \(moment.localTime)'de giriyor.",
-            sound: setting.sound
+            sound: setting.sound.reminderSound
         )
     }
 }
