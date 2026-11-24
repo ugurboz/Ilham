@@ -12,11 +12,20 @@ final class FakeClient: HTTPClient, @unchecked Sendable {
     private var held: Set<String> = []
     private var waiting: [String: CheckedContinuation<Void, Never>] = [:]
     private var counts: [String: Int] = [:]
+    private var notFound: Set<String> = []
 
     init(_ responses: [String: Data] = [:]) { self.responses = responses }
 
     func set(_ path: String, _ data: Data?) {
         lock.withLock { responses[path] = data }
+    }
+
+    /// Sunucu bu yol için 404 döner (yayından kalkmış dosya).
+    func setNotFound(_ path: String) {
+        lock.withLock {
+            responses[path] = nil
+            _ = notFound.insert(path)
+        }
     }
 
     /// Bu yola gelecek bir sonraki istek `release(_:)` çağrılana dek bekler.
@@ -53,6 +62,7 @@ final class FakeClient: HTTPClient, @unchecked Sendable {
             }
         }
         return try lock.withLock {
+            if notFound.contains(path) { throw PrayerDataError.badStatus(404) }
             guard let data = responses[path] else { throw URLError(.notConnectedToInternet) }
             return data
         }

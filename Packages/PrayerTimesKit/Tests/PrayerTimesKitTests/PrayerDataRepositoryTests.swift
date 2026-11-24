@@ -522,3 +522,13 @@ private func versionedTimetable(_ version: String?, ogle: String = "12:58") -> D
     #expect(try await repo.refresh() == .updated)
     #expect(client.timetableURLs.count == 1)
 }
+
+@Test func removedDistrictIsReportedDistinctly() async throws {
+    let store = makeStore()
+    try store.save(DistrictSelection(districtId: 9551, origin: .manual), to: DistrictSelection.fileName)
+    let repo = PrayerDataRepository(store: store, client: FakeClient(["manifest.json": manifest()]))
+    await #expect(throws: PrayerDataError.districtNotPublished(9551)) { try await repo.refresh() }
+    // Manifest'e ulaşılamıyorsa bu bir yayın sorunu değil, bağlantı sorunudur.
+    let offline = PrayerDataRepository(store: store, client: FakeClient([:]))
+    await #expect(throws: PrayerDataError.badStatus(404)) { try await offline.refresh() }
+}

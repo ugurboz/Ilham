@@ -16,6 +16,16 @@ struct HomeView: View {
                     VStack(spacing: 18) {
                         CalligraphyHeader()
                         header(now: context.date)
+                        if model.isDistrictUnpublished {
+                            StatusBanner(
+                                kind: .warning,
+                                title: "Bu ilçenin vakitleri güncellenemiyor",
+                                message: "Diyanet bu ilçe için artık vakit yayınlamıyor olabilir. Yakındaki bir ilçeyi seçin; "
+                                    + "kayıtlı vakitler bitene kadar gösterilmeye devam eder.",
+                                systemImage: "mappin.slash",
+                                action: ("İlçe seç", { isPickerPresented = true })
+                            )
+                        }
                         content(now: context.date)
                         LegalFooter()
                     }
