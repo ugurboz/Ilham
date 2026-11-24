@@ -1,0 +1,36 @@
+name: Backend
+
+on:
+  pull_request:
+    paths: ['backend/**', 'docs/pinned-feed.md', '.github/workflows/backend.yml']
+  workflow_dispatch:
+
+jobs:
+  functions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Fonksiyon testleri ve tür denetimi
+        working-directory: backend/supabase/functions
+        run: |
+          deno test --allow-env _shared/
+          deno check publish-feed/index.ts register-device/index.ts send-push/index.ts
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Şema ve pgTAP testleri
+        working-directory: backend
+        run: |
+          supabase start -x studio,imgproxy,vector,logflare,edge-runtime,inbucket,realtime,supavisor
+          supabase test db
+          supabase db lint --level warning --fail-on warning
