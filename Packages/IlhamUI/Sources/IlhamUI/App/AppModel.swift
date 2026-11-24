@@ -65,7 +65,13 @@ public final class AppModel {
     public internal(set) var locationState: LocationRequestState = .idle
     public var isOnboardingPresented: Bool
     /// Günün içeriği için kayıtlar (ör. `ContentLibrary` yüklendiğinde app tarafından atanır).
-    public var contentItems: [ContentItem]
+    public var contentItems: [ContentItem] {
+        didSet { contentCache = nil }
+    }
+    /// `contentItems`'tan türeyen ağır değerler (arama dizini, bildirim metinleri); ilk kullanımda bir kez kurulur.
+    @ObservationIgnored var contentCache: ContentDerivedCache?
+    /// Veri hattının yayınladığı dini günler; her çizimde diskten okunmasın diye yerel durum yenilenirken tutulur.
+    public internal(set) var religiousDays: [ReligiousDayOccurrence]?
     /// "Bugün" kartlarında ve widget'ta gösterilecek içeriğin kaynağı (bkz. `AppModel+Content`).
     public internal(set) var contentDisplayPreference: ContentDisplayPreference
     /// Görünüm tercihi (Sistem / Açık / Koyu).
@@ -78,6 +84,13 @@ public final class AppModel {
     @ObservationIgnored var iconSetter: any AppIconSetting = SystemAppIconSetter()
     /// Apple Watch eşitlemesi; saat desteklenmiyorsa ya da testlerde `nil`.
     @ObservationIgnored var watchSync: WatchSync?
+    /// Seçili ilçenin tablosu artık yayında değil (B-05): Bugün'de "İlçe seç" uyarısı; kayıtlı vakitler bitene kadar
+    /// gösterilmeye devam eder.
+    public internal(set) var isDistrictUnpublished = false
+    /// Bir kayıt (işaret, favori, ayar…) diske yazılamadı; Bugün ekranında oturumda bir kez sakin uyarı gösterilir.
+    public internal(set) var showsStorageWarning = false
+    @ObservationIgnored var storageWarningDismissed = false
+    @ObservationIgnored private var storageFailureObserver: (any NSObjectProtocol)?
 
     var store: AppGroupStore { repository.store }
 
@@ -130,7 +143,14 @@ public final class AppModel {
         reloadLocalState()
         // Hedef tamamlanınca bugünkü akşam hatırlatması kaldırılsın.
         dailyGoal.onChange = { [weak self] in Task { await self?.rescheduleNotifications() } }
+        dailyGoal.dayCalendar = { [weak self] in self?.dayCalendar ?? .turkey }
+        kaza.dayCalendar = { [weak self] in self?.dayCalendar ?? .turkey }
         kaza.onSetUp = { [weak self] in Task { await self?.rescheduleNotifications() } }
+        storageFailureObserver = NotificationCenter.default.addObserver(
+            forName: AppGroupStore.saveFailedNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.noteStorageFailure() }
+        }
     }
 
     // MARK: - Yaşam döngüsü
@@ -163,6 +183,10 @@ public final class AppModel {
     public func performBackgroundRefresh() async -> Bool {
         _ = await repository.installSeedIfNeeded()
         notificationAuthorization = await notificationScheduling.authorizationStatus()
+        // Önce kayıtlı vakitlerle kuyruk ileri kaydırılır: arka plan süresi ağ beklerken biterse bildirimler yine
+        // kurulmuş olur (A-11). Yenileme veri değiştirirse kuyruk ikinci kez (yalnızca fark) kurulur.
+        reloadLocalState()
+        await rescheduleNotifications()
         let refreshed = await refresh()
         await refreshPinned()
         return refreshed
@@ -207,9 +231,11 @@ public final class AppModel {
         do {
             _ = try await repository.refresh(force: force)
             refreshErrorMessage = nil
+            isDistrictUnpublished = false
             success = true
         } catch {
             refreshErrorMessage = Self.message(for: error)
+            if case PrayerDataError.districtNotPublished = error { isDistrictUnpublished = true }
             success = false
         }
         reloadLocalState()
@@ -220,6 +246,7 @@ public final class AppModel {
     /// Diskteki seçim ve tabloyu yeniden okur (widget/arka plan değiştirmiş olabilir).
     /// Önbellekteki tablo seçili ilçeye ait değilse (eski ilçe) vakitleri yeni adla göstermez; veri yok sayılır.
     func reloadLocalState() {
+        religiousDays = repository.cachedReligiousDays
         pinnedFeed = pinnedRepository.feed
         hiddenPinnedKeys = Set(UserDefaults.standard.stringArray(forKey: Self.hiddenPinnedKey) ?? [])
         selection = repository.selection
@@ -265,6 +292,9 @@ public final class AppModel {
         if error is URLError {
             return "İnternet bağlantısı yok. Kayıtlı vakitler gösteriliyor."
         }
+        if case PrayerDataError.districtNotPublished = error {
+            return "Bu ilçenin vakitleri artık yayınlanmıyor. Yakındaki bir ilçeyi seçin."
+        }
         if case PrayerDataError.badStatus = error {
             return "Sunucuya şu an ulaşılamıyor. Kayıtlı vakitler gösteriliyor."
         }
@@ -282,7 +312,7 @@ public final class AppModel {
 
     /// Tanıtımı kapatır, bayrağı kaydeder ve bildirim iznini ister.
     public func completeOnboarding() async {
-        try? store.save(OnboardingState(completed: true), to: OnboardingState.fileName)
+        store.saveReporting(OnboardingState(completed: true), to: OnboardingState.fileName)
         isOnboardingPresented = false
         if notificationAuthorization == .notDetermined {
             await requestNotificationPermission()
@@ -296,5 +326,18 @@ public final class AppModel {
         let resolver = LocationDistrictResolver()
         locationResolverStorage = resolver
         return resolver
+    }
+}
+
+extension AppModel {
+    func noteStorageFailure() {
+        guard !storageWarningDismissed else { return }
+        showsStorageWarning = true
+    }
+
+    /// "Tamam": bu oturumda bir daha gösterilmez.
+    public func dismissStorageWarning() {
+        showsStorageWarning = false
+        storageWarningDismissed = true
     }
 }

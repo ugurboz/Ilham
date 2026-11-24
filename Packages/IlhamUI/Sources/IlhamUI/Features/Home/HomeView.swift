@@ -7,6 +7,7 @@ import SwiftUI
 struct HomeView: View {
     let model: AppModel
     @State private var isPickerPresented = false
+    @State private var isHijriCalendarPresented = Self.opensHijriCalendar
 
     var body: some View {
         NavigationStack {
@@ -16,6 +17,7 @@ struct HomeView: View {
                     VStack(spacing: 18) {
                         CalligraphyHeader()
                         header(now: context.date)
+                        statusBanners
                         content(now: context.date)
                         LegalFooter()
                     }
@@ -31,6 +33,32 @@ struct HomeView: View {
             .sheet(isPresented: $isPickerPresented) {
                 DistrictPickerView(model: model)
             }
+            .sheet(isPresented: $isHijriCalendarPresented) {
+                hijriCalendar
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var statusBanners: some View {
+        if model.isDistrictUnpublished {
+            StatusBanner(
+                kind: .warning,
+                title: "Bu ilçenin vakitleri güncellenemiyor",
+                message: "Diyanet bu ilçe için artık vakit yayınlamıyor olabilir. Yakındaki bir ilçeyi seçin; "
+                    + "kayıtlı vakitler bitene kadar gösterilmeye devam eder.",
+                systemImage: "mappin.slash",
+                action: ("İlçe seç", { isPickerPresented = true })
+            )
+        }
+        if model.showsStorageWarning {
+            StatusBanner(
+                kind: .warning,
+                title: "Bazı değişiklikler kaydedilemedi",
+                message: "Telefonun depolama alanı dolmuş olabilir. Yer açtıktan sonra son işlemi tekrarlayın.",
+                systemImage: "externaldrive.badge.exclamationmark",
+                action: ("Tamam", { model.dismissStorageWarning() })
+            )
         }
     }
 
@@ -61,10 +89,22 @@ struct HomeView: View {
                 .font(IlhamTypography.caption)
                 .foregroundStyle(IlhamColor.secondaryText)
             if let hijri = dates.hijri {
-                Text(hijri)
+                Button {
+                    isHijriCalendarPresented = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(hijri)
+                        Image(systemName: "calendar")
+                            .font(.caption2)
+                    }
                     .font(IlhamTypography.caption.weight(.semibold))
                     .foregroundStyle(IlhamColor.accent)
-                    .accessibilityLabel("Hicri tarih: \(hijri)")
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Hicri tarih: \(hijri)")
+                .accessibilityHint("Hicri takvimi açar")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -96,14 +136,14 @@ struct HomeView: View {
                 if !snapshot.rows.isEmpty {
                     PrayerStrip(rows: snapshot.rows, next: snapshot.nextToday)
                 }
+                if let kerahat = Kerahat.current(in: schedule, at: now) {
+                    KerahatNotice(window: kerahat, timeZone: schedule.dayTimes(at: now)?.timeZone ?? .current)
+                }
             } else {
                 noData
             }
             ramadan(schedule: schedule, now: now)
-            let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
-            if !religious.isEmpty {
-                ReligiousDayCard(summary: religious, contentItems: model.contentItems)
-            }
+            specialDays(schedule: schedule, now: now)
         case let .maintenance(message):
             StatusBanner(
                 kind: .danger,
@@ -127,6 +167,18 @@ struct HomeView: View {
         }
     }
 
+    /// Dini gün (kandil, bayram) kartı ve Cuma günü "Hayırlı Cumalar" kartı.
+    @ViewBuilder
+    private func specialDays(schedule: PrayerSchedule, now: Date) -> some View {
+        let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
+        if !religious.isEmpty {
+            ReligiousDayCard(summary: religious, contentItems: model.contentItems)
+        }
+        if let friday = Friday.status(in: schedule, at: now) {
+            FridayCard(status: friday, now: now, item: FridayContent.item(in: model.contentItems))
+        }
+    }
+
     /// Ramazan'da sahur/iftar kartı; Ramazan tabloda görünmeye başlayınca imsakiye satırı.
     @ViewBuilder
     private func ramadan(schedule: PrayerSchedule, now: Date) -> some View {
@@ -139,6 +191,25 @@ struct HomeView: View {
         } else if !imsakiye.isEmpty {
             UpcomingRamadanRow(imsakiye: imsakiye, isImsakiyeComplete: isComplete, todayISO: todayISO,
                                districtName: model.districtName)
+        }
+    }
+
+    /// Ekran görüntüsü/test için: `-IlhamHijriCalendar 1` başlatma argümanı (yalnızca DEBUG).
+    private static var opensHijriCalendar: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "IlhamHijriCalendar")
+        #else
+        return false
+        #endif
+    }
+
+    @ViewBuilder
+    private var hijriCalendar: some View {
+        if case let .ready(_, schedule, _) = model.displayState {
+            HijriCalendarView(months: HijriCalendar.months(in: schedule.days, occurrences: model.religiousDays),
+                              todayISO: schedule.dayTimes(at: model.now())?.date)
+        } else {
+            HijriCalendarView(months: [], todayISO: nil)
         }
     }
 
@@ -161,4 +232,23 @@ struct HomeView: View {
     let model = PreviewSupport.makeModel()
     return HomeView(model: model)
         .task { await model.start() }
+}
+
+/// Kerâhet vaktindeyken sakin bir not: hangi vakit, ne zaman biter (yaklaşık), hüküm ve kaynak.
+private struct KerahatNotice: View {
+    let window: Kerahat.Window
+    let timeZone: TimeZone
+
+    private var endText: String {
+        window.end.formatted(Date.FormatStyle(locale: TimesSnapshot.locale, timeZone: timeZone).hour().minute())
+    }
+
+    var body: some View {
+        StatusBanner(
+            kind: .info,
+            title: "Kerâhet vakti · \(window.kind.title.lowercased(with: TimesSnapshot.locale)) (bitiş yaklaşık \(endText))",
+            message: "\(window.kind.note) Kaynak: Din İşleri Yüksek Kurulu.",
+            systemImage: "sun.horizon"
+        )
+    }
 }

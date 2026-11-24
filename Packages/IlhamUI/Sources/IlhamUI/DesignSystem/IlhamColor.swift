@@ -13,15 +13,15 @@ import AppKit
 /// `secondaryText` (#A9B4C2) kart üzerinde ~6:1, `accent` (#D4B06A) ~6.5:1.
 public enum IlhamColor {
     /// Vurgu: açıkta deniz yeşili, koyuda altın. Sekme çubuğu, düğmeler, halka ve anahtarlar bunu kullanır.
-    public static let accent = Color(light: rgb(0x1F7A6D), dark: rgb(0xD4B06A))
+    public static let accent = Color(light: rgb(BrandPalette.green), dark: rgb(BrandPalette.gold))
     /// Vurgu dolgulu düğmelerin üzerindeki metin (koyuda altın üstünde lacivert).
-    public static let onAccent = Color(light: rgb(0xFFFFFF), navy: rgb(0x0E1A2B), charcoal: rgb(0x17181B))
+    public static let onAccent = Color(light: rgb(0xFFFFFF), navy: rgb(BrandPalette.navy), charcoal: rgb(BrandPalette.charcoal))
     /// Ekran zemini (koyuda dikey degradenin üstü).
-    public static let background = Color(light: rgb(0xF6F4EF), navy: rgb(0x0E1A2B), charcoal: rgb(0x17181B))
+    public static let background = Color(light: rgb(BrandPalette.cream), navy: rgb(BrandPalette.navy), charcoal: rgb(BrandPalette.charcoal))
     /// Ekran zemin degradesinin altı (açıkta düz renk).
-    public static let backgroundBottom = Color(light: rgb(0xF6F4EF), navy: rgb(0x13233A), charcoal: rgb(0x1C1D21))
+    public static let backgroundBottom = Color(light: rgb(BrandPalette.cream), navy: rgb(0x13233A), charcoal: rgb(0x1C1D21))
     /// Liste/form zemini (açıkta sistem gruplu zemin).
-    public static let groupedBackground = Color(light: rgb(0xF2F2F7), navy: rgb(0x0E1A2B), charcoal: rgb(0x17181B))
+    public static let groupedBackground = Color(light: rgb(0xF2F2F7), navy: rgb(BrandPalette.navy), charcoal: rgb(BrandPalette.charcoal))
     public static let groupedBackgroundBottom = Color(light: rgb(0xF2F2F7), navy: rgb(0x13233A),
                                                       charcoal: rgb(0x1C1D21))
     public static let surface = Color(light: rgb(0xFFFFFF), navy: rgb(0x2A3A4F, opacity: 0.85), charcoal: rgb(0x2C2E33, opacity: 0.9))
@@ -31,30 +31,32 @@ public enum IlhamColor {
     public static let listRow = Color(light: rgb(0xFFFFFF), navy: rgb(0x2A3A4F, opacity: 0.85), charcoal: rgb(0x2C2E33, opacity: 0.9))
     /// İkincil metin. Açıkta opak #5E5E66: krem zeminde 5,8:1, beyaz kartta 6,4:1 (WCAG AA ≥ 4,5:1). Sistemin
     /// yarı saydam `secondaryLabel` tonu krem zeminde 3,3:1'de kalıyordu.
-    public static let secondaryText = Color(light: rgb(0x5E5E66), navy: rgb(0xA9B4C2), charcoal: rgb(0xA3A7AF))
+    public static let secondaryText = Color(light: rgb(0x5E5E66), navy: rgb(BrandPalette.navySecondaryText),
+                                            charcoal: rgb(BrandPalette.charcoalSecondaryText))
     /// Arapça metin (koyuda neredeyse beyaz).
-    public static let arabicText = Color(light: rgb(0x1C1C1E), dark: rgb(0xF5F1E6))
+    public static let arabicText = Color(light: rgb(0x1C1C1E), dark: rgb(BrandPalette.ivory))
     /// Halka/ilerleme izi (zikirmatik). Koyuda altının saydamı arduvaz üstünde bulanıklaştığı için düz ton.
-    public static let accentTrack = Color(light: rgb(0x1F7A6D, opacity: 0.15), navy: rgb(0x3A4A5E), charcoal: rgb(0x3A3D44))
+    public static let accentTrack = Color(light: rgb(BrandPalette.green, opacity: 0.15), navy: rgb(0x3A4A5E), charcoal: rgb(0x3A3D44))
     public static let warning = Color(light: rgb(0xA35F00), dark: rgb(0xF2B04A))
     public static let danger = Color(light: rgb(0xB3261E), dark: rgb(0xF2827A))
-    public static let heroGradientStart = Color(light: rgb(0x1F7A6D), navy: rgb(0x22406A), charcoal: rgb(0x2A2C31))
-    public static let heroGradientEnd = Color(light: rgb(0x2E5E7E), navy: rgb(0x14263F), charcoal: rgb(0x1F2024))
+    public static let heroGradientStart = Color(light: rgb(BrandPalette.green), navy: rgb(0x22406A), charcoal: rgb(0x2A2C31))
+    public static let heroGradientEnd = Color(light: rgb(0x2E5E7E), navy: rgb(BrandPalette.navyTop),
+                                              charcoal: rgb(BrandPalette.charcoalTop))
 
     /// Ana ekrandaki hat (Kaf 50:1): yukarıdan aşağıya hafifleyen altın (açıkta bronz) geçiş.
     public static let calligraphyTop = Color(light: rgb(0xA6762A, opacity: 0.55), dark: rgb(0xE8CD92, opacity: 0.62))
-    public static let calligraphyBottom = Color(light: rgb(0x8A5A12, opacity: 0.28), dark: rgb(0xD4B06A, opacity: 0.30))
+    public static let calligraphyBottom = Color(light: rgb(0x8A5A12, opacity: 0.28), dark: rgb(BrandPalette.gold, opacity: 0.30))
     /// Vakit kartı motifi ve ilerleme çubuğu.
-    public static let heroMotif = Color(light: rgb(0xF5E6C4, opacity: 0.16), dark: rgb(0xD4B06A, opacity: 0.10))
-    public static let heroProgress = Color(light: rgb(0xF5E6C4), dark: rgb(0xD4B06A))
-    public static let heroTrack = Color(light: rgb(0xFFFFFF, opacity: 0.28), dark: rgb(0xD4B06A, opacity: 0.22))
+    public static let heroMotif = Color(light: rgb(0xF5E6C4, opacity: 0.16), dark: rgb(BrandPalette.gold, opacity: 0.10))
+    public static let heroProgress = Color(light: rgb(0xF5E6C4), dark: rgb(BrandPalette.gold))
+    public static let heroTrack = Color(light: rgb(0xFFFFFF, opacity: 0.28), dark: rgb(BrandPalette.gold, opacity: 0.22))
 
     /// "Ayet" rozeti: koyuda camgöbeği tonlu.
-    public static let verseChip = Color(light: rgb(0x1F7A6D), dark: rgb(0x6FCFC0))
+    public static let verseChip = Color(light: rgb(BrandPalette.green), dark: rgb(0x6FCFC0))
     public static let verseChipBackground = Color(light: rgb(0xE3F1EE), dark: rgb(0x2F7F78, opacity: 0.28))
     /// "Hadis" rozeti: koyuda altın tonlu.
     public static let hadithChip = Color(light: rgb(0x8A5A12), dark: rgb(0xE2C27F))
-    public static let hadithChipBackground = Color(light: rgb(0xF5EAD3), dark: rgb(0xD4B06A, opacity: 0.2))
+    public static let hadithChipBackground = Color(light: rgb(0xF5EAD3), dark: rgb(BrandPalette.gold, opacity: 0.2))
 
     static func rgb(_ hex: UInt32, opacity: Double = 1) -> Color {
         Color(
@@ -77,12 +79,16 @@ public enum DarkPalette: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    static let defaultsKey = "ilham.darkPalette"
+    static let defaultsKey = BrandPalette.darkPaletteDefaultsKey
+
+    /// App Group ayarları tek örnek: dinamik renk sağlayıcısı her trait çözümünde okur, her seferinde yeni
+    /// `UserDefaults(suiteName:)` oluşturulmaz (A-21).
+    nonisolated(unsafe) private static let sharedDefaults = UserDefaults(suiteName: AppGroup.identifier)
 
     /// Dinamik renkler her çizimde bunu okur (UserDefaults bellekte önbellekli, ucuz).
     public static var current: DarkPalette {
-        get { UserDefaults(suiteName: AppGroup.identifier)?.string(forKey: defaultsKey).flatMap(DarkPalette.init) ?? .navy }
-        set { UserDefaults(suiteName: AppGroup.identifier)?.set(newValue.rawValue, forKey: defaultsKey) }
+        get { sharedDefaults?.string(forKey: defaultsKey).flatMap(DarkPalette.init) ?? .navy }
+        set { sharedDefaults?.set(newValue.rawValue, forKey: defaultsKey) }
     }
 }
 

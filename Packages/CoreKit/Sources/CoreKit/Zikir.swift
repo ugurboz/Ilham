@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import OSLog
 
 /// Zikirmatik sayacının kalıcı durumu. iPhone ve Apple Watch aynı modeli kullanır (her cihaz kendi deposunda).
 public struct ZikirState: VersionedStorable, Equatable {
@@ -39,7 +38,6 @@ public final class ZikirmatikModel {
     public private(set) var state: ZikirState
     @ObservationIgnored private let store: AppGroupStore
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
-    private static let logger = Logger(subsystem: "com.ugurboz.ilhamapp", category: "Zikirmatik")
 
     public init(store: AppGroupStore) {
         self.store = store
@@ -85,12 +83,9 @@ public final class ZikirmatikModel {
         }
     }
 
+    /// Disk dolu ya da kapsayıcı erişilemezse sayım bellekte sürer, bir sonraki yazımda yeniden denenir (hata loglanır
+    /// ve uygulamaya bildirilir).
     private func persist() {
-        do {
-            try store.save(state, to: ZikirState.fileName)
-        } catch {
-            // Disk dolu ya da kapsayıcı erişilemez: sayım bellekte sürer, bir sonraki yazımda yeniden denenir.
-            Self.logger.error("Zikir sayacı kaydedilemedi: \(String(describing: error), privacy: .public)")
-        }
+        store.saveReporting(state, to: ZikirState.fileName)
     }
 }

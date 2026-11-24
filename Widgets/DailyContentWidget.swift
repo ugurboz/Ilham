@@ -41,20 +41,26 @@ struct DailyContentProvider: TimelineProvider {
         DailyContentEntry(date: .now, item: Self.library.items(of: .verse).first)
     }
 
-    /// O gün gösterilecek tür: Türkiye gününe göre bir gün ayet, bir gün hadis.
-    static func kind(on date: Date) -> ContentKind {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = PrayerSchedule.turkeyTimeZone
-        let day = calendar.ordinality(of: .day, in: .era, for: date) ?? 0
+    /// O gün gösterilecek tür: ilçenin gününe göre bir gün ayet, bir gün hadis.
+    static func kind(on date: Date, dayCalendar: DayCalendar) -> ContentKind {
+        let day = dayCalendar.calendar.ordinality(of: .day, in: .era, for: date) ?? 0
         return day.isMultiple(of: 2) ? .verse : .hadith
     }
 
-    /// Günün ayeti ya da hadisi (tercih "Favorilerimden" ise favorilerden).
-    static func item(on date: Date, settings: (source: ContentDisplayPreference.Source, favoriteIDs: [String])) -> ContentItem? {
-        let kind = kind(on: date)
+    /// Günün ayeti ya da hadisi (tercih "Favorilerimden" ise favorilerden). Uygulamadaki seçimle aynı takvim kullanılır.
+    static func item(on date: Date, settings: (source: ContentDisplayPreference.Source, favoriteIDs: [String]),
+                     dayCalendar: DayCalendar) -> ContentItem? {
+        let kind = kind(on: date, dayCalendar: dayCalendar)
         return DisplayedContentSelector.select(
-            kind: kind, from: library.items(of: kind), favoriteIDs: settings.favoriteIDs, source: settings.source, on: date
+            kind: kind, from: library.items(of: kind), favoriteIDs: settings.favoriteIDs, source: settings.source, on: date,
+            picker: DailyContentPicker(timeZone: dayCalendar.timeZone)
         )?.item
+    }
+
+    /// Seçili ilçenin takvimi (uygulamadaki `AppModel.dayCalendar` ile aynı kural); tablo yoksa Türkiye.
+    static func dayCalendar(state: PrayerDisplayState, now: Date) -> DayCalendar {
+        guard case let .ready(_, schedule, _) = state else { return .turkey }
+        return schedule.dayCalendar(at: now)
     }
 
     /// Uygulamanın App Group'a yazdığı tercih ve favoriler.
@@ -75,15 +81,16 @@ struct DailyContentProvider: TimelineProvider {
         completion(Timeline(entries: entries, policy: .after(reloadAt)))
     }
 
-    /// İçerik İstanbul gece yarısında, alttaki ezan satırı her vakit sınırında değişir.
+    /// İçerik ilçenin gece yarısında, alttaki ezan satırı her vakit sınırında değişir.
     static func makeEntries(now: Date) -> (entries: [DailyContentEntry], reloadAt: Date) {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = PrayerSchedule.turkeyTimeZone
+        let state = PrayerDataRepository().displayState(at: now)
+        let dayCalendar = dayCalendar(state: state, now: now)
+        let calendar = dayCalendar.calendar
         let today = calendar.startOfDay(for: now)
         let midnights = (1...2).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
 
         var schedule: PrayerSchedule?
-        if case let .ready(_, ready, _) = PrayerDataRepository().displayState(at: now) { schedule = ready }
+        if case let .ready(_, ready, _) = state { schedule = ready }
         let prayerBoundaries = schedule?.upcoming(after: now, limit: 10).map(\.date) ?? []
         let horizon = midnights.last ?? now.addingTimeInterval(86_400)
         let boundaries = [now] + Set(prayerBoundaries + midnights).filter { $0 > now && $0 <= horizon }.sorted()
@@ -96,7 +103,7 @@ struct DailyContentProvider: TimelineProvider {
         let settings = displaySettings()
         let entries = allBoundaries.map { date in
             let pinned = pinnedFeed.active(on: .widget, at: date)
-            return DailyContentEntry(date: date, item: pinned?.contentItem ?? item(on: date, settings: settings),
+            return DailyContentEntry(date: date, item: pinned?.contentItem ?? item(on: date, settings: settings, dayCalendar: dayCalendar),
                                      label: pinned?.label, nextPrayer: schedule?.next(after: date))
         }
         return (entries, min(allBoundaries.last ?? horizon, now.addingTimeInterval(6 * 60 * 60)))

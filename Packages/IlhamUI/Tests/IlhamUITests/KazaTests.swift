@@ -82,11 +82,11 @@ struct KazaTests {
 
     @Test func pubertyDefaultsToFifteenWithinDiyanetRange() {
         let birth = at("2000-03-10")
-        #expect(DailyGoalModel.key(for: KazaEstimator.pubertyDate(birth: birth)) == "2015-03-10")
+        #expect(DayCalendar.turkey.key(for: KazaEstimator.pubertyDate(birth: birth)) == "2015-03-10")
         let male = KazaEstimator.pubertyRange(birth: birth, isFemale: false, now: at("2026-10-09"))
         let female = KazaEstimator.pubertyRange(birth: birth, isFemale: true, now: at("2026-10-09"))
-        #expect(DailyGoalModel.key(for: male.lowerBound) == "2012-03-10")
-        #expect(DailyGoalModel.key(for: female.lowerBound) == "2009-03-10")
+        #expect(DayCalendar.turkey.key(for: male.lowerBound) == "2012-03-10")
+        #expect(DayCalendar.turkey.key(for: female.lowerBound) == "2009-03-10")
         #expect(male.upperBound == KazaEstimator.pubertyDate(birth: birth))
         // Henüz 15 yaşını bitirmemiş biri için aralık bugünü geçmez.
         let young = KazaEstimator.pubertyRange(birth: at("2014-01-01"), isFemale: false, now: at("2026-10-09"))
@@ -150,5 +150,23 @@ struct KazaTests {
         let legacy = #"{"isSetUp":true,"remaining":["sabah",3],"remainingFasts":4,"prayedByDay":{},"fastedByDay":{},"missedRamadanDays":[],"perVakitPerDay":2}"#
         let state = try JSONDecoder().decode(KazaState.self, from: Data(legacy.utf8))
         #expect(state.remaining[.sabah] == 3 && state.perVakitPerDay == 2 && state.missedFastsByYear.isEmpty)
+    }
+
+    @Test func fastHistoryIsNotPrunedByPrayerDays() {
+        let store = AppGroupStore(directory: FileManager.default.temporaryDirectory
+            .appendingPathComponent("KazaTests-\(UUID().uuidString)"))
+        let early = KazaModel(store: store, now: { [date = at("2026-09-01")] in date })
+        early.setUp(perVakit: [.sabah: 10], fasts: 10)
+        early.fasted()
+        // Bir ay sonra yalnızca bir namaz kılındı: 1 Eylül'ün oruç kaydı (60 günden yeni) silinmemeli.
+        let later = KazaModel(store: store, now: { [date = at("2026-10-01")] in date })
+        later.pray(.sabah)
+        #expect(later.state.fastedByDay["2026-09-01"] == 1)
+        // 60 günden eski kayıtlar budanır.
+        let much = KazaModel(store: store, now: { [date = at("2026-12-15")] in date })
+        much.pray(.sabah)
+        #expect(much.state.fastedByDay["2026-09-01"] == nil)
+        #expect(much.state.prayedByDay["2026-10-01"] == nil)
+        #expect(much.state.prayedByDay["2026-12-15"] != nil)
     }
 }
