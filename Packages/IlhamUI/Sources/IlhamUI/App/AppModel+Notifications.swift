@@ -166,6 +166,13 @@ extension AppModel {
         await rescheduleNotifications()
     }
 
+    public func setRemindsFriday(_ enabled: Bool) async {
+        var preferences = notificationPreferences
+        preferences.remindsFriday = enabled
+        updatePreferences(preferences)
+        await rescheduleNotifications()
+    }
+
     public func setNotifiesReligiousDays(_ enabled: Bool) async {
         var preferences = notificationPreferences
         preferences.notifiesReligiousDays = enabled
