@@ -40,7 +40,9 @@ struct DailyContentView: View {
                     case .duas:
                         DuasView(model: model)
                     case .favorites:
-                        FavoritesListView(items: model.contentItems, favorites: model.favorites, collections: model.collections)
+                        // Dualar da kaydedilebilir: favoriler ve koleksiyonlar tüm içerikle (ayet + hadis + dua) eşlenir.
+                        FavoritesListView(items: ContentCorpus.all(model.contentItems), favorites: model.favorites,
+                                          collections: model.collections)
                     }
                 }
             }
@@ -155,21 +157,23 @@ struct ContentCard: View {
     DailyContentView(model: PreviewSupport.makeModel(contentItems: []))
 }
 
+/// Aranabilir ve kaydedilebilir tüm içerik: günün içeriği (ayet + hadis) ve dualar, aynı kayıt bir kez.
+enum ContentCorpus {
+    private static let duaItems = (try? DuaLibrary.bundled())?.categories.flatMap(\.items) ?? []
+
+    static func all(_ items: [ContentItem]) -> [ContentItem] {
+        let ids = Set(items.map(\.id))
+        return items + duaItems.filter { !ids.contains($0.id) }
+    }
+}
+
 /// Arama sonuçları: ayetlerde Arapça ve Türkçe yan yana; dokununca tam kart.
 private struct ContentSearchResults: View {
     let query: String
     let model: AppModel
 
-    private static let duaItems = (try? DuaLibrary.bundled())?.categories.flatMap(\.items) ?? []
-
-    /// Günün içeriği + dualar (aynı kayıt bir kez).
-    static func corpus(_ items: [ContentItem]) -> [ContentItem] {
-        let ids = Set(items.map(\.id))
-        return items + duaItems.filter { !ids.contains($0.id) }
-    }
-
     var body: some View {
-        let results = ContentSearch.search(query, in: Self.corpus(model.contentItems))
+        let results = ContentSearch.search(query, in: ContentCorpus.all(model.contentItems))
         List(results) { item in
             NavigationLink {
                 ScrollView {

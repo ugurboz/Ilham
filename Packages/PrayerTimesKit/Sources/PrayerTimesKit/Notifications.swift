@@ -283,7 +283,7 @@ extension NotificationPlanner {
             identifier: "\(identifierPrefix)\(moment.prayer.rawValue).before\(minutes).\(Int(moment.date.timeIntervalSince1970))",
             fireDate: fireDate,
             title: "\(name) vaktine \(minutes) dakika",
-            body: "\(districtName) için \(name.lowercased(with: Locale(identifier: "tr_TR"))) vakti \(moment.localTime)'de giriyor.",
+            body: "\(districtName) için \(name.lowercased(with: Locale(identifier: "tr_TR"))) vakti \(TurkishSuffix.attach(.locative, to: moment.localTime)) giriyor.",
             sound: setting.sound
         )
     }

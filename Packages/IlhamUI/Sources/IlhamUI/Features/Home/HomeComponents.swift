@@ -1,3 +1,4 @@
+import CoreKit
 import PrayerTimesKit
 import SwiftUI
 
@@ -62,7 +63,7 @@ struct HeroPrayerCard: View {
 
             if let current, let currentTimeText {
                 let name = current.prayer.displayName.lowercased(with: Locale(identifier: "tr_TR"))
-                Text("Şu an \(name) vakti · \(currentTimeText)'den beri")
+                Text("Şu an \(name) vakti · \(TurkishSuffix.attach(.ablative, to: currentTimeText)) beri")
                     .font(IlhamTypography.caption)
                     .opacity(0.85)
             } else if currentStart != nil, next.prayer == .imsak {
