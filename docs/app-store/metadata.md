@@ -6,7 +6,9 @@ Karakter sınırları: ad 30, alt başlık 30, tanıtım metni 170, anahtar keli
 
 **Ad:** İlham: Namaz Vakitleri
 
-**Alt başlık:** Ezan, Kur'an, kaza ve kıble
+**Alt başlık:** Reklamsız Ezan, Kıble, Kuran
+
+> Ramazan dönemi (Ocak ortası → Bayram): **İmsakiye 2027, İftar Saati**. Bayramdan sonra yukarıdakine geri dön.
 
 **Tanıtım metni:**
 Diyanet takvimi referanslı namaz vakitleri, Kur'an meali, kaza namazı takibi, adım adım namaz öğrenme, kıble ve widget'lar. Reklamsız, hesapsız, internetsiz de çalışır.
@@ -28,9 +30,21 @@ Diyanet takvimi referanslı namaz vakitleri, Kur'an meali, kaza namazı takibi, 
 
 Kaynak: Diyanet İşleri Başkanlığı takvimi referans alınmıştır, resmi kurum bağlantısı yoktur.
 
-**Anahtar kelimeler:** ezan,namaz,vakit,kuran,meal,kaza,kıble,imsak,iftar,diyanet,ayet,hadis,zikir,abdest
+**Anahtar kelimeler:** vakti,imsakiye,iftar,sahur,meal,kaza,namazı,zikirmatik,tesbih,dua,hadis,ayet,cuma,kandil,ramazan,abdest,öğren
 
-**Kategori:** Yaşam Tarzı (birincil), Başvuru Kaynakları (ikincil)
+> Ad ve alt başlıktaki kelimeler (namaz, vakitleri, ezan, kıble, kuran, reklamsız) tekrar yazılmaz; Apple onları zaten indeksler. "diyanet" çıkarıldı: kurum adı/marka, inceleme riski (denetim D-C15). Değişiklikten 2–3 hafta sonra App Store Connect → Analitik'te arama kaynaklı indirmeleri karşılaştır.
+
+**Kategori:** Başvuru Kaynakları (birincil), Yaşam Tarzı (ikincil)
+
+> Muslim Pro, Mobilegion ve Muslim App sıralamaları Başvuru Kaynakları'nda; Yaşam Tarzı çok kalabalık.
+
+**Değer satırı (tanıtım metninin ilk satırı):** Reklamsız · Veri toplamaz · Diyanet ilçe vakitleri
+
+**Ekran görüntüsü sırası (büyük Türkçe başlıklarla):** (1) sıradaki vakte geri sayım — "İlçenizin vakitleri, reklamsız", (2) widget ve kilit ekranı, (3) Kıldım/Kaza bildirimi, (4) hareketli namaz rehberi, (5) Kur'an meali, (6) kaza planı, (7) "Veri toplamıyoruz" gizlilik paneli. Ramazan için ayrı set (imsakiye, iftar geri sayımı).
+
+**Uygulama İçi Etkinlikler:** Ramazan 2027 başlıyor (Şubat başı), Kadir Gecesi (5 Mart 2027), Regaip/Miraç/Berat/Mevlid kandilleri, Ramazan ve Kurban Bayramı. Her biri arama ve Bugün sekmesinde görünür.
+
+**Erişilebilirlik beyanı (ürün sayfası):** büyük yazı, VoiceOver, yeterli kontrast — büyük yazı ve kontrast düzeltmeleri yayına çıkınca işaretle.
 
 **Yaş derecelendirmesi:** 4+ (sakıncalı içerik yok).
 
@@ -62,7 +76,7 @@ The app is in Turkish. Not affiliated with Diyanet.
 
 **Keywords:** prayer,times,adhan,azan,salah,namaz,quran,qada,qibla,ramadan,hadith,dhikr,wudu,islam
 
-**Category:** Lifestyle (primary), Reference (secondary)
+**Category:** Reference (primary), Lifestyle (secondary)
 
 ## App Privacy
 

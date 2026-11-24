@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// Uygulamanın kök görünümü: beş sekme (Bugün, İçerik, Kur'an, Namaz, Ayarlar) + ilk açılış tanıtımı.
@@ -7,6 +8,7 @@ import SwiftUI
 public struct AppRootView: View {
     @Bindable private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
     @State private var selectedTab = Self.initialTab
 
     public enum Tab: Int, Hashable {
@@ -45,6 +47,14 @@ public struct AppRootView: View {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task { await model.sceneBecameActive() }
+        }
+        // Olumlu an: bugün bir namaz daha işaretlendi. Dokunuşun geri bildirimi bitsin diye kısa bir bekleme.
+        .onChange(of: model.dailyGoal.today.prayers.count) { old, new in
+            guard new > old, model.consumeReviewPromptOpportunity() else { return }
+            Task {
+                try? await Task.sleep(for: .seconds(1.2))
+                requestReview()
+            }
         }
         .ilhamFullScreenCover(isPresented: $model.isOnboardingPresented) {
             OnboardingView(model: model)

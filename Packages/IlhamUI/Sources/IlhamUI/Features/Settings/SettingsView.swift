@@ -54,6 +54,9 @@ struct SettingsView: View {
     private var aboutSection: some View {
         Section("Hakkında") {
             NavigationLink("Kaynaklar ve lisanslar") { SourcesView() }
+            if let url = URL(string: "https://apps.apple.com/app/id6821627022?action=write-review") {
+                Link(destination: url) { Label("İlham'ı değerlendirin", systemImage: "star") }
+            }
             if let url = URL(string: "https://ugurboz.github.io/Ilham/privacy.html") {
                 Link("Gizlilik politikası", destination: url)
             }
