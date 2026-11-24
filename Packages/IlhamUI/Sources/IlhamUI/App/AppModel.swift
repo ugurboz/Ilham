@@ -231,6 +231,14 @@ public final class AppModel {
         return false
     }
 
+    /// Ana ekrandaki sakin uyarı için kalan gün: veri azaldıysa **ve** son yenileme başarısızsa. Kullanıcı
+    /// çevrimdışıyken uyarı istemiyor; yalnızca vakitler gerçekten bitmek üzereyken ve kendiliğinden yenilenemiyorken.
+    public var dataExpiryWarningDays: Int? {
+        guard case let .ready(_, _, daysLeft) = displayState, daysLeft < Self.staleDaysThreshold,
+              refreshErrorMessage != nil else { return nil }
+        return daysLeft
+    }
+
     static func message(for error: any Error) -> String {
         if error is URLError {
             return "İnternet bağlantısı yok. Kayıtlı vakitler gösteriliyor."

@@ -22,7 +22,7 @@ public enum LocationFailure: Equatable, Sendable {
     public var message: String {
         switch self {
         case .permissionDenied:
-            "Konum izni verilmedi. İstanbul vakitleri gösteriliyor; ilçenizi Ayarlar'dan seçebilirsiniz."
+            "Konum izni verilmedi. İlçenizi listeden seçebilir ya da iPhone Ayarları'ndan konum iznini açabilirsiniz."
         case .catalogUnavailable:
             "İlçe listesi indirilemedi. İnternete bağlanınca tekrar deneyin; şimdilik İstanbul vakitleri gösteriliyor."
         case .notFound:

@@ -6,11 +6,14 @@ import SwiftUI
 /// Seçilen ilçenin vakitleri indirilip doğrulanmadan seçim değişmez; başarıda kapanır, hatada açık kalır.
 struct DistrictPickerView: View {
     let model: AppModel
+    /// İlçe başarıyla seçildiğinde (listeden ya da konumdan), kapanmadan hemen önce çağrılır.
+    var onDistrictChosen: () -> Void = {}
     @State private var picker: DistrictPickerModel
     @Environment(\.dismiss) private var dismiss
 
-    init(model: AppModel) {
+    init(model: AppModel, onDistrictChosen: @escaping () -> Void = {}) {
         self.model = model
+        self.onDistrictChosen = onDistrictChosen
         _picker = State(initialValue: DistrictPickerModel(
             currentDistrictId: { [model] in model.selection.districtId },
             loadCatalog: { [model] in try await model.loadCatalog() },
@@ -34,13 +37,18 @@ struct DistrictPickerView: View {
                 }
                 .navigationDestination(for: CityRoute.self) { route in
                     if let city = picker.city(id: route.cityId) {
-                        CityDistrictsView(picker: picker, city: city) { dismiss() }
+                        CityDistrictsView(picker: picker, city: city) { finish() }
                     }
                 }
                 .pickerSelectionStatus(picker)
         }
         .interactiveDismissDisabled(picker.isSelecting)
         .task { await picker.load() }
+    }
+
+    private func finish() {
+        onDistrictChosen()
+        dismiss()
     }
 
     @ViewBuilder
@@ -85,7 +93,7 @@ struct DistrictPickerView: View {
     private var cityList: some View {
         List {
             Section {
-                LocationButton(model: model) { dismiss() }
+                LocationButton(model: model) { finish() }
                     .disabled(picker.isSelecting)
                     .listRowBackground(IlhamColor.listRow)
             } footer: {
@@ -135,7 +143,7 @@ struct DistrictPickerView: View {
                             district: district,
                             title: district.searchTitle,
                             subtitle: picker.countrySubtitle(for: district),
-                            onSelected: { dismiss() }
+                            onSelected: { finish() }
                         )
                         .listRowBackground(IlhamColor.listRow)
                     }
