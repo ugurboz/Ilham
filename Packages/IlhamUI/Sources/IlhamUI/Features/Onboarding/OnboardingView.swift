@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// İlk açılış tanıtımı: konumdan ilçe veya şimdilik İstanbul.
+/// İlk açılış tanıtımı: konumdan ilçe, listeden ilçe ya da şimdilik İstanbul.
 struct OnboardingView: View {
     let model: AppModel
+    @State private var isPickerPresented = false
 
     var body: some View {
         ScrollView {
@@ -43,17 +44,25 @@ struct OnboardingView: View {
                     LocationButton(model: model, prominent: true) {
                         Task { await model.completeOnboarding() }
                     }
+                    // Konum izni vermeyen ya da yurt dışındaki kullanıcı İstanbul vakitlerine mecbur kalmasın.
                     Button {
-                        Task { await model.completeOnboarding() }
+                        isPickerPresented = true
                     } label: {
-                        Text("Şimdilik İstanbul")
+                        Label("İlçemi listeden seçeyim", systemImage: "list.bullet")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.large)
                     .disabled(model.locationState.isInProgress)
 
-                    Text("İlçenizi daha sonra Ayarlar'dan değiştirebilirsiniz.")
+                    Button("Şimdilik İstanbul") {
+                        Task { await model.completeOnboarding() }
+                    }
+                    .font(IlhamTypography.bodyEmphasis)
+                    .frame(minHeight: 44)
+                    .disabled(model.locationState.isInProgress)
+
+                    Text("İlçenizi daha sonra Ayarlar sekmesinden değiştirebilirsiniz.")
                         .font(IlhamTypography.caption)
                         .foregroundStyle(IlhamColor.secondaryText)
                         .frame(maxWidth: .infinity)
@@ -67,6 +76,11 @@ struct OnboardingView: View {
         .ilhamScreenBackground()
         .tint(IlhamColor.accent) // tam ekran sunum sekme görünümünün tint'ini devralmaz
         .interactiveDismissDisabled()
+        .sheet(isPresented: $isPickerPresented) {
+            DistrictPickerView(model: model) {
+                Task { await model.completeOnboarding() }
+            }
+        }
     }
 }
 

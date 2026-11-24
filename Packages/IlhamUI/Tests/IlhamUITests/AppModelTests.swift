@@ -251,4 +251,28 @@ struct AppModelTests {
         await fresh.start()
         #expect(fresh.isDataStale == false)
     }
+
+    @Test func expiryBannerOnlyWhenFewDaysLeftAndRefreshFails() async {
+        // UX-04: veri azaldı ama sunucuya ulaşıldı → uyarı yok (kullanıcının yapabileceği bir şey yok).
+        let client = onlineClient()
+        let store = makeStore()
+        let model = makeModel(store: store, client: client, now: futureNow.addingTimeInterval(10 * 86_400))
+        await model.start()
+        #expect(model.isDataStale)
+        #expect(model.dataExpiryWarningDays == nil)
+
+        // Yenileme başarısız (çevrimdışı) ve veri azaldı → kalan gün gösterilir.
+        client.set("manifest.json", nil)
+        _ = await model.refresh(force: true)
+        #expect(model.dataExpiryWarningDays == 3)
+
+        // Veri bol olsa bile çevrimdışılık tek başına uyarı göstermez.
+        let offline = onlineClient()
+        let plenty = makeModel(client: offline)
+        await plenty.start()
+        offline.set("manifest.json", nil)
+        _ = await plenty.refresh(force: true)
+        #expect(plenty.refreshErrorMessage != nil)
+        #expect(plenty.dataExpiryWarningDays == nil)
+    }
 }

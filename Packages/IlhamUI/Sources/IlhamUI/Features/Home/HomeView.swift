@@ -75,6 +75,15 @@ struct HomeView: View {
         switch model.displayState {
         case let .ready(_, schedule, _):
             let snapshot = TimesSnapshot(schedule: schedule, now: now)
+            if let days = model.dataExpiryWarningDays {
+                StatusBanner(
+                    kind: .warning,
+                    title: days <= 0 ? "Vakitler bugün bitiyor" : "Vakitler \(days) gün sonra bitiyor",
+                    message: "İnternete bağlanınca kendiliğinden güncellenir.",
+                    systemImage: "clock.badge.exclamationmark",
+                    action: ("Şimdi yenile", { Task { _ = await model.refresh(force: true) } })
+                )
+            }
             if let next = snapshot.next {
                 HeroPrayerCard(
                     next: next,

@@ -63,6 +63,8 @@ struct StatusBanner: View {
     let title: String
     var message: String?
     var systemImage: String?
+    /// İsteğe bağlı eylem düğmesi (ör. "Şimdi yenile").
+    var action: (title: String, perform: () -> Void)?
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -75,6 +77,11 @@ struct StatusBanner: View {
                 if let message {
                     Text(message).font(IlhamTypography.caption).foregroundStyle(IlhamColor.secondaryText)
                 }
+                if let action {
+                    Button(action.title, action: action.perform)
+                        .font(IlhamTypography.caption.weight(.semibold))
+                        .frame(minHeight: 44)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -85,7 +92,7 @@ struct StatusBanner: View {
                 .fill(IlhamColor.surface)
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(kind.color.opacity(0.12)))
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: action == nil ? .combine : .contain)
     }
 }
 
