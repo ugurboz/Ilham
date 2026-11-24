@@ -24,6 +24,12 @@
 		BF3ADDE7EDB8BD9D14E784BD /* IlhamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10FD22084A1A8A3C139BE7AD /* IlhamApp.swift */; };
 		CCCB3F8BD8A3F87F00E512CB /* IlhamWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F43A71A37D5A256278A982D /* IlhamWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ED07718CF3F012EC1F2EB306 /* IlhamUI in Frameworks */ = {isa = PBXBuildFile; productRef = DE169883A4CEF696DABC3CA1 /* IlhamUI */; };
+		B3E43CE18A6981F1B305E3D5 /* CoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0ACEFA01923C5C8C321C13 /* CoreKit */; };
+		CF04A23A05B3DD41D32DCAC6 /* PrayerTimesKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2800B57C4EC9710D28965DD3 /* PrayerTimesKit */; };
+		1AD42DCEA19A9CCDB0E81DC6 /* CoreKit in Frameworks */ = {isa = PBXBuildFile; productRef = D18FFC1ACAAABE0FCBE81421 /* CoreKit */; };
+		12B6E2D4AAEB583343254DFD /* PrayerTimesKit in Frameworks */ = {isa = PBXBuildFile; productRef = 879F25DB6DF9812E203E56CC /* PrayerTimesKit */; };
+		6E82D0E982E882DF686C798A /* IlhamWatchComplications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 146B40BA95CA172D454889EC /* IlhamWatchComplications.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CB04ED2F6F39039AC63DB1FB /* IlhamWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B8D4E0CC6E4C637B1B81C70E /* IlhamWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -33,6 +39,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = AA0FAD77222B8BB4B80214F0;
 			remoteInfo = IlhamWidgets;
+		};
+		8D710799B8BF32DF98D8307E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AF892AF6EDC2CB8E7B92474C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B4156B6811BE7C19299AB2BA;
+			remoteInfo = IlhamWatchComplications;
+		};
+		9A36AD16E28C63586FBB59C2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AF892AF6EDC2CB8E7B92474C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AB5C83B6E7CF92053AE05D0A;
+			remoteInfo = IlhamWatch;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -46,6 +66,28 @@
 				CCCB3F8BD8A3F87F00E512CB /* IlhamWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5495D9960AF0E395B926715F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				6E82D0E982E882DF686C798A /* IlhamWatchComplications.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E185699AEBC75F4BB9B2D289 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				CB04ED2F6F39039AC63DB1FB /* IlhamWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -66,7 +108,22 @@
 		CF972F07C1552C26CFD7BFDF /* DailyContentWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyContentWidget.swift; sourceTree = "<group>"; };
 		DA23FE8E0013E59358D2EE63 /* NextPrayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextPrayerWidget.swift; sourceTree = "<group>"; };
 		E696515B06C867916D089D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		B8D4E0CC6E4C637B1B81C70E /* IlhamWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IlhamWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		146B40BA95CA172D454889EC /* IlhamWatchComplications.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = IlhamWatchComplications.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		3E3D371C37DB060FBF08B793 /* Watch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Watch;
+			sourceTree = "<group>";
+		};
+		9FA4FCC2E304335F53383F0E /* WatchComplications */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WatchComplications;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A6AEF684CCC965E7FA9A071C /* Frameworks */ = {
@@ -87,6 +144,24 @@
 				3D485908AABD0BE76BE533E3 /* CoreKit in Frameworks */,
 				3A8F707E7D2496A8DDFA744D /* PrayerTimesKit in Frameworks */,
 				A84FEAB0C280C66FCB82EC9A /* ContentKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A72337B9F9010B18C06BCF4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B3E43CE18A6981F1B305E3D5 /* CoreKit in Frameworks */,
+				CF04A23A05B3DD41D32DCAC6 /* PrayerTimesKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		98570B7EDD63DD117319F393 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1AD42DCEA19A9CCDB0E81DC6 /* CoreKit in Frameworks */,
+				12B6E2D4AAEB583343254DFD /* PrayerTimesKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -122,6 +197,8 @@
 				5F2926D0159C7AD3741642A1 /* App */,
 				0A70FB0BC59A9053B84A1D27 /* Packages */,
 				21DA829A5BBBCD061187099D /* Widgets */,
+				3E3D371C37DB060FBF08B793 /* Watch */,
+				9FA4FCC2E304335F53383F0E /* WatchComplications */,
 				6C2A6771E4D440E2D74D6251 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -142,6 +219,8 @@
 			children = (
 				138C35DFE8CC95A5A04C312E /* Ilham.app */,
 				1F43A71A37D5A256278A982D /* IlhamWidgets.appex */,
+				B8D4E0CC6E4C637B1B81C70E /* IlhamWatch.app */,
+				146B40BA95CA172D454889EC /* IlhamWatchComplications.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -165,11 +244,13 @@
 				5125388FF9440124DF9EDCD3 /* Resources */,
 				A6AEF684CCC965E7FA9A071C /* Frameworks */,
 				06B8C4FC3737D7890D011368 /* Embed Foundation Extensions */,
+				E185699AEBC75F4BB9B2D289 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				5CD545358422677211695D10 /* PBXTargetDependency */,
+				4B0ED0A3A48D470D362350DA /* PBXTargetDependency */,
 			);
 			name = Ilham;
 			packageProductDependencies = (
@@ -204,6 +285,56 @@
 			productReference = 1F43A71A37D5A256278A982D /* IlhamWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		AB5C83B6E7CF92053AE05D0A /* IlhamWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E419F2AE85BF6B73E23FCE94 /* Build configuration list for PBXNativeTarget "IlhamWatch" */;
+			buildPhases = (
+				D64B7C3A7EDC5000DEE049F1 /* Sources */,
+				5A72337B9F9010B18C06BCF4 /* Frameworks */,
+				797D325E2B43DA02966E52D0 /* Resources */,
+				5495D9960AF0E395B926715F /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3DA8A1BE54D311AAE586BCB2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				3E3D371C37DB060FBF08B793 /* Watch */,
+			);
+			name = IlhamWatch;
+			packageProductDependencies = (
+				0A0ACEFA01923C5C8C321C13 /* CoreKit */,
+				2800B57C4EC9710D28965DD3 /* PrayerTimesKit */,
+			);
+			productName = IlhamWatch;
+			productReference = B8D4E0CC6E4C637B1B81C70E /* IlhamWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B4156B6811BE7C19299AB2BA /* IlhamWatchComplications */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E81172CD7730537C291BF2D2 /* Build configuration list for PBXNativeTarget "IlhamWatchComplications" */;
+			buildPhases = (
+				EF8E9E0B0458B3F8274AC271 /* Sources */,
+				98570B7EDD63DD117319F393 /* Frameworks */,
+				314D29FB1CDA009DD391790C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				9FA4FCC2E304335F53383F0E /* WatchComplications */,
+			);
+			name = IlhamWatchComplications;
+			packageProductDependencies = (
+				D18FFC1ACAAABE0FCBE81421 /* CoreKit */,
+				879F25DB6DF9812E203E56CC /* PrayerTimesKit */,
+			);
+			productName = IlhamWatchComplications;
+			productReference = 146B40BA95CA172D454889EC /* IlhamWatchComplications.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -236,6 +367,8 @@
 			targets = (
 				493C42C020645B427DD5C09A /* Ilham */,
 				AA0FAD77222B8BB4B80214F0 /* IlhamWidgets */,
+				AB5C83B6E7CF92053AE05D0A /* IlhamWatch */,
+				B4156B6811BE7C19299AB2BA /* IlhamWatchComplications */,
 			);
 		};
 /* End PBXProject section */
@@ -255,6 +388,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				7A1C0E5D2B9F4A6C8D3E1F21 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		797D325E2B43DA02966E52D0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		314D29FB1CDA009DD391790C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -281,6 +428,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D64B7C3A7EDC5000DEE049F1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF8E9E0B0458B3F8274AC271 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -288,6 +449,16 @@
 			isa = PBXTargetDependency;
 			target = AA0FAD77222B8BB4B80214F0 /* IlhamWidgets */;
 			targetProxy = 13203D55973FF68ACDD64081 /* PBXContainerItemProxy */;
+		};
+		3DA8A1BE54D311AAE586BCB2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B4156B6811BE7C19299AB2BA /* IlhamWatchComplications */;
+			targetProxy = 8D710799B8BF32DF98D8307E /* PBXContainerItemProxy */;
+		};
+		4B0ED0A3A48D470D362350DA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AB5C83B6E7CF92053AE05D0A /* IlhamWatch */;
+			targetProxy = 9A36AD16E28C63586FBB59C2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -525,6 +696,108 @@
 			};
 			name = Debug;
 		};
+		A8D7BA5D46932AFBFD121524 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/IlhamWatch.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JZDSNA36C9;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/IlhamWatch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Kıble yönünü hesaplamak için konumunuz yalnızca kıble ekranı açıkken kullanılır; saklanmaz ve paylaşılmaz.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilhamapp.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		E6F661C4BAEDE003DAA57DCB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/IlhamWatch.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JZDSNA36C9;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/IlhamWatch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Kıble yönünü hesaplamak için konumunuz yalnızca kıble ekranı açıkken kullanılır; saklanmaz ve paylaşılmaz.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilhamapp.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		7D180DC5145179C33C8D93C4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/IlhamWatchComplications.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JZDSNA36C9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/IlhamWatchComplications-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilhamapp.watchkitapp.complications;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		3E4B7024EF901CF577D29AE6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/IlhamWatchComplications.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JZDSNA36C9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/IlhamWatchComplications-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "İlham";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ugurboz.ilhamapp.watchkitapp.complications;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -551,6 +824,24 @@
 			buildConfigurations = (
 				FA71D42A0D9649B0D7B18A04 /* Debug */,
 				EFA8C0B4B6B5367EF08BCED5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E419F2AE85BF6B73E23FCE94 /* Build configuration list for PBXNativeTarget "IlhamWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A8D7BA5D46932AFBFD121524 /* Debug */,
+				E6F661C4BAEDE003DAA57DCB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E81172CD7730537C291BF2D2 /* Build configuration list for PBXNativeTarget "IlhamWatchComplications" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D180DC5145179C33C8D93C4 /* Debug */,
+				3E4B7024EF901CF577D29AE6 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -604,6 +895,22 @@
 		DE169883A4CEF696DABC3CA1 /* IlhamUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = IlhamUI;
+		};
+		0A0ACEFA01923C5C8C321C13 /* CoreKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CoreKit;
+		};
+		2800B57C4EC9710D28965DD3 /* PrayerTimesKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PrayerTimesKit;
+		};
+		D18FFC1ACAAABE0FCBE81421 /* CoreKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CoreKit;
+		};
+		879F25DB6DF9812E203E56CC /* PrayerTimesKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PrayerTimesKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
