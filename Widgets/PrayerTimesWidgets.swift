@@ -12,6 +12,7 @@ struct TodayTimesWidget: Widget {
         StaticConfiguration(kind: "TodayTimesWidget", provider: NextPrayerProvider()) { entry in
             TodayTimesWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
+                .widgetURL(AppDestination.today.url)
         }
         .configurationDisplayName("Günün Vakitleri")
         .description("Bugünün bütün vakitleri; sıradaki vakit ve kalan süre.")
@@ -230,6 +231,7 @@ struct VerseAndPrayerWidget: Widget {
         StaticConfiguration(kind: "VerseAndPrayerWidget", provider: VerseAndPrayerProvider()) { entry in
             VerseAndPrayerWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
+                .widgetURL(AppDestination.today.url)
         }
         .configurationDisplayName("Vakit ve Günün Ayeti")
         .description("Sıradaki vakit, kalan süre ve günün ayeti ya da hadisi bir arada.")
@@ -325,6 +327,7 @@ struct ImsakIftarWidget: Widget {
         StaticConfiguration(kind: "ImsakIftarWidget", provider: ImsakIftarProvider()) { entry in
             ImsakIftarWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
+                .widgetURL(AppDestination.today.url)
         }
         .configurationDisplayName("Ramazan'da İftar")
         .description("Ramazan'da iftara ve sahura kalan süre; diğer aylarda sıradaki vakit.")
@@ -490,6 +493,7 @@ struct RamadanLiveActivityWidget: Widget {
                                   isStale: context.isStale)
                 .activityBackgroundTint(WidgetPalette.rgb(0x0E1A2B))
                 .activitySystemActionForegroundColor(WidgetPalette.gold)
+                .widgetURL(AppDestination.today.url)
         } dynamicIsland: { context in
             let state = context.state
             return DynamicIsland {
@@ -520,6 +524,7 @@ struct RamadanLiveActivityWidget: Widget {
                     .foregroundStyle(WidgetPalette.gold)
             }
             .keylineTint(WidgetPalette.gold)
+            .widgetURL(AppDestination.today.url)
         }
     }
 }

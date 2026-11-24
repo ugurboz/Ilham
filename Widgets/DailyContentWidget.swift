@@ -16,6 +16,8 @@ struct DailyContentWidget: Widget {
         StaticConfiguration(kind: "DailyContentWidget", provider: DailyContentProvider()) { entry in
             DailyContentWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
+                // Sabitlenmiş mesaj Bugün'deki kartta, günün ayeti/hadisi İçerik sekmesinde açılır.
+                .widgetURL((entry.label != nil ? AppDestination.today : .content).url)
         }
         .configurationDisplayName("Günün Ayeti ve Hadisi")
         .description("Her gün bir ayet ya da hadis.")

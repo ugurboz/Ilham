@@ -6,6 +6,17 @@
 	<array>
 		<string>com.ugurboz.ilhamapp.refresh</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.ugurboz.ilhamapp</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ilham</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>
