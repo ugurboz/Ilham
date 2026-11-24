@@ -23,14 +23,41 @@ private let start: Date = {
     return calendar.date(from: DateComponents(year: 2026, month: 10, day: 5, hour: 0)) ?? .distantPast
 }()
 
-@Test func plansThirtyFivePrayersPlusReminder() {
+@Test func fillsSystemLimitWithPrayersPlusReminder() throws {
     let plan = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 30)), districtName: "İstanbul",
                                         preferences: .default, now: start)
-    #expect(plan.count == 36)
-    #expect(plan.count <= 64)
+    #expect(plan.count == 64) // 63 vakit (12,6 gün) + yenileme hatırlatması; eskiden 35 (7 gün)
     #expect(!plan.contains { $0.title == "Güneş" })
-    #expect(plan.last?.identifier == NotificationPlanner.refreshReminderIdentifier)
     #expect(Set(plan.map(\.identifier)).count == plan.count)
+    let reminder = try #require(plan.last)
+    #expect(reminder.identifier == NotificationPlanner.refreshReminderIdentifier)
+    #expect(reminder.isTimeSensitive)
+    let lastPrayer = try #require(plan.dropLast().last)
+    #expect(lastPrayer.fireDate.timeIntervalSince(reminder.fireDate) == NotificationPlanner.refreshReminderLead)
+}
+
+@Test func coverageEndsOnPrayerNotOrphanReminder() {
+    var preferences = NotificationPreferences.default
+    for prayer in Prayer.allCases { preferences.update(prayer) { $0.reminderMinutes = 10 } }
+    let plan = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 30)), districtName: "İstanbul",
+                                        preferences: preferences, now: start).dropLast()
+    #expect(plan.last?.isTimeSensitive == true) // son giriş bir vakit, ondan önceki onun hatırlatması
+    let prayers = plan.filter(\.isTimeSensitive)
+    let reminders = plan.filter { !$0.isTimeSensitive }
+    #expect(prayers.count == reminders.count) // her hatırlatmanın vakti de kuyrukta
+}
+
+@Test func secondaryNotificationsNeverPushPrayersOutBeyondTheirShare() {
+    let schedule = PrayerSchedule(timetable: weekTimetable(days: 30))
+    let extras = (0..<30).map { day in
+        PlannedNotification(identifier: "ilham.hedef.\(day)", fireDate: start.addingTimeInterval(Double(day) * 86_400 + 21 * 3600),
+                            title: "Hedef", body: "", sound: .silent)
+    }
+    let plan = NotificationPlanner.plan(schedule: schedule, districtName: "X", preferences: .default, now: start, extra: extras)
+    #expect(plan.count == 64)
+    let body = plan.dropLast()
+    let lastPrayer = body.filter(\.isTimeSensitive).map(\.fireDate).max() ?? .distantPast
+    #expect(body.allSatisfy { $0.fireDate <= lastPrayer }) // kapsam sonrası ikincil bildirim yok
 }
 
 @Test func respectsPreferencesAndPastMoments() {
@@ -76,9 +103,10 @@ private let start: Date = {
     for prayer in Prayer.allCases { preferences.update(prayer) { $0.reminderMinutes = 10 } }
     let plan = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 30)), districtName: "İstanbul",
                                         preferences: preferences, now: start)
-    #expect(plan.count == 64)
+    #expect(plan.count == 63) // 31 vakit+hatırlatma çifti + yenileme; yarım çift kurulmaz
     #expect(Set(plan.map(\.identifier)).count == plan.count)
-    #expect(zip(plan, plan.dropFirst()).allSatisfy { $0.fireDate <= $1.fireDate })
+    let ordered = plan.dropLast() // yenileme hatırlatması hep sonda ama son vakitten önce çalar
+    #expect(zip(ordered, ordered.dropFirst()).allSatisfy { $0.fireDate <= $1.fireDate })
 }
 
 @Test func appendsSnippetOnlyWhenEnabledAndStable() {

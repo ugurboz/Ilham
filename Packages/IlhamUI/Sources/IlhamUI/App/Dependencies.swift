@@ -14,7 +14,7 @@ public enum NotificationAuthorization: Sendable, Equatable {
 public protocol NotificationScheduling: Sendable {
     func authorizationStatus() async -> NotificationAuthorization
     func requestAuthorization() async throws -> Bool
-    func replaceAll(with planned: [PlannedNotification]) async throws
+    func sync(with planned: [PlannedNotification]) async throws
     func removeAll() async
 }
 

@@ -47,7 +47,7 @@ struct DailyGoalTests {
         let now = at("2026-10-09", "14:00")
         let open = AppModel.dailyGoalReminders(now: now, todayComplete: false)
         #expect(open.first?.fireDate == at("2026-10-09", "21:00"))
-        #expect(open.count == 7)
+        #expect(open.count == 3)
         let done = AppModel.dailyGoalReminders(now: now, todayComplete: true)
         #expect(done.first?.fireDate == at("2026-10-10", "21:00"))
         #expect(!done.contains { $0.sound != .silent })

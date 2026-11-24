@@ -95,11 +95,11 @@ actor FakeNotifications: NotificationScheduling {
     /// Aynı anda süren en fazla kuyruk işlemi (serileştirme testi için 1 olmalı).
     private(set) var maxInFlight = 0
 
-    func replaceAll(with planned: [PlannedNotification]) async throws {
+    func sync(with planned: [PlannedNotification]) async throws {
         inFlight += 1
         maxInFlight = max(maxInFlight, inFlight)
         defer { inFlight -= 1 }
-        // Gerçek planlayıcı gibi: önce sil, sonra (askıya alınarak) ekle.
+        // Gerçek kuyruk eşitlemesi gibi askıya alınabilir.
         if holdNextReplace {
             holdNextReplace = false
             await withCheckedContinuation { gate = $0 }
@@ -109,7 +109,7 @@ actor FakeNotifications: NotificationScheduling {
 
     func removeAll() async { removeAllCount += 1 }
 
-    /// Sıradaki `replaceAll` çağrısı `releaseReplace()` gelene dek bekler.
+    /// Sıradaki `sync` çağrısı `releaseReplace()` gelene dek bekler.
     func holdReplace() { holdNextReplace = true }
 
     func releaseReplace() {

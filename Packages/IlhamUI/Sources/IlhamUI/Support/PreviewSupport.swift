@@ -50,6 +50,6 @@ struct OfflineHTTPClient: HTTPClient {
 struct PreviewNotifications: NotificationScheduling {
     func authorizationStatus() async -> NotificationAuthorization { .authorized }
     func requestAuthorization() async throws -> Bool { true }
-    func replaceAll(with planned: [PlannedNotification]) async throws {}
+    func sync(with planned: [PlannedNotification]) async throws {}
     func removeAll() async {}
 }
