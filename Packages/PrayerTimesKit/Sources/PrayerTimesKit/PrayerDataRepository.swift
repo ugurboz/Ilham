@@ -1,6 +1,7 @@
 import CoreKit
 import CryptoKit
 import Foundation
+import OSLog
 #if canImport(WidgetKit)
 import WidgetKit
 #endif
@@ -68,6 +69,7 @@ public actor PrayerDataRepository {
     static let seedResource = "seed-9541"
 
     public nonisolated let store: AppGroupStore
+    static let logger = Logger(subsystem: "com.ugurboz.ilhamapp", category: "PrayerData")
     private let client: any HTTPClient
     private let baseURL: URL
     /// Kaydedilen veri ya da kill-switch değiştiğinde çağrılır. Uygulama widget'ları yeniler; widget süreci
@@ -100,8 +102,17 @@ public actor PrayerDataRepository {
         store.load(DistrictSelection.self, from: DistrictSelection.fileName) ?? .fallback
     }
 
+    /// Seçili ilçenin önbellekteki tablosu.
     public nonisolated var cachedTimetable: DistrictTimetable? {
-        store.load(DistrictTimetable.self, from: DistrictTimetable.fileName)
+        timetable(for: selection.districtId)
+    }
+
+    /// İlçenin önbellekteki tablosu; taşınmamış eski tek dosya yalnızca aynı ilçeye aitse okunur.
+    nonisolated func timetable(for districtId: Int) -> DistrictTimetable? {
+        if let table = store.load(DistrictTimetable.self, from: DistrictTimetable.fileName(for: districtId)) { return table }
+        guard let legacy = store.load(DistrictTimetable.self, from: DistrictTimetable.legacyFileName),
+              legacy.districtId == districtId else { return nil }
+        return legacy
     }
 
     public nonisolated var cachedManifest: DataManifest? {
@@ -133,20 +144,23 @@ public actor PrayerDataRepository {
         defer { release() }
         let manifest = try await fetchManifest()
         let download = try await downloadTimetable(districtId: newSelection.districtId, manifest: manifest)
-        try store.save(download.timetable, to: DistrictTimetable.fileName)
+        // Önce yeni ilçenin dosyası, sonra seçim: okuyan süreç seçimi gördüğünde tablosu hazırdır.
+        try store.save(download.timetable, to: DistrictTimetable.fileName(for: newSelection.districtId))
         try store.save(newSelection, to: DistrictSelection.fileName)
         // CDN eski tablo verdiyse ilçe yine değişir (geçerli vakitler var), ama sürüm "işlendi" sayılmaz:
         // bir sonraki yenileme tabloyu yeniden ister.
         try store.save(download.isCurrent ? manifest : manifest.withoutDataVersion(), to: DataManifest.fileName)
+        removeTimetables(except: newSelection.districtId)
         onDataChanged()
     }
 
-    /// İlçe seçimini ağsız kaydeder; ilçe değiştiyse eski tablo silinir. Mümkünse `switchDistrict(to:)` tercih edin.
+    /// İlçe seçimini ağsız kaydeder; ilçe değiştiyse diğer ilçelerin tabloları silinir. Mümkünse `switchDistrict(to:)`
+    /// tercih edin.
     public func select(_ newSelection: DistrictSelection) throws {
         let previous = selection
         try store.save(newSelection, to: DistrictSelection.fileName)
-        if previous.districtId != newSelection.districtId, cachedTimetable?.districtId != newSelection.districtId {
-            try store.remove(DistrictTimetable.fileName)
+        if previous.districtId != newSelection.districtId {
+            removeTimetables(except: newSelection.districtId)
             installSeedIfNeeded()
         }
     }
@@ -154,14 +168,14 @@ public actor PrayerDataRepository {
     /// Hiç veri yoksa ve seçili ilçe İstanbul ise bundle'daki seed tabloyu yazar (ilk açılış, çevrimdışı).
     @discardableResult
     public func installSeedIfNeeded() -> Bool {
+        migrateLegacyTimetableIfNeeded()
         guard cachedTimetable == nil,
               selection.districtId == DistrictSelection.istanbulDistrictId,
               let url = Bundle.module.url(forResource: Self.seedResource, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let seed = try? Self.decodeTimetable(data, expectedDistrictId: DistrictSelection.istanbulDistrictId)
         else { return false }
-        try? store.save(seed, to: DistrictTimetable.fileName)
-        return true
+        return store.saveReporting(seed, to: DistrictTimetable.fileName(for: DistrictSelection.istanbulDistrictId))
     }
 
     // MARK: - Ağ
@@ -173,6 +187,7 @@ public actor PrayerDataRepository {
     public func refresh(force: Bool = false, now: Date = Date()) async throws -> RefreshOutcome {
         await acquire()
         defer { release() }
+        migrateLegacyTimetableIfNeeded()
         let previousManifest = cachedManifest
         let manifest = try await fetchManifest()
 
@@ -206,14 +221,15 @@ public actor PrayerDataRepository {
         } catch {
             // Kill-switch durumu yine de güncel olsun; eski dataVersion korunsun ki sonraki deneme tabloyu tekrar indirsin.
             if killSwitchChanged, let previousManifest {
-                try? store.save(manifest.keepingDataVersion(of: previousManifest), to: DataManifest.fileName)
+                store.saveReporting(manifest.keepingDataVersion(of: previousManifest), to: DataManifest.fileName)
                 onDataChanged()
             }
             throw error
         }
         // İndirme sürerken başka süreç (uygulama ↔ widget) ilçeyi değiştirdiyse eski ilçenin tablosu yazılmaz.
         guard selection.districtId == districtId else { return .unchanged }
-        try store.save(Self.keepingYesterday(timetable, from: cachedTimetable), to: DistrictTimetable.fileName)
+        try store.save(Self.keepingYesterday(timetable, from: self.timetable(for: districtId)),
+                       to: DistrictTimetable.fileName(for: districtId))
         try store.save(manifest, to: DataManifest.fileName)
         onDataChanged()
         return .updated
@@ -403,5 +419,43 @@ public actor PrayerDataRepository {
             }
         }
         return timetable
+    }
+}
+
+// MARK: - İlçe tablosu dosyaları
+
+extension PrayerDataRepository {
+    /// 1.x'in tek tablo dosyasını seçili ilçenin dosyasına taşır (başka ilçeye aitse yalnızca siler).
+    public func migrateLegacyTimetableIfNeeded() {
+        guard FileManager.default.fileExists(atPath: store.url(for: DistrictTimetable.legacyFileName).path) else { return }
+        if let legacy = store.load(DistrictTimetable.self, from: DistrictTimetable.legacyFileName),
+           legacy.districtId == selection.districtId,
+           store.load(DistrictTimetable.self, from: DistrictTimetable.fileName(for: legacy.districtId)) == nil {
+            do {
+                try store.save(legacy, to: DistrictTimetable.fileName(for: legacy.districtId))
+            } catch {
+                Self.logger.error("Eski tablo taşınamadı: \(String(describing: error), privacy: .public)")
+                return // eski dosya yerinde kalır, okuma onu kullanmaya devam eder
+            }
+        }
+        removeFile(DistrictTimetable.legacyFileName)
+    }
+
+    /// Seçili olmayan ilçelerin tabloları (ve eski tek dosya). Başka süreç sonradan eski bir ilçeyi yazsa bile
+    /// okunmaz; bir sonraki ilçe değişiminde temizlenir.
+    func removeTimetables(except districtId: Int) {
+        let keep = DistrictTimetable.fileName(for: districtId)
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: store.directory.path)) ?? []
+        for name in names where name != keep && name.hasPrefix("timetable") && name.hasSuffix(".json") {
+            removeFile(name)
+        }
+    }
+
+    func removeFile(_ name: String) {
+        do {
+            try store.remove(name)
+        } catch {
+            Self.logger.notice("Silinemedi \(name, privacy: .public): \(String(describing: error), privacy: .public)")
+        }
     }
 }

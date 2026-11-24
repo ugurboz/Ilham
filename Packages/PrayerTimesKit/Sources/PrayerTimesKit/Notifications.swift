@@ -96,16 +96,21 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
     public var notifiesReligiousDays: Bool
     /// Günlük hedef tamamlanmadıysa akşam nazik hatırlatma.
     public var remindsDailyGoal: Bool
+    /// Cuma günü öğleden bir saat önce "Hayırlı Cumalar" hatırlatması.
+    public var remindsFriday: Bool
 
     public init(settings: [Prayer: PrayerNotificationSetting], includesContent: Bool = true, notifiesReligiousDays: Bool = true,
-                remindsDailyGoal: Bool = true) {
+                remindsDailyGoal: Bool = true, remindsFriday: Bool = true) {
         self.settings = Dictionary(uniqueKeysWithValues: settings.map { ($0.key.rawValue, $0.value) })
         self.includesContent = includesContent
         self.notifiesReligiousDays = notifiesReligiousDays
         self.remindsDailyGoal = remindsDailyGoal
+        self.remindsFriday = remindsFriday
     }
 
-    private enum CodingKeys: String, CodingKey { case settings, includesContent, notifiesReligiousDays, remindsDailyGoal }
+    private enum CodingKeys: String, CodingKey {
+        case settings, includesContent, notifiesReligiousDays, remindsDailyGoal, remindsFriday
+    }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -113,6 +118,7 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
         includesContent = try container.decodeIfPresent(Bool.self, forKey: .includesContent) ?? true
         notifiesReligiousDays = try container.decodeIfPresent(Bool.self, forKey: .notifiesReligiousDays) ?? true
         remindsDailyGoal = try container.decodeIfPresent(Bool.self, forKey: .remindsDailyGoal) ?? true
+        remindsFriday = try container.decodeIfPresent(Bool.self, forKey: .remindsFriday) ?? true
     }
 
     public init(enabledPrayers: Set<Prayer>, includesContent: Bool = true, sound: NotificationSound = .standard) {
@@ -144,13 +150,16 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
     /// Varsayılan: 5 vakit (güneş ezan vakti değildir), ezan sesi, ön hatırlatma yok, içerik açık.
     public static let `default` = NotificationPreferences(enabledPrayers: defaultEnabled, sound: defaultSound)
 
-    /// Şema 2 okunamazsa şema 1 dosyasındaki açık vakitler korunur.
+    /// Şema 1 dosyasındaki açık vakitler korunur (bkz. `migrate`); dosya yoksa varsayılan.
     public static func load(from store: AppGroupStore) -> NotificationPreferences {
-        if let current = store.load(NotificationPreferences.self, from: fileName) { return current }
-        if let legacy = store.load(LegacyNotificationPreferencesV1.self, from: fileName) {
-            return NotificationPreferences(enabledPrayers: legacy.enabledPrayers)
-        }
-        return .default
+        store.load(NotificationPreferences.self, from: fileName) ?? .default
+    }
+
+    /// Şema 1: yalnızca açık vakitler vardı.
+    public static func migrate(fromSchemaVersion version: Int, value: Data) throws -> NotificationPreferences? {
+        guard version == LegacyNotificationPreferencesV1.currentSchemaVersion else { return nil }
+        let legacy = try JSONDecoder().decode(LegacyNotificationPreferencesV1.self, from: value)
+        return NotificationPreferences(enabledPrayers: legacy.enabledPrayers)
     }
 }
 
@@ -191,7 +200,7 @@ public struct PlannedNotification: Sendable, Equatable {
 /// iOS en fazla 64 bekleyen yerel bildirime izin verir (fazlasını sessizce düşürür). 63 yer öncelik sırasıyla
 /// doldurulur, 1 yer "uygulamayı aç" hatırlatmasına kalır:
 /// 1. vakit bildirimleri ve ön hatırlatmaları zaman sırasıyla, kapsanan süre olabildiğince uzun olsun diye;
-/// 2. dini gün ve günlük hedef bildirimleri yalnızca bu sürenin içindeyse ve yer kaldıysa.
+/// 2. dini gün, Cuma ve günlük hedef bildirimleri yalnızca bu sürenin içindeyse ve yer kaldıysa.
 /// Kapsam bir vakit bildiriminde biter; vaktini kaybetmiş tek başına bir ön hatırlatma kurulmaz.
 /// Uygulama her açıldığında / arka planda yenilendiğinde kuyruk ileri kaydırılır (rolling).
 public enum NotificationPlanner {
@@ -208,14 +217,6 @@ public enum NotificationPlanner {
     public static let kazaAction = "ilham.kaza"
     public static let prayerInfoKey = "prayer"
     public static let dayInfoKey = "day"
-
-    /// Türkiye gününe göre "yyyy-MM-dd" (günlük hedefin anahtarıyla aynı).
-    static func dayKey(for date: Date) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = PrayerSchedule.turkeyTimeZone
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-    }
 
     /// Dini gün bildiriminin ilçe saatiyle saati.
     public static let religiousDayHour = 10
@@ -254,7 +255,7 @@ public enum NotificationPlanner {
                 sound: setting.sound,
                 isTimeSensitive: true,
                 categoryIdentifier: moment.prayer == .gunes ? nil : (offersKazaAction ? prayerWithKazaCategory : prayerCategory),
-                userInfo: moment.prayer == .gunes ? [:] : [prayerInfoKey: moment.prayer.rawValue, dayInfoKey: dayKey(for: moment.date)]
+                userInfo: moment.prayer == .gunes ? [:] : [prayerInfoKey: moment.prayer.rawValue, dayInfoKey: moment.day]
             ))
             if let reminder = reminder(for: moment, setting: setting, districtName: districtName, now: now) {
                 core.append(reminder)
@@ -267,6 +268,10 @@ public enum NotificationPlanner {
         if preferences.notifiesReligiousDays {
             secondary += religiousDayNotifications(schedule: schedule, now: now, until: dataEnd, snippets: religiousSnippets,
                                                    occurrences: religiousDays ?? ReligiousCalendar.occurrences(in: schedule.days))
+        }
+        if preferences.remindsFriday {
+            secondary += fridayReminders(schedule: schedule, districtName: districtName, now: now, until: dataEnd,
+                                         sound: preferences.setting(for: .ogle).sound.reminderSound)
         }
         secondary += extra.filter { $0.fireDate > now && $0.fireDate <= dataEnd }
         secondary.sort { $0.fireDate < $1.fireDate }

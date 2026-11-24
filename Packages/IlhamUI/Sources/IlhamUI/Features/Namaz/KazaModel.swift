@@ -216,7 +216,10 @@ public final class KazaModel {
 
     var storeForTests: AppGroupStore { store }
 
-    private var todayKey: String { DailyGoalModel.key(for: now()) }
+    /// Seçili ilçenin takvimi (AppModel bağlar); vakit tablosu yokken Türkiye.
+    @ObservationIgnored var dayCalendar: @MainActor () -> DayCalendar = { .turkey }
+
+    private var todayKey: String { dayCalendar().key(for: now()) }
 
     public var totalRemaining: Int { state.remaining.values.reduce(0, +) }
     public func todayCount(_ vakit: KazaState.Vakit) -> Int { state.prayedByDay[todayKey]?[vakit] ?? 0 }
@@ -313,9 +316,9 @@ public final class KazaModel {
         if state.lastAction != nil { state.lastActionAt = now() }
         // Günlük geçmiş son 60 gün tutulur; iki liste aynı tarihten budanır (eskiden oruç geçmişi kılınan namaz
         // günlerine bağlıydı: yalnız oruç işaretleyen biri tek namaz işaretleyince eski oruç günleri siliniyordu).
-        let cutoff = DailyGoalModel.key(for: now().addingTimeInterval(-Double(KazaState.keptDays) * 86_400))
+        let cutoff = dayCalendar().key(for: now().addingTimeInterval(-Double(KazaState.keptDays) * 86_400))
         state.prayedByDay = state.prayedByDay.filter { $0.key >= cutoff }
         state.fastedByDay = state.fastedByDay.filter { $0.key >= cutoff }
-        try? store.save(state, to: KazaState.fileName)
+        store.saveReporting(state, to: KazaState.fileName)
     }
 }
