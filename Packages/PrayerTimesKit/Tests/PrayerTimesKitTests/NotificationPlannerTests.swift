@@ -38,6 +38,7 @@ private let start: Date = {
 
 @Test func coverageEndsOnPrayerNotOrphanReminder() {
     var preferences = NotificationPreferences.default
+    preferences.remindsFriday = false // yalnızca vakit + ön hatırlatma çiftleri sayılsın
     for prayer in Prayer.allCases { preferences.update(prayer) { $0.reminderMinutes = 10 } }
     let plan = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 30)), districtName: "İstanbul",
                                         preferences: preferences, now: start).dropLast()
@@ -100,6 +101,7 @@ private let start: Date = {
 
 @Test func remindersNeverExceedSystemLimit() {
     var preferences = NotificationPreferences.default
+    preferences.remindsFriday = false // yalnızca vakit + ön hatırlatma çiftleri sayılsın
     for prayer in Prayer.allCases { preferences.update(prayer) { $0.reminderMinutes = 10 } }
     let plan = NotificationPlanner.plan(schedule: PrayerSchedule(timetable: weekTimetable(days: 30)), districtName: "İstanbul",
                                         preferences: preferences, now: start)

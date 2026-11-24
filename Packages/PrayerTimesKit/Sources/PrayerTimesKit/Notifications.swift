@@ -96,16 +96,21 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
     public var notifiesReligiousDays: Bool
     /// Günlük hedef tamamlanmadıysa akşam nazik hatırlatma.
     public var remindsDailyGoal: Bool
+    /// Cuma günü öğleden bir saat önce "Hayırlı Cumalar" hatırlatması.
+    public var remindsFriday: Bool
 
     public init(settings: [Prayer: PrayerNotificationSetting], includesContent: Bool = true, notifiesReligiousDays: Bool = true,
-                remindsDailyGoal: Bool = true) {
+                remindsDailyGoal: Bool = true, remindsFriday: Bool = true) {
         self.settings = Dictionary(uniqueKeysWithValues: settings.map { ($0.key.rawValue, $0.value) })
         self.includesContent = includesContent
         self.notifiesReligiousDays = notifiesReligiousDays
         self.remindsDailyGoal = remindsDailyGoal
+        self.remindsFriday = remindsFriday
     }
 
-    private enum CodingKeys: String, CodingKey { case settings, includesContent, notifiesReligiousDays, remindsDailyGoal }
+    private enum CodingKeys: String, CodingKey {
+        case settings, includesContent, notifiesReligiousDays, remindsDailyGoal, remindsFriday
+    }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -113,6 +118,7 @@ public struct NotificationPreferences: VersionedStorable, Equatable {
         includesContent = try container.decodeIfPresent(Bool.self, forKey: .includesContent) ?? true
         notifiesReligiousDays = try container.decodeIfPresent(Bool.self, forKey: .notifiesReligiousDays) ?? true
         remindsDailyGoal = try container.decodeIfPresent(Bool.self, forKey: .remindsDailyGoal) ?? true
+        remindsFriday = try container.decodeIfPresent(Bool.self, forKey: .remindsFriday) ?? true
     }
 
     public init(enabledPrayers: Set<Prayer>, includesContent: Bool = true, sound: NotificationSound = .standard) {
@@ -191,7 +197,7 @@ public struct PlannedNotification: Sendable, Equatable {
 /// iOS en fazla 64 bekleyen yerel bildirime izin verir (fazlasını sessizce düşürür). 63 yer öncelik sırasıyla
 /// doldurulur, 1 yer "uygulamayı aç" hatırlatmasına kalır:
 /// 1. vakit bildirimleri ve ön hatırlatmaları zaman sırasıyla, kapsanan süre olabildiğince uzun olsun diye;
-/// 2. dini gün ve günlük hedef bildirimleri yalnızca bu sürenin içindeyse ve yer kaldıysa.
+/// 2. dini gün, Cuma ve günlük hedef bildirimleri yalnızca bu sürenin içindeyse ve yer kaldıysa.
 /// Kapsam bir vakit bildiriminde biter; vaktini kaybetmiş tek başına bir ön hatırlatma kurulmaz.
 /// Uygulama her açıldığında / arka planda yenilendiğinde kuyruk ileri kaydırılır (rolling).
 public enum NotificationPlanner {
@@ -259,6 +265,10 @@ public enum NotificationPlanner {
         if preferences.notifiesReligiousDays {
             secondary += religiousDayNotifications(schedule: schedule, now: now, until: dataEnd, snippets: religiousSnippets,
                                                    occurrences: religiousDays ?? ReligiousCalendar.occurrences(in: schedule.days))
+        }
+        if preferences.remindsFriday {
+            secondary += fridayReminders(schedule: schedule, districtName: districtName, now: now, until: dataEnd,
+                                         sound: preferences.setting(for: .ogle).sound.reminderSound)
         }
         secondary += extra.filter { $0.fireDate > now && $0.fireDate <= dataEnd }
         secondary.sort { $0.fireDate < $1.fireDate }
