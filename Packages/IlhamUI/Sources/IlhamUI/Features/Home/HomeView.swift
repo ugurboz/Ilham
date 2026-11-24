@@ -17,6 +17,7 @@ struct HomeView: View {
                     VStack(spacing: 18) {
                         CalligraphyHeader()
                         header(now: context.date)
+                        statusBanners
                         content(now: context.date)
                         LegalFooter()
                     }
@@ -35,6 +36,29 @@ struct HomeView: View {
             .sheet(isPresented: $isHijriCalendarPresented) {
                 hijriCalendar
             }
+        }
+    }
+
+    @ViewBuilder
+    private var statusBanners: some View {
+        if model.isDistrictUnpublished {
+            StatusBanner(
+                kind: .warning,
+                title: "Bu ilçenin vakitleri güncellenemiyor",
+                message: "Diyanet bu ilçe için artık vakit yayınlamıyor olabilir. Yakındaki bir ilçeyi seçin; "
+                    + "kayıtlı vakitler bitene kadar gösterilmeye devam eder.",
+                systemImage: "mappin.slash",
+                action: ("İlçe seç", { isPickerPresented = true })
+            )
+        }
+        if model.showsStorageWarning {
+            StatusBanner(
+                kind: .warning,
+                title: "Bazı değişiklikler kaydedilemedi",
+                message: "Telefonun depolama alanı dolmuş olabilir. Yer açtıktan sonra son işlemi tekrarlayın.",
+                systemImage: "externaldrive.badge.exclamationmark",
+                action: ("Tamam", { model.dismissStorageWarning() })
+            )
         }
     }
 
@@ -112,14 +136,14 @@ struct HomeView: View {
                 if !snapshot.rows.isEmpty {
                     PrayerStrip(rows: snapshot.rows, next: snapshot.nextToday)
                 }
+                if let kerahat = Kerahat.current(in: schedule, at: now) {
+                    KerahatNotice(window: kerahat, timeZone: schedule.dayTimes(at: now)?.timeZone ?? .current)
+                }
             } else {
                 noData
             }
             ramadan(schedule: schedule, now: now)
-            let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
-            if !religious.isEmpty {
-                ReligiousDayCard(summary: religious, contentItems: model.contentItems)
-            }
+            specialDays(schedule: schedule, now: now)
         case let .maintenance(message):
             StatusBanner(
                 kind: .danger,
@@ -140,6 +164,18 @@ struct HomeView: View {
                 collections: model.collections,
                 readMark: model.dailyGoal.readMark(for: .verse)
             )
+        }
+    }
+
+    /// Dini gün (kandil, bayram) kartı ve Cuma günü "Hayırlı Cumalar" kartı.
+    @ViewBuilder
+    private func specialDays(schedule: PrayerSchedule, now: Date) -> some View {
+        let religious = ReligiousDaySummary(schedule: schedule, now: now, occurrences: model.religiousDays)
+        if !religious.isEmpty {
+            ReligiousDayCard(summary: religious, contentItems: model.contentItems)
+        }
+        if let friday = Friday.status(in: schedule, at: now) {
+            FridayCard(status: friday, now: now, item: FridayContent.item(in: model.contentItems))
         }
     }
 
@@ -196,4 +232,23 @@ struct HomeView: View {
     let model = PreviewSupport.makeModel()
     return HomeView(model: model)
         .task { await model.start() }
+}
+
+/// Kerâhet vaktindeyken sakin bir not: hangi vakit, ne zaman biter (yaklaşık), hüküm ve kaynak.
+private struct KerahatNotice: View {
+    let window: Kerahat.Window
+    let timeZone: TimeZone
+
+    private var endText: String {
+        window.end.formatted(Date.FormatStyle(locale: TimesSnapshot.locale, timeZone: timeZone).hour().minute())
+    }
+
+    var body: some View {
+        StatusBanner(
+            kind: .info,
+            title: "Kerâhet vakti · \(window.kind.title.lowercased(with: TimesSnapshot.locale)) (bitiş yaklaşık \(endText))",
+            message: "\(window.kind.note) Kaynak: Din İşleri Yüksek Kurulu.",
+            systemImage: "sun.horizon"
+        )
+    }
 }

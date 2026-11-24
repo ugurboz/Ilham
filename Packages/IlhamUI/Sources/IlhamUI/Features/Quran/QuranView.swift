@@ -43,6 +43,8 @@ struct QuranView: View {
             }
         }
         .task { await model.load() }
+        .onAppear { model.setVisible(true) }
+        .onDisappear { model.setVisible(false) }
     }
 
     private func list(_ meal: QuranMeal) -> some View {

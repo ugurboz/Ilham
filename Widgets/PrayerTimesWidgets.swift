@@ -52,19 +52,8 @@ struct TodayTimesWidgetView: View {
     }
 }
 
-/// Vakit adının yanındaki simge.
+/// Widget'a özel vakit adları.
 extension Prayer {
-    var widgetSymbol: String {
-        switch self {
-        case .imsak: "moon.stars"
-        case .gunes: "sunrise"
-        case .ogle: "sun.max"
-        case .ikindi: "sun.min"
-        case .aksam: "sunset"
-        case .yatsi: "moon"
-        }
-    }
-
     /// Kilit ekranındaki sıkışık liste için kısa ad.
     var shortName: String {
         switch self {
@@ -136,7 +125,7 @@ private struct TimesList: View {
                 let highlighted = isHighlighted(prayer, next: next, today: today)
                 HStack(spacing: 8) {
                     if showsIcons {
-                        Image(systemName: prayer.widgetSymbol)
+                        Image(systemName: prayer.symbolName)
                             .frame(width: 26)
                             .foregroundStyle(highlighted ? WidgetPalette.accent(colorScheme) : WidgetPalette.secondary(colorScheme))
                     }
@@ -172,7 +161,7 @@ private struct TimesStrip: View {
             ForEach(Prayer.allCases, id: \.self) { prayer in
                 let highlighted = isHighlighted(prayer, next: next, today: today)
                 VStack(spacing: 3) {
-                    Image(systemName: prayer.widgetSymbol).font(.caption2)
+                    Image(systemName: prayer.symbolName).font(.caption2)
                     Text(prayer.displayName)
                         .font(.caption2)
                         .lineLimit(1)
@@ -263,10 +252,11 @@ struct VerseAndPrayerProvider: TimelineProvider {
         let prayers = NextPrayerProvider.makeEntries(repository: repository, now: now)
         let settings = DailyContentProvider.displaySettings()
         let pinnedFeed = DailyContentProvider.pinnedFeed()
+        let dayCalendar = DailyContentProvider.dayCalendar(state: repository.displayState(at: now), now: now)
         let entries = prayers.entries.map { entry in
             VerseAndPrayerEntry(snapshot: entry.snapshot,
                                 verse: pinnedFeed.active(on: .widget, at: entry.date)?.contentItem
-                                    ?? DailyContentProvider.item(on: entry.date, settings: settings))
+                                    ?? DailyContentProvider.item(on: entry.date, settings: settings, dayCalendar: dayCalendar))
         }
         // Sabitlenmiş mesajın başlangıç/bitişinde de yeniden çizilsin.
         let nextPinnedChange = pinnedFeed.boundaries(on: .widget, after: now).first
@@ -488,7 +478,7 @@ struct RamadanLiveActivityWidget: Widget {
         ActivityConfiguration(for: RamadanActivityAttributes.self) { context in
             RamadanLockScreenView(state: context.state, districtName: context.attributes.districtName,
                                   isStale: context.isStale)
-                .activityBackgroundTint(WidgetPalette.rgb(0x0E1A2B))
+                .activityBackgroundTint(WidgetPalette.rgb(BrandPalette.navy))
                 .activitySystemActionForegroundColor(WidgetPalette.gold)
         } dynamicIsland: { context in
             let state = context.state

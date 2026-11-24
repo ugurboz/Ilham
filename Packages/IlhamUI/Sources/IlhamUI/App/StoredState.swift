@@ -118,17 +118,3 @@ extension DistrictCatalog.District {
         displayCity == displayName ? nil : displayCity
     }
 }
-
-extension Prayer {
-    /// Her vakit için SF Symbol.
-    var symbolName: String {
-        switch self {
-        case .imsak: "moon.stars"
-        case .gunes: "sunrise"
-        case .ogle: "sun.max"
-        case .ikindi: "sun.min"
-        case .aksam: "sunset"
-        case .yatsi: "moon"
-        }
-    }
-}

@@ -75,7 +75,7 @@ public final class FavoritesModel {
     public var ids: [String] { entries.map(\.id) }
 
     private func persist() {
-        try? store.save(FavoritesState(entries: entries), to: FavoritesState.fileName)
+        store.saveReporting(FavoritesState(entries: entries), to: FavoritesState.fileName)
         WidgetReloader.reloadDailyContent()
     }
 }

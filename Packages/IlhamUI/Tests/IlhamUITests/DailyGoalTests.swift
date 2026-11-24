@@ -57,7 +57,7 @@ struct DailyGoalTests {
         let notifications = FakeNotifications()
         let model = makeModel(notifications: notifications)
         await model.start()
-        let reminderID = "ilham.hedef.\(DailyGoalModel.key(for: futureNow))"
+        let reminderID = "ilham.hedef.\(DayCalendar.turkey.key(for: futureNow))"
         let before = await notifications.lastPlan ?? []
         let hadReminder = before.contains { $0.identifier == reminderID }
         model.dailyGoal.toggle(.verse)

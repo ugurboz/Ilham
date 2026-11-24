@@ -8,7 +8,16 @@ Karakter sınırları: ad 30, alt başlık 30, tanıtım metni 170, anahtar keli
 
 **Alt başlık:** Reklamsız Ezan, Kıble, Kuran
 
-> Ramazan dönemi (Ocak ortası → Bayram): **İmsakiye 2027, İftar Saati**. Bayramdan sonra yukarıdakine geri dön.
+**Ramazan dönemi alt başlığı (Ocak ortası → Bayram):** İmsakiye 2027, İftar Saati
+> Bayramdan sonra yukarıdaki normal alt başlığa (**Reklamsız Ezan, Kıble, Kuran**) geri dönün.
+
+**Bu sürümde yenilikler (Ramazan 2027):**
+- **Hicri takvim:** Bugün ekranındaki hicri tarihe dokunarak aylık takvimi görebilir; Ramazan başlangıcını, kandilleri ve bayram günlerini takip edebilirsiniz.
+- **Esmâ-i Hüsnâ:** Namaz sekmesinde Allah'ın 99 ismini Arapça yazılışı, okunuşu ve anlamıyla inceleyip arayabilirsiniz.
+- **Cuma kartı ve hatırlatması:** Cuma günleri Bugün ekranında Hayırlı Cumalar kartını görebilir, Cuma görseli paylaşabilir, hutbeye ulaşabilir ve öğleden bir saat önce isteğe bağlı hatırlatma alabilirsiniz.
+- **Kerâhet vakti bilgilendirmesi:** Kerâhet vakitlerinde Bugün ekranında sakin bir bilgilendirme notu ve yaklaşık bitiş saati gösterilir.
+- **Widget'lardan doğrudan erişim:** Ana ekran ve kilit ekranı widget'larına dokunduğunuzda doğrudan ilgili sekme açılır.
+- **Daha hızlı ve kararlı deneyim:** Ayet, hadis, dua ve sûre aramaları hızlandırıldı; ilçe değişikliğinde vakitler ve bildirimler daha kararlı hale getirildi, oruç kaza geçmişinin korunması iyileştirildi ve depolama alanı dolduğunda nazik bilgilendirme eklendi.
 
 **Tanıtım metni:**
 Diyanet takvimi referanslı namaz vakitleri, Kur'an meali, kaza namazı takibi, adım adım namaz öğrenme, kıble ve widget'lar. Reklamsız, hesapsız, internetsiz de çalışır.

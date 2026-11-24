@@ -1,4 +1,5 @@
 import ContentKit
+import CoreKit
 import CoreTransferable
 import SwiftUI
 import UniformTypeIdentifiers
@@ -6,6 +7,8 @@ import UniformTypeIdentifiers
 /// Paylaşım görseli: motifli lacivert zemin, (ayetlerde) Arapça, Türkçe metin ve kaynak. 1080×1350 (4:5).
 struct ShareCardView: View {
     let item: ContentItem
+    /// Üst satır; `nil` ise "Günün Ayeti" / "Günün Hadisi".
+    var title: String?
 
     static let size = CGSize(width: 1080, height: 1350)
 
@@ -15,7 +18,7 @@ struct ShareCardView: View {
             GirihPattern(tile: 96)
                 .stroke(Self.gold.opacity(0.08), lineWidth: 2)
             VStack(alignment: .leading, spacing: 44) {
-                Text(item.kind.dailyTitle.uppercased(with: Locale(identifier: "tr_TR")))
+                Text((title ?? item.kind.dailyTitle).uppercased(with: Locale(identifier: "tr_TR")))
                     .font(.system(size: 30, weight: .semibold))
                     .tracking(4)
                     .foregroundStyle(Self.gold)
@@ -51,16 +54,16 @@ struct ShareCardView: View {
         .frame(width: Self.size.width, height: Self.size.height)
     }
 
-    static let gold = Color(red: 0xD4 / 255, green: 0xB0 / 255, blue: 0x6A / 255)
-    static let ivory = Color(red: 0xF5 / 255, green: 0xF1 / 255, blue: 0xE6 / 255)
-    static let navyTop = Color(red: 0x14 / 255, green: 0x26 / 255, blue: 0x3F / 255)
-    static let navyBottom = Color(red: 0x0E / 255, green: 0x1A / 255, blue: 0x2B / 255)
+    static let gold = IlhamColor.rgb(BrandPalette.gold)
+    static let ivory = IlhamColor.rgb(BrandPalette.ivory)
+    static let navyTop = IlhamColor.rgb(BrandPalette.navyTop)
+    static let navyBottom = IlhamColor.rgb(BrandPalette.navy)
 
     /// PNG verisi; `ImageRenderer` ana iş parçacığında çalışmalıdır.
     @MainActor
-    static func pngData(for item: ContentItem) -> Data? {
+    static func pngData(for item: ContentItem, title: String? = nil) -> Data? {
         IlhamFonts.registerIfNeeded()
-        let renderer = ImageRenderer(content: ShareCardView(item: item))
+        let renderer = ImageRenderer(content: ShareCardView(item: item, title: title))
         renderer.scale = 1
         #if canImport(UIKit)
         return renderer.uiImage?.pngData()
@@ -76,10 +79,11 @@ struct ShareCardView: View {
 /// Paylaşılabilir görsel: istenince çizilir (paylaş menüsü açılmadan çizim yapılmaz).
 struct ShareCardImage: Transferable {
     let item: ContentItem
+    var title: String?
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { card in
-            guard let data = await ShareCardView.pngData(for: card.item) else {
+            guard let data = await ShareCardView.pngData(for: card.item, title: card.title) else {
                 throw CocoaError(.fileWriteUnknown)
             }
             return data
