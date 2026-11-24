@@ -71,6 +71,8 @@ public final class AppModel {
     public internal(set) var appIcon: AppIconChoice
     /// Simgeyi gerçekten değiştiren katman (uygulamada `UIApplication`; testlerde sahte).
     @ObservationIgnored var iconSetter: any AppIconSetting = SystemAppIconSetter()
+    /// Apple Watch eşitlemesi; saat desteklenmiyorsa ya da testlerde `nil`.
+    @ObservationIgnored var watchSync: WatchSync?
 
     var store: AppGroupStore { repository.store }
 
@@ -79,6 +81,13 @@ public final class AppModel {
         notifications: NotificationScheduler = NotificationScheduler()
     ) {
         self.init(repository: repository, notificationScheduling: notifications)
+        attachWatchSync(WatchSync.system())
+    }
+
+    /// Saat eşitlemesini bağlar: oturum hazır olunca (eşleşme, kurulum) güncel durum hemen gönderilir.
+    func attachWatchSync(_ sync: WatchSync?) {
+        watchSync = sync
+        sync?.onReady { [unowned self] in (displayState, now()) }
     }
 
     /// Bağımlılıkların tamamen enjekte edildiği kurucu (testler ve önizlemeler).
