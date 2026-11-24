@@ -5,8 +5,9 @@ struct TesbihatView: View {
     static let phrases = ["Sübhânallah", "Elhamdülillâh", "Allâhu ekber"]
     static let target = 33
 
-    @State private var step = 0
-    @State private var count = 0
+    // Başka ekrana geçince ya da arama gelince ilerleme kaybolmasın (cihaza özel kolaylık).
+    @AppStorage("ilham.tesbihat.step") private var step = 0
+    @AppStorage("ilham.tesbihat.count") private var count = 0
 
     private var isFinished: Bool { step >= Self.phrases.count }
 

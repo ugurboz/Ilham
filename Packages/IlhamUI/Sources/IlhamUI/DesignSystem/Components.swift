@@ -156,3 +156,15 @@ extension View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
+
+extension View {
+    /// Uzun zikirlerde ekran kararıp kilitlenmesin: görünüm ekrandayken otomatik kilit kapalı, ayrılınca geri açılır.
+    func keepsScreenAwake() -> some View {
+        #if os(iOS)
+        return onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        #else
+        return self
+        #endif
+    }
+}

@@ -52,6 +52,7 @@ struct QuranView: View {
         }
         let verseResults = meal.search(trimmed)
         return List {
+            Group {
             if trimmed.isEmpty {
                 if let last = model.state.lastRead, let surah = meal.surah(last.surah) {
                     Section {
@@ -120,8 +121,10 @@ struct QuranView: View {
             } footer: {
                 Text("Arapça metin ve meal: Diyanet İşleri Başkanlığı.")
             }
+            }
+            // Satır zemini List'e değil satırlara uygulanmalı (koyu temada sistem grisi çıkıyordu).
+            .listRowBackground(IlhamColor.listRow)
         }
-        .listRowBackground(IlhamColor.listRow)
         .scrollContentBackground(.hidden)
         .searchable(text: $query, prompt: "Sûre adı, numarası ya da kelime")
     }

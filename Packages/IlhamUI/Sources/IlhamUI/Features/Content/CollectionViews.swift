@@ -50,6 +50,7 @@ struct CollectionButton: View {
 struct CollectionsSection: View {
     let items: [ContentItem]
     let collections: CollectionsModel
+    var favorites: FavoritesModel?
     @State private var isNamePromptPresented = false
     @State private var newName = ""
 
@@ -57,7 +58,7 @@ struct CollectionsSection: View {
         Section {
             ForEach(collections.collections) { collection in
                 NavigationLink {
-                    CollectionDetailView(collectionID: collection.id, items: items, collections: collections)
+                    CollectionDetailView(collectionID: collection.id, items: items, collections: collections, favorites: favorites)
                 } label: {
                     LabeledContent {
                         Text("\(collections.items(of: collection.id, in: items).count)")
@@ -97,6 +98,7 @@ struct CollectionDetailView: View {
     let collectionID: String
     let items: [ContentItem]
     let collections: CollectionsModel
+    var favorites: FavoritesModel?
     @State private var isRenamePresented = false
     @State private var newName = ""
 
@@ -105,22 +107,20 @@ struct CollectionDetailView: View {
         let name = collections.collections.first { $0.id == collectionID }?.name ?? ""
         List {
             ForEach(rows) { item in
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
+                NavigationLink {
+                    ContentDetailScreen(item: item, favorites: favorites, collections: collections)
+                } label: {
+                    VStack(alignment: .leading, spacing: 8) {
                         KindChip(kind: item.kind)
-                        Spacer()
-                        ShareLink(item: item.shareText) { Image(systemName: "square.and.arrow.up") }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("Paylaş")
+                        Text(item.turkish)
+                            .font(IlhamTypography.body)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(item.reference)
+                            .font(IlhamTypography.caption)
+                            .foregroundStyle(IlhamColor.secondaryText)
                     }
-                    Text(item.turkish)
-                        .font(IlhamTypography.body)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(item.reference)
-                        .font(IlhamTypography.caption)
-                        .foregroundStyle(IlhamColor.secondaryText)
+                    .padding(.vertical, 4)
                 }
-                .padding(.vertical, 4)
                 .listRowBackground(IlhamColor.listRow)
             }
             .onDelete { offsets in
